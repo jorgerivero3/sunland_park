@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sunland Park Mall, 2003</title>
+<meta name="description" content="Walk through Sunland Park Mall in El Paso, Texas, the way it was around 2003: both levels, the food court train, the arcade, the stores and the parking lots.">
+<meta property="og:title" content="Sunland Park Mall, 2003">
+<meta property="og:description" content="Walk through Sunland Park Mall in El Paso, Texas, the way it was around 2003: both levels, the food court train, the arcade, the stores and the parking lots.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23176468'/%3E%3Cpath d='M6 21 16 8l10 13z' fill='%23fdf7f0'/%3E%3Cpath d='M6 24h20' stroke='%23fdf7f0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+/* one palette, taken from the building: pink stone, cream plaster, the teal of the entrance sign */
+:root{color-scheme:light;--ink:#2f1d15;--soft:#7a5a49;--cream:#fdf7f0;--stone:#ecd2c3;--teal:#1f6f73;--f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#d9a992;color:var(--ink);font:16px/1.45 var(--f);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-label="First-person view of the mall"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(24px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(58,28,18,.82),rgba(58,28,18,.35) 38%,transparent 62%);color:#fff8f0;transition:opacity .7s}
+#title h1{margin:0;font-size:clamp(38px,11vw,64px);line-height:1;font-weight:700;letter-spacing:-.03em}
+#title p{margin:12px 0 22px;max-width:34ch;font-size:17px;color:#fbe6d8}
+#go{align-self:flex-start;min-height:54px;padding:0 30px;border-radius:27px;background:#fff8f0;color:var(--ink);font-weight:600;font-size:18px}#go:disabled{background:rgba(255,248,240,.72)}
+.in #title{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+</style>
+<div id="title"><h1>Sunland Park Mall</h1><p>El Paso, a Saturday afternoon in 2003. Both levels are open, and so are the parking lots.</p><button id="go" disabled>Unlocking the doors…</button></div>
+
+<style>
+.hud{opacity:0;transition:opacity .5s;pointer-events:none}.in .hud{opacity:1}
+#where{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));color:#fff;text-shadow:0 1px 10px rgba(50,20,10,.75),0 0 2px rgba(50,20,10,.6)}#where{max-width:calc(100vw - 154px)}#where b,#where span{display:block}#where b{font-size:20px;font-weight:650;letter-spacing:-.01em;line-height:1.2}#where span{font-size:14px;opacity:.95}
+#tools{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));display:flex;gap:10px}
+.in #tools button{pointer-events:auto}#tools button{width:46px;height:46px;border-radius:23px;background:rgba(253,247,240,.92);display:grid;place-items:center}#tools svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#bsnd[aria-pressed=false] .w{display:none}#bsnd[aria-pressed=true] .x{display:none}
+#act{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translate(-50%,16px);min-height:50px;padding:0 24px;border-radius:25px;background:rgba(253,247,240,.95);font-weight:600;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}.in #act.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#toast,#hint{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;padding:10px 18px;border-radius:20px;background:rgba(47,29,21,.82);color:#fff8f0;font-size:15px;opacity:0;transition:opacity .35s;pointer-events:none}#toast{top:calc(78px + env(safe-area-inset-top))}#hint{bottom:calc(100px + env(safe-area-inset-bottom))}#toast.on,.in #hint.on{opacity:1}
+#stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(255,248,240,.2);border:1.5px solid rgba(255,248,240,.55);opacity:0;pointer-events:none;transition:opacity .15s}#stick.on{opacity:1}#stick i{position:absolute;left:31px;top:31px;width:48px;height:48px;border-radius:50%;background:rgba(255,248,240,.88)}
+</style>
+<div id="where" class="hud"></div>
+<div id="tools" class="hud"><button id="bsnd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="bmap" aria-label="Map and stores"><svg viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button></div>
+<div id="stick"><i></i></div><div id="toast" role="status"></div><div id="hint"></div><button id="act"></button>
+
+<style>
+#sheet{position:fixed;inset:0;background:var(--cream);transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}#sheet.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sheet>div{max-width:820px;margin:0 auto}#sheet h2{margin:28px 0 8px;font-size:21px;letter-spacing:-.01em}#sheet .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.seg{display:flex;background:var(--stone);border-radius:22px;padding:3px}.seg button{min-height:40px;padding:0 16px;border-radius:20px;font-weight:600;font-size:15px}.seg button[aria-pressed=true]{background:#fff}
+#close{min-height:44px;padding:0 6px;font-weight:600;color:var(--teal)}
+#map{display:block;width:100%;touch-action:manipulation;cursor:pointer}
+#picked{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 2px;font-weight:600}#picked[hidden]{display:none}#pgo{min-height:44px;padding:0 20px;border-radius:22px;background:var(--teal);color:#fff;font-weight:600}
+#stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:28px}#stores button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:46px;text-align:left;border-bottom:1px solid var(--stone);padding:11px 0}#stores i{font-style:normal;font-size:13px;color:var(--soft);flex:none}
+#todo{list-style:none;margin:0;padding:0}#todo li{position:relative;padding:9px 0 9px 32px}#todo li::before{content:"";position:absolute;left:0;top:11px;width:18px;height:18px;border-radius:50%;border:1.6px solid var(--soft)}#todo .ok{color:var(--soft)}#todo .ok::before{background:var(--teal);border-color:var(--teal)}#todo .ok::after{content:"";position:absolute;left:7px;top:14.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.note{color:var(--soft);font-size:15px;max-width:62ch}
+h2 small{font-weight:500;font-size:15px;color:var(--soft);margin-left:6px}
+</style>
+<div id="sheet" inert><div>
+<div class="bar"><div class="seg"><button id="l0" aria-pressed="false">Lower</button><button id="l1" aria-pressed="true">Upper</button><button id="l2" aria-pressed="false">Outside</button></div><button id="close">Done</button></div>
+<canvas id="map" aria-label="Map of the mall. Tap a store to pick it."></canvas>
+<div id="picked"><span id="pname"></span><button id="pgo">Go there</button></div>
+<h2>Saturday list <small id="count"></small></h2><ul id="todo"></ul>
+<h2 id="lh">Stores on this level</h2><div id="stores"></div>
+<p class="note">The outline is the mapped building footprint. Courts, corridors and storefront order follow a mall directory photographed in 2018, checked against an older store listing and photos, then corrected by someone who shopped here in 2003, including how broad the halls are. Tenants changed between 2003 and then, so some names may be early or late, and a spot marked as a guess is only that. A closed shutter is a storefront whose 2003 tenant is unknown. Outside, the lots, roads and neighboring buildings follow today's street map, with a few businesses that may not have been there in 2003. The mountains, Mount Cristo Rey and the ASARCO stacks sit at their true compass directions, drawn about a third taller than life, and the statue larger still. Where each department store had its outside doors, and the slope of the ground, are guesses, as is the way departments are arranged inside them. The Wurlitzer theater organ is on record as played in this food court from May 1998 until the early 2000s; where it stood is a guess, and so is the look of the food court train. The horse at the main entrance follows a 2018 photo. So does the garden court under the food court, though its planting, its stands and which escalator went up are guesses. The food court entrance follows a 2017 photo. A 1988 article counted two outdoor fountains and described a 25-foot water wall over lit glass cubes; putting it beside these doors is a match with that photo, and its basin is a guess. So are the looks of the coin-operated rides, cash machines and stroller stand. Not affiliated with the mall or any store.</p>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/plan.js"></script><script src="js/gfx.js"></script><script src="js/world.js"></script><script src="js/depts.js"></script><script src="js/arcade.js"></script><script src="js/hall.js"></script><script src="js/food.js"></script><script src="js/life.js"></script><script src="js/extras.js"></script><script src="js/front.js"></script><script src="js/court.js"></script><script src="js/train.js"></script><script src="js/around.js"></script><script src="js/site.js"></script><script src="js/drive.js"></script><script src="js/main.js"></script>
+</body></html>
