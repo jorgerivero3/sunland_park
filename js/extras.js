@@ -68,8 +68,8 @@ function stepToys(dt) {
 function toyView() { const t = PL.toy; cam.position.set(PL.x, t.y0 + (t.i === 1 ? 1.12 + Math.sin(clock * 2.4) * .04 * t.k : 1.2 + (t.m.position.y - t.y0) * 1.4), PL.z + (t.i === 1 ? 0 : .18)); cam.rotation.set(PL.pitch + t.m.rotation.x * .5, PL.yaw, t.m.rotation.z * .7); }
 
 function extras() {
-  for (const [lv, x, z, t] of [[0, -58, 4.5, 1], [0, 21, 12, 1], [0, 13, -56, 0], [0, -128, 1, 0], [0, 7, -100, 1], [1, -51.5, 4.5, 1], [1, 27.5, -62, 1], [1, -6, 4.2, 1], [1, 30.5, 33, 0], [1, 13, -106, 0]]) directory(lv, x, z, t);
-  const D = Frame(35, 23.5, 5.5 / 9.708, -8 / 9.708); atm(D, 1.6, 1); strollers(D, 3.4, 1); atm(Frame(-118, -7, -1, 0), 2, 0); atm(Frame(8.6, 39.2, 0, -1), 17.7, 1); coinRides();
+  for (const [lv, x, z, t] of [[0, -58, 4.5, 1], [0, 21, 12, 1], [0, 13, -56, 0], [0, -128, 1, 0], [0, 7, -100, 1], [1, -51.5, 4.5, 1], [1, 27.5, -62, 1], [1, -6, 4.2, 1], [1, 34, 34.6, 0], [1, 13, -106, 0]]) directory(lv, x, z, t);
+  const D = Frame(35, 23.5, 5.5 / 9.708, -8 / 9.708); atm(D, 5.6, 1); strollers(D, 6.35, 1); atm(Frame(-118, -7, -1, 0), 2, 0); atm(Frame(8.6, 39.2, 0, -1), 17.7, 1); coinRides();
 }
 
 // ---- outside the two mall entrances -------------------------------------------------------------------------------

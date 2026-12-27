@@ -89,11 +89,11 @@ function store(s) {
   if (!band) glow = .92, panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0;
   // room
   const rh = food ? 3.35 : 3.7, bay = 4;
-  flat(F, .1, w - .1, -.03, D, y + .012, k.fl, 'floor2', 1.2); flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', 'flat', undefined, .82);
+  flat(F, s.side ? -.03 : .1, w - .1, -.03, D, y + .012, k.fl, 'floor2', 1.2); flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', 'flat', undefined, .82);
   const wall = (fn, len) => { const n = Math.max(1, Math.round(len / bay)); for (let i = 0; i < n; i++) fn(len / n * i, len / n * (i + 1), k.c[i % k.c.length]); };
   if (k.fx === 'rest') { for (const u of [.12, w - .12]) { side(F, u, y + 1.1, y + rh, .3, D, '#7f9a76'); side(F, u + (u < 1 ? .02 : -.02), y, y + 1.1, .3, D, '#8a5c3f'); } panel(F, .12, w - .12, y + 1.1, y + rh, D, '#7f9a76'); panel(F, .12, w - .12, y, y + 1.1, D - .02, '#8a5c3f'); for (let u = 2; u < w - 1; u += 3) { box(F, u - .6, u + .6, y + 1.5, y + 2.4, D - .06, D - .01, '#6b4a34'); panel(F, u - .52, u + .52, y + 1.58, y + 2.32, D - .07, pick(['#d8c59a', '#9db3b0', '#c98f6a'])); panel(F, u - .52, u + .52, y + 1.58, y + 1.86, D - .075, pick(['#7d6a4a', '#557a63', '#8f5a48'])); } }
   else if (!food) {
-    for (const u of [.12, w - .12]) { side(F, u, y + 2.5, y + rh, .3, D, k.wall); wall((p, q, c) => side(F, u, y, y + 2.5, .3 + p, .3 + q, '#ffffff', 'merch', cellUV(c), .92), D - .3); }
+    for (const u of [.12, w - .12]) { const d0 = s.side && u < 1 ? s.side.w : .3; side(F, u, y + 2.5, y + rh, d0, D, k.wall); wall((p, q, c) => side(F, u, y, y + 2.5, d0 + p, d0 + q, '#ffffff', 'merch', cellUV(c), .92), D - d0); }
     panel(F, .12, w - .12, y + 2.5, y + rh, D, k.wall); wall((p, q, c) => panel(F, .12 + p, .12 + q, y, y + 2.5, D, '#ffffff', 'merch', cellUV(c), 1), w - .24);
   }
   glow = k.dark ? .8 : 1.15; for (let d = 2; d < D - 1; d += 3.2) for (let u = w / 4; u < w; u += w / 2) flat(F, u - .55, u + .55, d - .16, d + .16, y + rh - .01, k.fx === 'arcade' ? '#7a4fe0' : '#fff7e6'); glow = 0;
@@ -105,8 +105,9 @@ function store(s) {
     box(F, p, q, y, y + .35, 0, .28, bg, { topCol: bg }); panel(F, p, q, y + .35, y + top, .1, '#dfe9e8', 'glass'); for (const u of [p, q]) box(F, u - .035, u + .035, y + .35, y + top, .06, .14, h % 4 === 1 ? '#8d6a44' : STEEL, { top: false });
     box(F, p, q, y, y + .35, .3, 1.35, CREAM2); block(lv, F.poly(p, q, 0, 1.4));
     if (k.win === 'pup') puppies(F, p, q, y + .35); else if (k.win === 'mann') for (let u = p + .7; u < q - .3; u += 1.15) mannequin(F, u, .8, y + .35); else for (let u = p + .55; u < q - .3; u += 1) { const hh = .45 + rnd() * .7; box(F, u - .28, u + .28, y + .35, y + .35 + hh, .55, 1.05, pick(['#e9e0d2', '#7a5236', '#d9cbb4'])); box(F, u - .16, u + .16, y + .35 + hh, y + .6 + hh, .68, .92, pick(SOFT)); }
-    if (!k.win) panel(F, p, q, y + .35, y + 2.4, 1.36, '#ffffff', 'merch', cellUV(k.c[0]), .85);
+    if (!k.win) panel(F, s.side && p < 1 ? 1.36 : p, q, y + .35, y + 2.4, 1.36, '#ffffff', 'merch', cellUV(k.c[0]), .85);
   } else for (const u of [e + .2, w - e - .2]) box(F, u - .2, u + .2, y, y + top, 0, .3, STEEL, { top: false });
+  if (s.side) sideFront(s, y, H, k, { bg, fg, e, top, sb, sc2, open: openFront, h, sg });
   fixtures(s, k, y);
 }
 function puppies(F, p, q, y) {            // window kennels: shredded paper, a few dogs, glass between them
@@ -289,7 +290,7 @@ function walls() {                       // any edge of the public floor with no
     let area = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; }); const sg = area > 0 ? 1 : -1;
     p.forEach((a, i) => {
       const b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L, nx = ez * sg, nz = -ex * sg, F0 = Frame(a[0], a[1], nx, nz), fwd = F0.ux * ex + F0.uz * ez > 0, F = fwd ? F0 : Frame(b[0], b[1], nx, nz), n = Math.ceil(L / .05), st = L / n; let run = null;
-      const fronts = [...STORES.filter(s => s.lv === lv).map(s => [s.F, s.w]), ...(lv ? [[ARC.fronts[1], ARC.w[1]], ...BACK.fronts] : []), ...DOORS.filter(d => d.lv === lv).map(d => [d.F, d.w]), ...ANCHORS.flatMap(q => q.fronts.map(f => [Frame(...f), q.w || 15]))];
+      const fronts = [...STORES.filter(s => s.lv === lv).flatMap(s => s.side ? [[s.F, s.w], [s.side.F, s.side.w]] : [[s.F, s.w]]), ...(lv ? [[ARC.fronts[1], ARC.w[1]], ...BACK.fronts] : []), ...DOORS.filter(d => d.lv === lv).map(d => [d.F, d.w]), ...ANCHORS.flatMap(q => q.fronts.map(f => [Frame(...f), q.w || 15]))];
       const need = u => { const [x, z] = F.P(u, 0), o = F.P(u, .4), g = gi(o[0], o[1]); if (g >= 0 && pub[lv][g]) return false; return !fronts.some(([G, w]) => { const dx = x - G.ox, dz = z - G.oz, uu = dx * G.ux + dz * G.uz, dd = dx * G.nx + dz * G.nz; return uu > -.02 && uu < w + .02 && Math.abs(dd) < .45 && G.nx * nx + G.nz * nz > .8; }); };
       const flush = e => { if (run !== null && e - run > .05) { const y = lv * H1, H = (lv ? UC - H1 : LC) + .05, u0 = Math.max(0, run - .08), u1 = Math.min(L, e + .08); lvl = lv; if (corr) { panel(F, u0, u1, y, y + H, 0, CREAM, 'flat', undefined, undefined, .85); panel(F, u0, u1, y, y + .3, -.03, STONE, 'tile', 2); } else panel(F, u0, u1, y, y + H, 0, STONE, 'tile', 2, undefined, .85); } run = null; };
       for (let k = 0; k < n; k++) { if (need((k + .5) * st)) { if (run === null) run = k * st; } else flush(k * st); } flush(L);
@@ -311,7 +312,7 @@ function buildWorld() {
   { const a = 15, t = a * T8, L = t * 2 * Math.SQRT1_2 * Math.SQRT2, [x, z] = DC; for (const [p, nx, nz, near] of [[[x - a, z - t], -R, -R, 1], [[x + t, z - a], R, -R, 0], [[x + a, z + t], R, R, 1], [[x - t, z + a], -R, R, 0]]) showWindow(Frame(p[0], p[1], nx, nz), near ? .8 : L - 5.8, near ? 5.8 : L - .8, 0);
     for (const g of [-1, 1]) { const zz = z + g * 7.5; showWindow(g < 0 ? Frame(30, zz, 0, -1) : Frame(39, zz, 0, 1), 1, 8, 0); showWindow(g < 0 ? Frame(-14, zz, 0, -1) : Frame(-5, zz, 0, 1), 1, 8, 0); } }
   trainSet(); backHall();
-  for (const z of [33.1, 36.6]) bench(31.5, z, 1, -Math.PI / 2);      // by the food court doors; the fountain there is outside
+  bench(31.5, 37.85, 1, -Math.PI / 2);
   fountain([-73.5, 16], 'z'); fountain(DC, 'x');
   // columns
   const post = (x, z, lv, t) => { const g = gi(x, z), ok = [[.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => { const i = gi(x + a, z + b); return pub[lv][i] && (!lv || walk[1][i]); }); if (!ok) return; lvl = lv; column(x, z, lv * H1, lv ? UC + .7 : LC, t ? .42 : .34, t); block(lv, rect(x - .35, x + .35, z - .35, z + .35)); };

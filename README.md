@@ -20,7 +20,7 @@ Then go to http://localhost:8000. The page loads three.js r160 from jsDelivr, so
 - `index.html`: page, styles and menu
 - `js/plan.js`: floor plan, stores, doors and parking lots
 - `js/gfx.js`: textures, lighting and drawing helpers
-- `js/world.js`, `js/food.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
+- `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/main.js`: camera, controls, map and menu

@@ -158,7 +158,9 @@ along(1, [5, -22.5], [5, -30.5], 15, [['Mr. Hats', 'hats', 8]]);
 // food court
 along(1, [-9, -5.5], [5, -13], 8.6, [['', '', .4], ['Hot Topic', 'edgy', 15, 1]]);
 along(1, [35, -7.5], [35, 23.5], 12, [['', '', .4], ['Gymboree', 'kids', 7.4, 1], ['Subway', 'counter', 5.6, 1, 5.5], ['Wonderscoops', 'counter', 4.2, 0, 5.5], ['Chick-fil-A', 'counter', 7, 1, 5.5], ['Hot Dog on a Stick', 'counter', 6.4, 1, 5.5]]);
-along(1, [30.5, 29.5], [-4, 29.5], 5.5, [['Vitamin World', 'health', 7.1, 1, 9], ['Villa Pizza', 'counter', 5.4, 1], ['Steakpedos', 'counter', 4.6], ['Flaming Wok', 'counter', 4.8, 1], ['', '', 2.6]]);
+along(1, [31, 29.5], [-4, 29.5], 5.5, [['Vitamin World', 'health', 7.6, 1, 9], ['Villa Pizza', 'counter', 5.4, 1], ['Steakpedos', 'counter', 4.6], ['Flaming Wok', 'counter', 4.8, 1], ['', '', 2.6]]);
+// these two turn the corner into the entrance hall. t: tangent of half the turn, for joining the faces
+{ const at = n => STORES.find(s => s.n === n), hd = at('Hot Dog on a Stick'), G = Frame(35, 23.5, 5.5 / 9.708, -8 / 9.708); hd.side = { F: G, w: 5, t: Math.tan(Math.acos(5.5 / 9.708) / 2) }; hd.build = s => cornerStand(s); hd.poly = [hd.F.P(0, 0), [35, 23.5], G.P(5, 0), G.P(5, 3), hd.F.P(0, 5.5)]; at('Vitamin World').side = { F: Frame(31, 36.5, -1, 0), w: 7, t: 1 }; }
 add('AMC Sunland Park 6', 'cinema', 1, Frame(43, 31, 1, 0), 14, 26, { d: 1 });
 // west wing
 along(1, [-11, 25], [-11, 17], 11.5, [['Kay Jewelers', 'jewel', 8, 1]]);
