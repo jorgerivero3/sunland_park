@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Live server check · Sunland Park Mall</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>:root{color-scheme:light}body{margin:0;padding:32px 24px;background:#fdf7f0;color:#2f1d15;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;max-width:560px}h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}p{margin:0 0 18px;color:#7a5a49}dl{margin:0 0 24px}dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ecd2c3}dd{margin:0;font-weight:600;text-align:right}button{font:inherit;font-weight:600;min-height:48px;padding:0 24px;border:0;border-radius:24px;background:#1f6f73;color:#fff}button:disabled{opacity:.5}</style></head>
+<body><h1 id="verdict">Checking…</h1><p>Eight pretend players join a private mall of their own, walk around, and look for each other.</p><dl id="rows"></dl><button id="again">Check again</button>
+<script>
+const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), word = n => [...crypto.getRandomValues(new Uint8Array(n))].map(v => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join('');
+const row = (k, v) => { const d = document.createElement('div'), t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = k; e.textContent = v; d.append(t, e); $('rows').append(d); };
+async function check() {
+  $('again').disabled = true; $('verdict').textContent = 'Checking…'; $('rows').textContent = ''; const N = 8, room = word(12), P = [], laps = [];
+  for (let i = 0; i < N; i++) {
+    const p = { seen: new Set(), moved: new Set(), i, on: '', code: '' }, w = p.w = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/live'); P.push(p); w.onclose = e => p.code = e.code;
+    w.onopen = () => w.send(JSON.stringify({ t: 'j', k: word(32), n: 'Check ' + (i + 1), c: i, l: i, r: room, s: [3740, 600, 3650, 1, 0, 0, 0] }));
+    w.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'w') { p.on = m.on; p.linked = m.linked; p.max = m.max; m.p.forEach(c => p.seen.add(c[0])); } if (m.t === 'j') p.seen.add(m.p[0]); if (m.t === 'm') for (const [id, x] of m.p) { if (p.seen.has(id)) p.moved.add(id); if (i === 0 && x === P[1].x && P[1].at) { laps.push(performance.now() - P[1].at); P[1].at = 0; } } };
+    await wait(250);
+  }
+  for (let i = 0; i < 40 && P.some(p => !p.on && !p.code); i++) await wait(100); await wait(800);
+  for (let s = 1; s <= 12; s++) { for (const p of P) if (p.w.readyState === 1) { p.x = 3000 + p.i * 100 + s; if (p.i === 1 && !p.at) p.at = performance.now(); p.w.send(JSON.stringify({ t: 's', s: [p.x, 600, 3650, 1, s, 0, 0] })); } await wait(200); } await wait(600);
+  const inn = P.filter(p => p.on).length, sees = P.reduce((n, p) => n + p.seen.size, 0), moves = P.reduce((n, p) => n + p.moved.size, 0), all = N * (N - 1), servers = new Set(P.map(p => p.on).filter(Boolean)).size;
+  $('verdict').textContent = moves === all ? 'Multiplayer is working' : inn ? 'Some players cannot see each other' : 'The live server is not answering'; row('Players who got in', inn + ' of ' + N); row('Pairs who see each other', sees + ' of ' + all); row('Pairs who see each other move', moves + ' of ' + all); if (laps.length) row('Delay', Math.round(laps.reduce((a, b) => a + b) / laps.length) + ' ms'); row('Servers used', servers); row('Servers linked by Redis', P.some(p => p.linked) ? 'Yes' : 'No'); const c = P.map(p => p.code).filter(Boolean); if (c.length) row('Close codes', c.join(' ')); for (const p of P) p.w.close(); $('again').disabled = false;
+}
+$('again').onclick = check; check();
+</script></body></html>

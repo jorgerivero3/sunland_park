@@ -4,16 +4,27 @@ A walkable 3D version of Sunland Park Mall in El Paso, Texas, laid out the way i
 
 ## Run it
 
-It is a plain web page with no build step. Serve the folder and open it:
+    npm install
+    npm run dev
 
-    python3 -m http.server 8000
+Then go to http://localhost:8000. There is no build step. The page loads three.js r160 from jsDelivr, so it needs an internet connection.
 
-Then go to http://localhost:8000. The page loads three.js r160 from jsDelivr, so it needs an internet connection.
+## Multiplayer
+
+Pick a name and a shirt color and walk in: everyone in the same mall sees each other. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
+
+The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. Nothing is stored: a player exists only while connected. Names are checked on the server.
+
+**Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself.
+
+**Check it.** Open `/live-check.html` on the site. Eight pretend players join a mall of their own and report whether they can see each other.
+
+**Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
 ## Controls
 
 - Phone: left thumb walks, right thumb looks around.
-- Computer: W A S D to walk, drag or click to look, Shift to hurry, M for the map.
+- Computer: W A S D to walk, drag or click to look, Shift to hurry, M for the map, Q to wave.
 
 ## Files
 
@@ -23,6 +34,8 @@ Then go to http://localhost:8000. The page loads three.js r160 from jsDelivr, so
 - `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
+- `js/live.js`: other players, name tags, waving and invite links
+- `api/`: the live server
 - `js/main.js`: camera, controls, map and menu
 
 ## Accuracy

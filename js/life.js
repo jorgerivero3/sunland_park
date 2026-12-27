@@ -81,8 +81,8 @@ class People {
     const M = this.m, B = mat4(x, y, z, 0, a, 0, h, h, h), T = new THREE.Matrix4(); M.torso.setMatrixAt(i, B); M.head.setMatrixAt(i, B); M.hair.setMatrixAt(i, long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B);
     for (const o of [0, 1]) { const g = o ? 1 : -1, an = arms ? arms[o] : sw * g * -.85 - .06; M.arm.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .215, 1.4, 0, an, 0, g * .1))); M.hand.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .27, 1.4 - Math.cos(an) * .53, -Math.sin(an) * .53))); if (o) M.bag.setMatrixAt(i, T.multiplyMatrices(B, bag ? mat4(.29, 1.4 - Math.cos(an) * .58, -Math.sin(an) * .56) : mat4(0, 0, 0, 0, 0, 0, 0, 0, 0))); }
   }
-  sit(i, j, [x, z, lv, a], s) {
-    const y = (lv === 2 ? ground(x, z) : lv * H1) - .42, h = .95, M = this.m, B = mat4(x, y, z, 0, a, 0, h, h, h), T = new THREE.Matrix4(); for (const k of ['torso', 'head', 'hair']) M[k].setMatrixAt(i, k === 'hair' && s.long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B); M.bag.setMatrixAt(i, mat4(0, 0, 0, 0, 0, 0, 0, 0, 0));
+  sit(i, j, [x, z, lv, a], s, y0) {
+    const y = (y0 ?? (lv === 2 ? ground(x, z) : lv * H1)) - .42, h = .95, M = this.m, B = mat4(x, y, z, 0, a, 0, h, h, h), T = new THREE.Matrix4(); for (const k of ['torso', 'head', 'hair']) M[k].setMatrixAt(i, k === 'hair' && s.long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B); M.bag.setMatrixAt(i, mat4(0, 0, 0, 0, 0, 0, 0, 0, 0));
     for (const o of [0, 1]) { const g = o ? 1 : -1; M.arm.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .215, 1.4, 0, -.95, 0, g * -.12))); M.hand.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .17, 1.09, .43))); M.leg.setMatrixAt(this.nw * 2 + j * 4 + o, T.multiplyMatrices(B, mat4(g * .09, .92, .02, -1.5, 0, 0, 1, .5, 1))); M.leg.setMatrixAt(this.nw * 2 + j * 4 + 2 + o, T.multiplyMatrices(B, mat4(g * .09, .9, .43, 0, 0, 0, .95, .5, .95))); }
   }
   retarget(s) {

@@ -1,0 +1,8 @@
+{
+  "name": "sunland-park",
+  "private": true,
+  "type": "module",
+  "description": "Sunland Park Mall, 2003: a walkable 3D mall with live multiplayer",
+  "scripts": { "dev": "node dev.js", "test": "node --test api/_mall.test.js" },
+  "dependencies": { "obscenity": "^0.4.6", "redis": "^6.4.0", "ws": "^8.23.4" }
+}
