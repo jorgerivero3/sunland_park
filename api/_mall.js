@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cleanName } from './_names.js';
 
 export const CAP = 30;                         // players in one mall
-const TICK = 150, BEAT = 15000, QUIET = 40000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8;
+const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8;
 const LOW = [-34000, -1000, -32000, 0, -629, 0, 0], HIGH = [22000, 3000, 20000, 2, 629, 4, 99];   // cm: x y z, floor, turn x100, pose, car
 export const CLOSE = { bad: 4000, moved: 4001, away: 4002, full: 4003, busy: 4004 };
 
@@ -51,7 +51,7 @@ export class Mall {
   turn(r) {                                    // several times a second: send on whatever moved
     const t = this.now(), mine = []; for (const p of r.players.values()) if (p.dirty) { p.dirty = false; mine.push([p.id, ...p.s]); }
     if (mine.length) { this.tell(r, { t: 'm', p: mine }, null, true); if (r.peers.size) { const own = mine.filter(m => r.players.get(m[0]).ws); if (own.length) this.link.send(r.name, { f: this.me, t: 'm', p: own }); } }
-    if (this.link && (r.roster || t - r.sent > this.beat * .8)) { r.roster = false; r.sent = t; this.link.send(r.name, { f: this.me, t: 'r', p: [...r.players.values()].filter(p => p.ws).map(p => [...card(p), p.at]) }); }
+    if (this.link && (r.roster || t - r.sent > this.beat * 1.5)) { r.roster = false; r.sent = t; this.link.send(r.name, { f: this.me, t: 'r', p: [...r.players.values()].filter(p => p.ws).map(p => [...card(p), p.at]) }); }
     if (t - r.beat > this.beat) {
       r.beat = t; for (const [f, at] of r.peers) if (t - at > PEER) this.peer(r, { f, t: 'r', p: [] });
       for (const p of [...r.players.values()]) if (p.ws) { if (t - p.conn.heard > QUIET) p.ws.terminate(); else if (t - p.stir > this.away) p.ws.close(CLOSE.away); else this.say(p.ws, { t: 'h' }); }
