@@ -17,7 +17,7 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 
 **Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself.
 
-**Check it.** Open `/live-check.html` on the site. Eight pretend players join a mall of their own and report whether they can see each other.
+**Check it.** Open `/live-check.html` on the site. Eight pretend players join a mall of their own and report whether they can see each other. `/api/check` runs the same test from Vercel and answers in JSON.
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
