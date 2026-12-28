@@ -43,3 +43,25 @@ function sideFront(s, y, H, k, q) {        // the same shop front again, round t
     panel(F, p, z, y + .35, y + 2.4, 1.36, '#ffffff', 'merch', cellUV(k.c[0]), .85);
   }
 }
+// The wide store across the corner of the food court. F is the slanted front, G its windows on the straight wall, A the room itself, square to the building.
+function gymboree(s) {
+  const y = H1, H = UC - H1, F = s.F, w = s.w, G = s.side.F, gw = s.side.w, A = Frame(35, -13.55, 1, 0), aw = 13.85, D = 12, c0 = 6.05, rh = 3.7, top = 3.25, sb = 4.2, bg = '#5b3f8f', fg = '#ffe06a', sp = SPEC[s.n], sg = textSign(s.n, bg, fg, { h: 84, weight: 700, size: .78 }); lvl = 1;
+  const face = (Q, L, wins, sw) => {        // sign band, wall over it, display windows
+    panel(Q, 0, L, y + sb, y + H + .04, 0, STONE, 'tile', 2); glow = .92; box(Q, 0, L, y + top, y + sb, -.07, .3, bg, { bot: true, ao: 1 }); for (const h of [top + .05, sb - .1]) box(Q, 0, L, y + h, y + h + .05, -.1, -.07, sp.fix); panel(Q, L / 2 - sw / 2, L / 2 + sw / 2, y + (top + sb) / 2 - sw / sg.a / 2, y + (top + sb) / 2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0;
+    for (const [p, q] of wins) { box(Q, p, q, y, y + .35, 0, .28, sp.acc, { topCol: sp.acc }); panel(Q, p, q, y + .35, y + top, .1, '#dfe9e8', 'glass'); const n = Math.max(1, Math.round((q - p) / 2.2)); for (let i = 0; i <= n; i++) { const u = p + (q - p) * i / n; box(Q, u - .035, u + .035, y + .35, y + top, .06, .14, '#f4efe2', { top: false }); } box(Q, p, q, y, y + .35, .3, 1.35, CREAM2); side(Q, p, y + .35, y + 2.55, .3, 1.36, sp.wall); side(Q, q, y + .35, y + 2.55, .3, 1.36, sp.wall); }
+  };
+  const E = 2.1, a = 8.6, b = 13, W2 = 16.7; face(F, w, [[E, a], [b, W2 - E]], 5.6); face(G, gw, [[.45, gw / 2 - .12], [gw / 2 + .12, gw - .45]], 3.6);
+  for (const [Q, p, q] of [[F, 0, E], [F, W2 - E, w], [G, 0, .45], [G, gw / 2 - .12, gw / 2 + .12], [G, gw - .45, gw]]) box(Q, p, q, y, y + top, -.05, .3, bg, { top: false });
+  // floor and ceiling run from the slanted front to the back of the room
+  const [m, c] = FLOORS[s.n], sheet = (h, col, mat, k, f) => { const P = (u, d) => V(A, u, y + h, d), T = [[c0, 0], [0, 0], [0, -13.75], [.55, -14]]; quad(mat, ...T.map(t => P(...t)), col, T.flatMap(([u, d]) => [u / k, d / k]), f); flat(A, .02, aw - .1, 0, D, y + h, col, mat, k, f); };
+  sheet(.012, c, m, 1.8, 1); sheet(rh, '#f1ece3', 'ceil', 1.22, .86);
+  side(A, .12, y, y + rh, -13.6, D, sp.wall); side(A, aw - .12, y, y + rh, .3, D, sp.wall); panel(A, .12, aw - .12, y, y + rh, D, sp.wall);
+  { const p = F.P(W2 - E, 1.36), q = G.P(.45, 1.36), u = [p[0], y, p[1]], v = [q[0], y, q[1]]; quad('flat', u, v, [v[0], y + rh, v[2]], [u[0], y + rh, u[2]], sp.wall, undefined, .96); }      // back of the corner between the windows
+  const X = 28.6, z1 = -11.48, N = Frame(X, z1, -1, 0); panel(N, 0, 1.95, y, y + rh, 0, sp.wall, 'flat', undefined, .94);      // the thin end is walled off
+  glow = 1.15; for (let d = -4; d < D - 1; d += 3.2) for (const u of d < 0 ? [2.1] : [aw * .25, aw * .75]) flat(A, u - .55, u + .55, d - .16, d + .16, y + rh - .01, '#fff7e6'); glow = 0;
+  // where you can walk
+  block(1, s.poly); open(1, [F.P(8.3, .5), F.P(w - .3, .5), A.P(c0 + .5, .6), A.P(.5, .6), A.P(.5, -6.1)], s.n); open(1, A.poly(.4, aw - .4, .3, D - .5), s.n); block(1, F.poly(-.1, a, -.1, 1.4)); block(1, F.poly(b, w + .1, -.1, 1.4)); block(1, G.poly(-.2, gw, -.1, 1.4)); block(1, [F.P(b, 1.3), F.P(W2 - E, 1.4), G.P(.45, 1.45), G.P(.3, 0), F.P(w, 0)]); open(1, F.poly(a + .1, b - .1, -.3, .7), s.n);
+  // stock: the room as a store of its own, then the windows
+  const room = { n: s.n, cat: s.cat, lv: 1, F: A, w: aw, D }; planStore(room, { open: 1, L0: -6.2, bg, fg }); Object.assign(s, { parts: room.parts, K: room.K, seed: room.seed, room });
+  const go = f => s.parts.push(f), K = room.K; windows({ ...K, F, w: W2 }, go, { e: E, a, b }); windows({ ...K, F: G, w: gw }, go, { e: .45, a: gw / 2 - .12, b: gw / 2 + .12 }); go(() => BAY.mirror(N, 0, 1.95, K));
+}
