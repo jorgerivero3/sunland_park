@@ -1,7 +1,7 @@
 // Other people. When the page names a live server, everyone in the same mall sees each other walk around.
 // Without one (or when it can't be reached) none of this shows and the mall works as it always did, alone.
 const SHIRTS = [['Red', '#b8392f'], ['Orange', '#d07a2c'], ['Yellow', '#dcb93c'], ['Green', '#4a7a4d'], ['Teal', '#2f7f85'], ['Navy', '#2b4a78'], ['Purple', '#7c4f8c'], ['White', '#eceae4']], CROWD = 40, LAG = 330;
-const LIVE = { url: document.querySelector('meta[name="live"]')?.content || '', on: false, ws: null, key: '', id: '', others: new Map(), mode: 'off', room: '', name: '', shirt: 5, sent: 0, last: null, tries: 0, timers: {}, m: null };
+const LIVE = { url: document.querySelector('meta[name="live"]')?.content || '', on: false, ws: null, key: '', id: '', others: new Map(), mode: 'off', room: '', name: '', shirt: 5, look: 0, gear: 0, sent: 0, last: null, tries: 0, timers: {}, m: null };
 const roomIn = () => { const r = (new URLSearchParams(location.search).get('mall') || '').toLowerCase(); return /^[a-z0-9]{8,16}$/.test(r) ? r : ''; };
 const keep = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
 const randomWord = (n, from = 'abcdefghjkmnpqrstuvwxyz23456789') => [...crypto.getRandomValues(new Uint8Array(n))].map(v => from[v % from.length]).join('');
@@ -22,7 +22,7 @@ function dial(renew) {
   clearTimeout(LIVE.timers.dial); if (!LIVE.on || LIVE.next || (!renew && LIVE.ws)) return; if (!renew && LIVE.mode !== 'here') { LIVE.mode = LIVE.tries ? 'lost' : 'join'; liveLabel(); }
   let w; try { const u = new URL(LIVE.url, location.href); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'; w = new WebSocket(u); } catch (e) { lostLine(); return; } LIVE.next = w;
   const slow = setTimeout(() => { if (LIVE.next === w) { w.onclose = null; try { w.close(); } catch (e) { } LIVE.next = null; if (!LIVE.ws) lostLine(); } }, 12000);
-  w.onopen = () => { LIVE.last = myState(); w.send(JSON.stringify({ t: 'j', k: LIVE.key, n: LIVE.name, c: LIVE.shirt, l: LIVE.look, r: LIVE.room, s: LIVE.last })); };
+  w.onopen = () => { LIVE.last = myState(); w.send(JSON.stringify({ t: 'j', k: LIVE.key, n: LIVE.name, c: LIVE.shirt, l: LIVE.look, g: LIVE.gear, r: LIVE.room, s: LIVE.last })); };
   w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (w === LIVE.next) { if (m.t !== 'w') return; clearTimeout(slow); const old = LIVE.ws; LIVE.ws = w; LIVE.next = null; if (old) { old.onmessage = old.onclose = null; try { old.close(); } catch (_) { } } } if (w === LIVE.ws) hearLive(m); };
   w.onclose = e => { clearTimeout(slow); if (w === LIVE.next) { LIVE.next = null; if (LIVE.ws) { LIVE.timers.renew = setTimeout(() => dial(true), 15000); return; } } else if (w === LIVE.ws) LIVE.ws = null; else return; clearTimeout(LIVE.timers.renew); clearTimeout(LIVE.timers.quiet);
     if (e.code === 4002) { LIVE.mode = 'away'; forget(); liveLabel(); toast('You stood still a while, so you left the shared mall'); } else if (e.code === 4003) { LIVE.on = false; LIVE.mode = 'off'; forget(); liveLabel(); toast('That private mall is full, so you are walking alone'); } else lostLine(); };
@@ -51,9 +51,9 @@ function buildLive() {                         // everyone's figure, and one mor
   LIVE.cars = parked.slice(0, 3).map(pair => pair.map(s => { const m = new THREE.InstancedMesh(s.geometry, s.material, CROWD); m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color('#fff')); m.userData.where = 'out'; scene.add(m); return m; })); LIVE.tags = new THREE.Group(); LIVE.tags.name = 'tags'; scene.add(LIVE.tags); LIVE.free = Array.from({ length: CROWD }, (_, i) => i);
 }
 const NIL = mat4(0, 0, 0, 0, 0, 0, 0, 0, 0);
-function meet([id, n, c, k, s]) {
+function meet([id, n, c, k, s, g = 0]) {
   if (id === LIVE.id) return null; let o = LIVE.others.get(id); if (!o && !LIVE.free.length) return null; if (!o) { o = { id, i: LIVE.free.shift(), ph: 0, sp: 0, wave: 0, buf: [] }; LIVE.others.set(id, o); const p = unpack(s); Object.assign(o, p); o.buf.push({ t: ago() - LAG, ...p }); }
-  if (o.look !== k || o.shirt !== c) { o.look = k; o.shirt = c; LIVE.fig.wear(o.i, k, c); o.h = LIVE.fig.who[o.i].h; }
+  if (o.look !== k || o.shirt !== c || o.gear !== g) { o.look = k; o.shirt = c; o.gear = g; LIVE.fig.wear(o.i, k, c, g); o.h = LIVE.fig.who[o.i].h; }
   if (!o.tag || o.n !== n || o.c !== c) { if (o.tag) unTag(o); o.n = n; o.c = c; o.tag = nameTag(n, SHIRTS[c][1]); LIVE.tags.add(o.tag); } heardFrom(o, s); return o;
 }
 function drop(id) { const o = LIVE.others.get(id); if (!o) return; LIVE.others.delete(id); unTag(o); LIVE.fig.clear(o.i); LIVE.free.push(o.i); }
@@ -71,7 +71,7 @@ function stepLive(dt) {
     while (o.buf.length > 1 && o.buf[1].t <= at) o.buf.shift(); const p = o.buf[0], q = o.buf[1], x0 = o.x, z0 = o.z, i = o.i; let u = q && at > p.t ? (at - p.t) / (q.t - p.t) : 0; if (q && Math.hypot(q.x - p.x, q.z - p.z) > 9) u = u < 1 ? 0 : 1; const w = q && u > .5 ? q : p; o.x = p.x; o.y = p.y; o.z = p.z; o.a = p.a;
     if (q && u) { o.x += (q.x - p.x) * u; o.y += (q.y - p.y) * u; o.z += (q.z - p.z) * u; o.a += Math.atan2(Math.sin(q.a - p.a), Math.cos(q.a - p.a)) * u; } o.lv = w.lv; o.pose = w.pose; o.car = w.car;
     const step = Math.hypot(o.x - x0, o.z - z0), v = dt && step < 3 ? step / dt : 0; o.sp += (v - o.sp) * Math.min(1, dt * 10); o.wave = Math.max(0, o.wave - dt); let top = 2.02;
-    if (o.pose === 2) { F.clear(i); const t = Math.min(2, Math.floor(o.car / 20)), pr = LIVE.cars[t], P = carPose(o.x, o.z, o.a), n = pr[0].count, col = new THREE.Color(CARCOL[o.car % 20] || CARCOL[0]); for (const m of pr) { m.setMatrixAt(n, P); m.count = n + 1; m.instanceMatrix.needsUpdate = true; } pr[0].setColorAt(n, col); pr[0].instanceColor.needsUpdate = true; pr[1].setColorAt(n, new THREE.Color('#fff')); pr[1].instanceColor.needsUpdate = true; top = t ? 2.2 : 1.8; }
+    if (o.pose === 2) { F.hide(i); const t = Math.min(2, Math.floor(o.car / 20)), pr = LIVE.cars[t], P = carPose(o.x, o.z, o.a), n = pr[0].count, col = new THREE.Color(CARCOL[o.car % 20] || CARCOL[0]); for (const m of pr) { m.setMatrixAt(n, P); m.count = n + 1; m.instanceMatrix.needsUpdate = true; } pr[0].setColorAt(n, col); pr[0].instanceColor.needsUpdate = true; pr[1].setColorAt(n, new THREE.Color('#fff')); pr[1].instanceColor.needsUpdate = true; top = t ? 2.2 : 1.8; }
     else if (o.pose) { F.sit(i, o.x, o.y + (o.pose === 3 ? .1 : 0), o.z, o.a, o.wave); top = 1.6; }
     else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, o.wave); }
     if (o.wave && o.pose !== 2 && Math.min(o.wave * 4, (2.4 - o.wave) * 5) > .5) top = 2.2;
@@ -96,7 +96,7 @@ function drawPeople() {
 }
 function goToPerson(o) {
   const lv = o.lv, old = PL.lv; PL.lv = lv; let spot = null; for (const r of [1.7, 2.3, 3, 4, 5.5, 7]) { for (let i = 0; i < 16 && !spot; i++) { const a = o.a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .39, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r; if (!roomFor(x, z)) continue; let ok = true; if (!o.pose && r < 5) for (let q = .5; q < r; q += .3) if (!canStand(lv, o.x + Math.sin(a) * q, o.z + Math.cos(a) * q)) ok = false; if (ok) spot = [x, z]; } if (spot) break; } PL.lv = old;
-  if (!spot) { toast("Can't get to " + o.n + ' right now'); return; } leaveCar(); PL.ride = PL.seat = PL.train = PL.toy = null; PL.lv = lv; [PL.x, PL.z] = spot; PL.y = floorY(lv, PL.x, PL.z); PL.yaw = Math.atan2(PL.x - o.x, PL.z - o.z); PL.pitch = 0; PL.vx = PL.vz = 0; PL.cool = 1; sheet(false);
+  if (!spot) { toast("Can't get to " + o.n + ' right now'); return; } stopFun(); leaveCar(); PL.ride = PL.seat = PL.train = PL.toy = null; PL.lv = lv; [PL.x, PL.z] = spot; PL.y = floorY(lv, PL.x, PL.z); PL.yaw = Math.atan2(PL.x - o.x, PL.z - o.z); PL.pitch = 0; PL.vx = PL.vz = 0; PL.cool = 1; sheet(false);
 }
 const linkHere = () => location.origin + location.pathname + (LIVE.room ? '?mall=' + LIVE.room : '');
 function moveMall(room) { hangUp(); forget(); LIVE.room = room; try { history.replaceState(null, '', room ? '?mall=' + room : location.pathname); } catch (e) { } LIVE.mode = 'join'; LIVE.key = randomWord(32); LIVE.on = false; liveStart(); liveLabel(); }

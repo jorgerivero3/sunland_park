@@ -1,6 +1,6 @@
 # Sunland Park Mall, 2003
 
-A walkable 3D version of Sunland Park Mall in El Paso, Texas, laid out the way it was around 2003. Stroll both levels, ride the escalators and the food court train, go in the stores, take a car around the parking lots, or cross Mesa Hills Drive to Toys R Us.
+A walkable 3D version of Sunland Park Mall in El Paso, Texas, laid out the way it was around 2003. Stroll both levels, ride the escalators and the food court train, try things on and order food in the stores, take a car around the parking lots, or cross Mesa Hills Drive to Toys R Us.
 
 ## Run it
 
@@ -21,6 +21,17 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
+## In the stores
+
+Walk into any open store and the button at the bottom offers something that fits what it sold.
+
+- Clothes, hats, glasses, jewelry, bags, shoes and haircuts: try them on in front of a mirror and wear them out. Everyone else in the mall sees them on you. Take them off again under "Change your look" in the menu.
+- Food: order at the counter, then tap it (or press F) to eat it, walking or sitting down.
+- Close up: perfume, candles, records, ringtones, music boxes, books, snow globes, watches, engraving, nails, trading cards, painting, portraits, an eye test.
+- To play: three small arcade games at Tilt and on the demo stands, an RC car, hoops, a wind-up dog, puppies, bubbles. The department stores have beds, treadmills, a refrigerator, a riding mower and a drill to try.
+
+What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
+
 ## Day and night
 
 One real minute is one hour in the mall, so a whole day takes 24 minutes. The hour comes straight from the time of day, so everybody sees the same sky without the server being involved. The date is late August: sunrise about 6:40, sunset about 7:30, a full moon. Stores close at 9 PM and open at 7 AM; the halls, the food court tables and the movies stay open. Change the hours with `OPENS` and `SHUTS` at the top of `js/day.js`. To look at a certain hour, type `DAY.set = 21.5` in the browser's console, and `DAY.set = null` to go back.
@@ -31,8 +42,8 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 
 ## Controls
 
-- Phone: left thumb walks, right thumb looks around.
-- Computer: W A S D to walk, drag or click to look, Shift to hurry, M for the map, Q to wave.
+- Phone: left thumb walks, right thumb looks around, tap the button to use what's in front of you.
+- Computer: W A S D to walk, drag or click to look, E for the button, F to take a bite, Escape to stop, Shift to hurry, M for the map, Q to wave.
 
 ## Files
 
@@ -53,7 +64,14 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/fresh.js`: refreshes open pages when a new version is live
-- `js/avatar.js`: the players' figures, and the screen where you choose yours
+- `js/avatar.js`: the players' figures, and the mirror where you choose yours and try things on
+- `js/gear.js`: everything that can be worn: 32 tops, hats, glasses, jewelry, bags and shoes
+- `js/hold.js`: food and whatever else is in your hand
+- `js/try.js`: what every store offers, the panel it happens in, and the racks
+- `js/closeup.js`, `js/counter.js`: things looked at closely, and things done at a counter
+- `js/arcadia.js`: the three arcade games
+- `js/play.js`: the RC car, hoops, toy dog, puppies, bubbles and what the department stores leave plugged in
+- `js/tunes.js`: the records, ringtones and music boxes
 - `js/live.js`: other players, name tags, waving and invite links
 - `api/`: the live server
 - `js/main.js`: camera, controls, map and menu

@@ -1,5 +1,6 @@
 // Department stores: what is sold where on each floor, and the fixtures that hold it.
 const COLS = [[], []];               // columns the camera should not end up behind
+const TRYS = { bed: [], tread: [], tractor: [], fridge: [] };      // things in a department store you can try out: [level, frame]
 const POSTS = [], SPRITZ = [];      // staff who stand still: [x, z, level, facing, look]; and the ones holding a perfume tester
 // floor finish and wall bays for each kind of department
 const KIND = {
@@ -122,7 +123,7 @@ function furnish(a, lv, y, H, bx, inside, keepOff) {
   // floor finishes, in 2 m squares joined into strips
   for (let z = Math.ceil(bx[2] / 2) * 2 + 1; z < bx[3]; z += 2) { let run = null; const flush = x => { if (run && x > run[0]) flat(WF, run[0], x, -z - 1, -z + 1, y + .008, run[1][1], run[1][0], 6); run = null; }; for (let x = Math.ceil(bx[0] / 2) * 2 + 1; x < bx[1] + 2; x += 2) { const f = x < bx[1] && tiles(x, z) && !(hole && x > hole[0][0] - 1.1 && x < hole[1][0] + 1.1 && z > hole[0][1] - 1.1 && z < hole[2][1] + 1.1) && KIND[deptAt(a, lv, x, z)[1]].fl; if (!f || (run && run[1] !== f)) flush(x - 1); if (f && !run) run = [x - 1, f]; } }
   const free = (x, z, hu, hd, g) => { const x0 = x - hu - g, x1 = x + hu + g, z0 = z - hd - g, z1 = z + hd + g; if (a.aisles.some(([v, ax]) => ax === 'z' ? x - hu < v + 2 && x + hu > v - 2 : z - hd < v + 2 && z + hd > v - 2) || keepOff(x, z, hu, hd)) return false; for (let p = x0; ; p = Math.min(x1, p + .5)) { for (let q = z0; ; q = Math.min(z1, q + .5)) { const i = gi(p, q); if (i < 0 || !W[i] || Z[i] !== own) return false; if (q >= z1) break; } if (p >= x1) break; } return true; };
-  const spot = (fx, x, z, hu, hd, turn, d, i) => { const F = turn ? Frame(x, z, x < aisleX(a) ? -1 : 1, 0) : Frame(x, z, 0, z < aisleZ(a) ? -1 : 1), m = .2; flat(F, -hu - m, hu + m, -hd - m, hd + m, y + .019, '#ffffff', 'shade'); if (window.HOLD) (window.LOG = window.LOG || []).push([key, lv, fx, x, z]); FIX[fx](F, y, lv, a, d, i); };
+  const spot = (fx, x, z, hu, hd, turn, d, i) => { const F = turn ? Frame(x, z, x < aisleX(a) ? -1 : 1, 0) : Frame(x, z, 0, z < aisleZ(a) ? -1 : 1), m = .2; flat(F, -hu - m, hu + m, -hd - m, hd + m, y + .019, '#ffffff', 'shade'); if (window.HOLD) (window.LOG = window.LOG || []).push([key, lv, fx, x, z]); if (fx in TRYS) TRYS[fx].push([lv, F]); FIX[fx](F, y, lv, a, d, i); };
   const lots = zs.map(d => {
     const P = PLANS[d[1]], c = []; for (let x = Math.floor(bx[0]) + .5; x < bx[1]; x += .5) for (let z = Math.floor(bx[2]) + .5; z < bx[3]; z += .5) { const i = gi(x, z); if (i >= 0 && W[i] && Z[i] === own && deptAt(a, lv, x, z) === d) c.push([x, z, Math.hypot(x - d[2], z - d[3])]); }
     return [d, P, c, c.slice().sort((p, q) => p[2] - q[2])];
