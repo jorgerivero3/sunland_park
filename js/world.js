@@ -63,7 +63,7 @@ function store(s) {
   const rh = food ? 3.35 : 3.7, bay = 4;
   { const [m, c] = FLOORS[s.n] || ['floor2', k.fl]; flat(F, s.side ? -.03 : .1, w - .1, -.03, D, y + .012, c, m, { fwood: 1.1, ftile: 1.8, fcheck: 1.8, fcarp: 1.6 }[m] || 1.2); } flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', k.dark || food ? 'flat' : 'ceil', k.dark || food ? undefined : 1.22, .86);
   if (k.fx === 'rest') { for (const u of [.12, w - .12]) { side(F, u, y + 1.1, y + rh, .3, D, '#7f9a76'); side(F, u + (u < 1 ? .02 : -.02), y, y + 1.1, .3, D, '#8a5c3f'); } panel(F, .12, w - .12, y + 1.1, y + rh, D, '#7f9a76'); panel(F, .12, w - .12, y, y + 1.1, D - .02, '#8a5c3f'); for (let u = 2; u < w - 1; u += 3) { box(F, u - .6, u + .6, y + 1.5, y + 2.4, D - .06, D - .01, '#6b4a34'); panel(F, u - .52, u + .52, y + 1.58, y + 2.32, D - .07, pick(['#d8c59a', '#9db3b0', '#c98f6a'])); panel(F, u - .52, u + .52, y + 1.58, y + 1.86, D - .075, pick(['#7d6a4a', '#557a63', '#8f5a48'])); } }
-  else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
+  else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; if (k.fx !== 'cinema') for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
   glow = k.dark ? .8 : 1.15; for (let d = 2; d < D - 1; d += 3.2) for (let u = w / 4; u < w; u += w / 2) flat(F, u - .55, u + .55, d - .16, d + .16, y + rh - .01, k.fx === 'arcade' ? '#7a4fe0' : '#fff7e6'); glow = 0;
   open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n);
   if (food) { foodCounter(s, y, k); planStore(s, { open: 1 }); return; }
@@ -106,12 +106,10 @@ function cinema(s, y) {
   const t = textSign('AMC SUNLAND PARK 6', '#fdf1d8', '#5b1f2a', { w: 1024, h: 110, weight: 700 }); panel(F, w / 2 - 5, w / 2 + 5, y + 2.9, y + 2.9 + 10 / t.a, -.93, '#ffffff', 'sign', t.uv, 1);
   for (let u = 1.15; u < w - 1; u += .42) for (const yy of [2.98, 3.88]) box(F, u - .05, u + .05, y + yy - .05, y + yy + .05, -.98, -.9, '#ffd98a'); glow = 0;
   // box office, concession, six screens
-  box(F, 1.2, 4.6, y, y + 1.1, 3.4, 6, '#7a4a3a'); box(F, 1.2, 4.6, y + 1.1, y + 2.4, 3.4, 6, '#dfe9e8', { mat: 'glass' }); B(1.2, 4.6, 3.4, 6); glow = 1; const bo = textSign('Tickets', '#2b1a1c', '#ffd98a', { w: 256, h: 64 }); panel(F, 1.9, 3.9, y + 2.45, y + 2.95, 3.38, '#ffffff', 'sign', bo.uv, 1);
+  box(F, 1.2, 4.6, y, y + 1.1, 3.4, 6, '#7a4a3a'); box(F, 1.2, 4.6, y + 1.1, y + 2.4, 3.4, 6, '#dfe9e8', { mat: 'glass' }); B(1.2, 4.6, 3.4, 6); glow = 1; const bo = textSign('Tickets', '#2b1a1c', '#ffd98a', { w: 256, h: 64 }); box(F, 1.8, 4, y + 2.4, y + 3, 3.38, 3.46, '#2b1a1c'); panel(F, 1.9, 3.9, y + 2.45, y + 2.95, 3.37, '#ffffff', 'sign', bo.uv, 1); { const O = Frame(...F.P(w, 0), -F.nx, -F.nz); panel(O, w - 3.9, w - 1.9, y + 2.45, y + 2.95, -3.47, '#ffffff', 'sign', bo.uv, 1); }
   const co = textSign('Concessions', '#2b1a1c', '#ffd98a', { w: 384, h: 64 }); panel(F, w / 2 - 1.8, w / 2 + 1.8, y + 2.6, y + 3.2, 14.9, '#ffffff', 'sign', co.uv, 1); glow = 0;
   box(F, 4.5, w - 4.5, y, y + 1.05, 11.4, 12.2, '#8c2f35', { topCol: '#e8dfce' }); box(F, 4.5, w - 4.5, y, y + 3.3, 14.95, 15.6, '#6d3a34'); B(4.5, w - 4.5, 11.4, 15.6); glow = 1.1; panel(F, 5, w - 5, y + 1.2, y + 2.5, 14.9, '#ffffff', 'merch', cellUV('menu', 0, 1, .5, 1), 1); box(F, w / 2 - .36, w / 2 + .36, y + 1.2, y + 1.75, 11.55, 12.05, '#f6d98c'); glow = 0; box(F, w / 2 - .4, w / 2 + .4, y + 1.75, y + 2.1, 11.5, 12.1, '#c23a2e'); box(F, w / 2 - .4, w / 2 + .4, y + 1.05, y + 1.22, 11.5, 12.1, '#c23a2e');
-  let n = 1; const door = (put) => { const sg = textSign(String(n++), '#2b1a1c', '#ffd98a', { w: 96, h: 96, size: .7 }); put(sg); };
-  for (const d of [8.5, 14.5, 20.5]) for (const u of [.14, w - .14]) door(sg => { side(F, u, y, y + 2.5, d - 1.1, d + 1.1, '#2a1519'); const o = u < 1 ? .02 : -.02; for (const q of [-.55, .55]) side(F, u + o, y + .08, y + 2.35, d + q - .5, d + q + .5, '#7b2f38'); glow = 1; side(F, u + o, y + 2.55, y + 3.05, d - .25, d + .25, '#ffffff', 'sign', u < 1 ? sg.uv : [sg.uv[2], sg.uv[1], sg.uv[0], sg.uv[1], sg.uv[0], sg.uv[5], sg.uv[2], sg.uv[5]], 1); glow = 0; });
-  for (const [u, d] of [[6, 19], [w - 6, 19]]) { const [x, z] = F.P(u, d); BENCHES.push([x, z, lv, 0]); }
+  cineLobby(s, y);
 }
 
 // ---- shell -----------------------------------------------------------------------------------------

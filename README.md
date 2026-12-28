@@ -38,6 +38,8 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
 - `js/goods.js`, `js/shops.js`, `js/fit.js`, `js/feature.js`: what every store sells, how it is laid out, and the loader that builds a store when you get near it. The stock, signs and prices are made up
 - `js/pods.js`: the glass shops hanging over the two big courts, Mr. Hats among them
+- `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
+- `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/fresh.js`: refreshes open pages when a new version is live

@@ -91,6 +91,7 @@ const PITS = [
 ];
 for (const q of PITS) { q.hole = q.hole || q.p; q.b = [Math.min(...q.p.map(a => a[0])), Math.max(...q.p.map(a => a[0])), Math.min(...q.p.map(a => a[1])), Math.max(...q.p.map(a => a[1]))]; q.F = q.steps.map(([x, z, nx, nz, w]) => Frame(x + nz * w / 2, z - nx * w / 2, nx, nz)); }
 function sunk(lv, x, z) {                 // how far the floor here lies below the rest of its level
+  if (lv === 1 && x > 45 && x < 84 && z > 12 && z < 60 && (z < 30.8 || z > 45.2)) { const r = CINE[Math.min(2, Math.floor((x - 45.1) / 12.95)) * 2 + (z > 38 ? 1 : 0)]; return r ? r.drop(z > 38 ? z - 45.25 : 30.75 - z) : 0; }
   for (const q of PITS) {
     if (q.lv !== lv || x < q.b[0] || x > q.b[1] || z < q.b[2] || z > q.b[3]) continue; let c = false; const p = q.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; if (!c) continue;
     for (let i = 0; i < q.F.length; i++) { const F = q.F[i], dx = x - F.ox, dz = z - F.oz, u = dx * F.ux + dz * F.uz, d = dx * F.nx + dz * F.nz; if (u >= 0 && u <= q.steps[i][4] && d < TREAD * 2) return STEP_H * (Math.floor(Math.max(0, d) / TREAD) + 1); } return DROP;
@@ -166,7 +167,10 @@ along(1, [31, 29.5], [-4, 29.5], 5.5, [['Vitamin World', 'health', 7.6, 1, 9], [
 Object.assign(STORES.find(s => s.n === 'Chick-fil-A seating'), { build: s => diningRoom(s), back: -2.5 });
 // these two turn the corner into the entrance hall. t: tangent of half the turn, for joining the faces
 { const at = n => STORES.find(s => s.n === n), hd = at('Hot Dog on a Stick'), G = Frame(35, 23.5, 5.5 / 9.708, -8 / 9.708); hd.side = { F: G, w: 5, t: Math.tan(Math.acos(5.5 / 9.708) / 2) }; hd.build = s => cornerStand(s); hd.poly = [hd.F.P(0, 0), [35, 23.5], G.P(5, 0), G.P(5, 3), hd.F.P(0, 5.5)]; at('Vitamin World').side = { F: Frame(31, 36.5, -1, 0), w: 7, t: 1 }; }
-add('AMC Sunland Park 6', 'cinema', 1, Frame(43, 31, 1, 0), 14, 26, { d: 1 });
+add('AMC Sunland Park 6', 'cinema', 1, Frame(43, 31, 1, 0), 14, 40, { d: 1, mid: 9, in: 9 });
+// The six auditoriums, three each side of the lobby. F: from the doorway toward the screen. drop: how far the floor has sloped down by then
+const CINE = [0, 1, 2, 3, 4, 5].map(i => { const south = i % 2, x0 = 45.1 + (i >> 1) * 12.95, w = 12.6, D = south ? 14.3 : 17.9, F = south ? Frame(x0 + w, 45.25, 0, 1) : Frame(x0, 30.75, 0, -1), n = south ? 7 : 10, sl = south ? .09 : .08, sw = south ? 9.6 : 10.4, pitch = .556, drop = d => sl * Math.max(0, Math.min(n + .8, d - 2.8));
+  return { i, F, w, D, south, half: 1.15, H: south ? 5.9 : 6.2, pitch, drop, rows: Array.from({ length: n }, (_, r) => 3.4 + r), banks: [[1.1, 1.1 + pitch * 8], [w - 1.1 - pitch * 8, w - 1.1]], lamps: south ? [2, 5.6, 9.2] : [2, 5.8, 9.6, 13.4], screen: { w: sw, h: sw * 306 / 640, y: H1 + (south ? .62 : .58), d: D - .3 } }; });
 // west wing
 along(1, [-11, 25], [-11, 17], 11.5, [['Kay Jewelers', 'jewel', 8, 1]]);
 along(1, [-23.5, 17], [-41.7, 17], 18, [['Finish Line', 'sport', 10, 1], ["Claire's", 'gifts', 8, 1]]);
