@@ -16,7 +16,11 @@ function quietNow() {                          // not while you type a name, rea
   if (document.getElementById('sheet').classList.contains('on') || PL.car || PL.train === 'ride' || PL.toy || PL.ride) return false; return s > 20 || Math.hypot(PL.vx, PL.vz) < .05;
 }
 function freshen() {
-  if (!FRESH.next || FRESH.going || document.hidden || typeof R3 === 'undefined' || !R3 || (FRESH.back && Date.now() - FRESH.back.t < 60000) || !quietNow()) return;      // never twice within a minute
+  if (!FRESH.next || FRESH.going || document.hidden || (FRESH.back && Date.now() - FRESH.back.t < 60000)) return;      // never twice within a minute
+  if (typeof R3 === 'undefined' || !R3 || document.getElementById('go').disabled) {      // still opening, or this version is broken: then the next one may be the cure
+    if (performance.now() < 45000) return; FRESH.going = true; try { if (FRESH.back) sessionStorage.setItem('spm-back', JSON.stringify({ ...FRESH.back, t: Date.now() })); } catch (e) { } location.reload(); return;
+  }
+  if (!quietNow()) return;
   FRESH.going = true; if (started) toast('The mall was updated. Refreshing…');
   setTimeout(() => {
     const b = { t: Date.now(), in: started, x: PL.x, z: PL.z, lv: PL.lv, yaw: PL.yaw, pitch: PL.pitch, alone: !LIVE.on, quiet: !Sound.on, name: document.getElementById('name').value };
