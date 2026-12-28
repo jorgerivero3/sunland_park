@@ -21,6 +21,10 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
+## Updates
+
+Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version` every 20 seconds which commit is live. When it changes, they refresh at a quiet moment (not while driving, riding, typing or reading the menu, and never later than three minutes) and put the player back in the same spot.
+
 ## Controls
 
 - Phone: left thumb walks, right thumb looks around.
@@ -35,6 +39,7 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 - `js/goods.js`, `js/shops.js`, `js/fit.js`, `js/feature.js`: what every store sells, how it is laid out, and the loader that builds a store when you get near it. The stock, signs and prices are made up
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
+- `js/fresh.js`: refreshes open pages when a new version is live
 - `js/live.js`: other players, name tags, waving and invite links
 - `api/`: the live server
 - `js/main.js`: camera, controls, map and menu
