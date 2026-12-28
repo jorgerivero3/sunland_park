@@ -46,7 +46,8 @@ function chair(x, z, y, a, white) {
 function counterBlock(lv, F, u0, u1, d0, d1) { block(lv, F.poly(u0, u1, d0, d1)); }
 
 const inset = (s) => s.w < 7 ? .3 : .45;
-function store(s) {
+function store(s) { storeIn(s); shop = -1; }
+function storeIn(s) {
   const { F, w, lv } = s, y = lv * H1, H = lv ? UC - H1 : LC, k = CAT[s.cat], D = s.D, h = STORES.indexOf(s) * 7 + s.n.length, sc = SURR[k.dark ? [3, 1, 7, 3][h % 4] : h % 8], [bg, fg] = s.skin || sc, e = inset(s), brick = s.skin && s.skin[2] === 'brick'; lvl = lv;
   if (s.cat === 'gate') { gate(s, y, H); return; } if (s.build) { s.build(s); return; }
   const openFront = k.win !== 'pup' && (k.fx === 'arcade' || k.fx === 'cinema' || h % 3 === 0 || w < 7), dw = openFront ? w - e * 2 - .8 : Math.min(3.6, w * .34), a = w / 2 - dw / 2, b = w / 2 + dw / 2, food = k.fx === 'food' || k.fx === 'snack', top = food ? 2.95 : 3.25, sb = food ? 3.85 : 4.2, sc2 = (top + sb) / 2;
@@ -60,12 +61,12 @@ function store(s) {
   const sg = !band && textSign(s.n, bg, fg, { font: h % 5 < 2 ? SERIF : SANS, weight: h % 5 === 3 ? 400 : 600, h: 84, size: .74 }), sw = Math.min(w - .5, 6);
   if (!band) glow = .92, panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0;
   // room
-  const rh = food ? 3.35 : 3.7, bay = 4;
-  { const [m, c] = FLOORS[s.n] || ['floor2', k.fl]; flat(F, s.side ? -.03 : .1, w - .1, -.03, D, y + .012, c, m, { fwood: 1.1, ftile: 1.8, fcheck: 1.8, fcarp: 1.6 }[m] || 1.2); } flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', k.dark || food ? 'flat' : 'ceil', k.dark || food ? undefined : 1.22, .86);
+  shop = food ? -1 : s.sid || 0; const rh = food ? 3.35 : 3.7, bay = 4;
+  { const [m, c] = FLOORS[s.n] || ['floor2', k.fl]; const tl = { fwood: 1.1, ftile: 1.8, fcheck: 1.8, fcarp: 1.6 }[m] || 1.2, q = Math.min(2.6, D / 2); shop = -1; flat(F, s.side ? -.03 : .1, w - .1, -.03, q, y + .012, c, m, tl); shop = food ? -1 : s.sid || 0; flat(F, s.side ? -.03 : .1, w - .1, q, D, y + .012, c, m, tl); } flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', k.dark || food ? 'flat' : 'ceil', k.dark || food ? undefined : 1.22, .86);
   if (k.fx === 'rest') { for (const u of [.12, w - .12]) { side(F, u, y + 1.1, y + rh, .3, D, '#7f9a76'); side(F, u + (u < 1 ? .02 : -.02), y, y + 1.1, .3, D, '#8a5c3f'); } panel(F, .12, w - .12, y + 1.1, y + rh, D, '#7f9a76'); panel(F, .12, w - .12, y, y + 1.1, D - .02, '#8a5c3f'); for (let u = 2; u < w - 1; u += 3) { box(F, u - .6, u + .6, y + 1.5, y + 2.4, D - .06, D - .01, '#6b4a34'); panel(F, u - .52, u + .52, y + 1.58, y + 2.32, D - .07, pick(['#d8c59a', '#9db3b0', '#c98f6a'])); panel(F, u - .52, u + .52, y + 1.58, y + 1.86, D - .075, pick(['#7d6a4a', '#557a63', '#8f5a48'])); } }
   else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; if (k.fx !== 'cinema') for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
   glow = k.dark ? .8 : 1.15; for (let d = 2; d < D - 1; d += 3.2) for (let u = w / 4; u < w; u += w / 2) flat(F, u - .55, u + .55, d - .16, d + .16, y + rh - .01, k.fx === 'arcade' ? '#7a4fe0' : '#fff7e6'); glow = 0;
-  open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n);
+  open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n); if (k.fx !== 'cinema') gateAt(s.n, lv, F, food ? e : openFront ? e + .4 : a, food ? w - e : openFront ? w - e - .4 : b, top, { sid: s.sid, ...(food ? { d: .1, y0: 1.06, sill: 1 } : openFront ? { d: .12 } : { d: .1 }) });
   if (food) { foodCounter(s, y, k); planStore(s, { open: 1 }); return; }
   if (k.fx === 'cinema') { cinema(s, y); planStore(s, { open: 1, bg, fg }); return; }
   // glass and window display
@@ -152,12 +153,12 @@ function ridge(s) {                     // sloped wells rising to a glazed ridge
   for (const [t, i] of [[a, a + 1.6], [b, b - 1.6]]) { quad('flat', P(t, -W, Y), P(t, W, Y), P(i, I, G), P(i, -I, G), CREAM2, undefined, .95); glow = 1.3; quad('glaze', P(i, -I, G), P(i, I, G), P(i, 0, T), P(i, 0, T), '#ffffff', [0, 0, 1, 0, .5, 1, .5, 1]); glow = 0; }
 }
 function tent(c, a, y0, y1, hy = 1.4, white) {           // stretched-fabric roof on radial struts
-  lvl = 1; const N = 32, st = 6, prof = t => y0 + (y1 - y0) * Math.pow(t, 1.45); glow = 1; const oc = (an, r) => { const q = ((an + .3927) % .7854 + .7854) % .7854 - .3927; return r * (1 + (1 / Math.cos(q) - 1) * Math.min(1, r / a)); };
+  lvl = 1; const N = 32, st = 6, prof = t => y0 + (y1 - y0) * Math.pow(t, 1.45); glow = 1; cloth = 1; const oc = (an, r) => { const q = ((an + .3927) % .7854 + .7854) % .7854 - .3927; return r * (1 + (1 / Math.cos(q) - 1) * Math.min(1, r / a)); };
   for (let i = 0; i < N; i++) for (let k = 0; k < st; k++) {
     const p = (ii, kk) => { const an = ii / N * 6.2832, t = kk / st, r = oc(an, a * (1 - t) + .15); return [c[0] + Math.cos(an) * r, prof(t), c[1] + Math.sin(an) * r]; };
     const v = (white ? 1.75 + .5 * k / st : 1.05 + .6 * k / st) * (i % 4 === 0 && !white ? .93 : 1) * (.94 + .1 * Math.cos(i / N * 6.28 - 2)); quad('flat', p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1), [v, v * .97, v * (white ? .93 : .89)], undefined, 1); if (white && i % 2 === 0 && k < st - 1) { const A = p(i, k), B = p(i, k + 1); beam([A[0], A[1] - .02, A[2]], [B[0], B[1] - .02, B[2]], .035, '#d5d1c8', 1); }
   }
-  glow = 0; const hub = [c[0], y0 + hy, c[1]]; for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, r = a / Math.cos(.3927); beam([c[0] + Math.cos(an) * r, y0 + .05, c[1] + Math.sin(an) * r], hub, .13, '#cfc8bd', 1); const pt = t => [c[0] + Math.cos(an) * oc(an, a * (1 - t) + .1), prof(t) - .12, c[1] + Math.sin(an) * oc(an, a * (1 - t) + .1)]; for (let k = 0; k < 5; k++) beam(pt(k / 5), pt((k + 1) / 5), .15, '#ddd5c8', 1.1); }
+  glow = 0; cloth = 0; const hub = [c[0], y0 + hy, c[1]]; for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, r = a / Math.cos(.3927); beam([c[0] + Math.cos(an) * r, y0 + .05, c[1] + Math.sin(an) * r], hub, .13, '#cfc8bd', 1); const pt = t => [c[0] + Math.cos(an) * oc(an, a * (1 - t) + .1), prof(t) - .12, c[1] + Math.sin(an) * oc(an, a * (1 - t) + .1)]; for (let k = 0; k < 5; k++) beam(pt(k / 5), pt((k + 1) / 5), .15, '#ddd5c8', 1.1); }
   beam(hub, [c[0], y1, c[1]], .22, '#cfc8bd', 1); for (let i = 0; i < 6; i++) { const an = i * 1.047; box(WF, hub[0] + Math.cos(an) * .7 - .09, hub[0] + Math.cos(an) * .7 + .09, hub[1] - .22, hub[1], -hub[2] - Math.sin(an) * .7 - .09, -hub[2] - Math.sin(an) * .7 + .09, '#e8e2d6', { bot: true }); }
 }
 function dome(c) {                      // ribs, glazing, timber panels, glazed lantern
@@ -217,12 +218,12 @@ function fountain(c, ax) {               // glass-block bridge between two pools
 function anchorStore(a) {
   const xs = a.p.map(p => p[0]), zs = a.p.map(p => p[1]), bx = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], sears = a.n === 'Sears', voidP = escHole(a), sz = 10, zn = a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n, mine = DOORS.filter(d => d.z === zn);
   for (const lv of [0, 1]) {
-    lvl = lv; const y = lv * H1, H = lv ? UC - H1 : LC, w = a.w || 15; a.fronts.forEach(([x, z, nx, nz], fi) => {
+    shop = -1; lvl = lv; const y = lv * H1, H = lv ? UC - H1 : LC, w = a.w || 15; a.fronts.forEach(([x, z, nx, nz], fi) => {
       const F = Frame(x, z, nx, nz); a.F = a.F || F;
       flat(F, 0, w, -.12, .25, y + .014, '#a5806a'); panel(F, 0, w, y + 3.1, y + H, 0, lv ? '#e8dac6' : STONE, lv ? 'flat' : 'tile', lv ? undefined : 2); for (const [u0, u1] of [[0, 2.2], [w - 2.2, w]]) box(F, u0, u1, y, y + 3.1, -.12, .5, STONE, { mat: 'tile', uv: 2, top: false }); for (const u of [w / 3 + .35, w * 2 / 3 - .35]) box(F, u - .3, u + .3, y, y + 3.1, -.08, .5, STONE, { mat: 'tile', uv: 2, top: false });
       const s = a.sg || (a.sg = textSign(a.n, '#f3e8d9', '#33231c', { w: 1024, h: 168, font: SERIF, weight: 600, size: a.sub ? .7 : .84, sub: a.sub })), sw = 6.9; box(F, w / 2 - sw / 2 - .1, w / 2 + sw / 2 + .1, y + 3.12, y + 4.15 - (lv ? .06 : 0), -.1, 0, '#f3e8d9'); glow = 1; panel(F, w / 2 - 3.1, w / 2 + 3.1, y + 3.13, y + 3.13 + 6.2 / s.a, -.12, '#ffffff', 'sign', s.uv, 1); glow = 0; open(lv, F.poly(2.3, w - 2.3, -.4, 1.2), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n); for (const u of [w / 3 + .35, w * 2 / 3 - .35]) block(lv, F.poly(u - .3, u + .3, -.1, .5));
     });
-    open(lv, a.p.map(p => [p[0] + Math.sign((bx[0] + bx[1]) / 2 - p[0]) * .5, p[1] + Math.sign((bx[2] + bx[3]) / 2 - p[1]) * .5]), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n);
+    shop = a.sid; open(lv, a.p.map(p => [p[0] + Math.sign((bx[0] + bx[1]) / 2 - p[0]) * .5, p[1] + Math.sign((bx[2] + bx[3]) / 2 - p[1]) * .5]), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n);
     // floor: carpet with tiled aisles; ceiling with light strips
     surface(a.p, lv ? [voidP] : [], y + .004, a.tone, 'floor2'); surface(a.p, lv ? (sears ? [rect(-216, -162, 7, 13)] : []) : [voidP], y + (lv ? UC - H1 : LC), '#ede6da', 'flat', .85);
     const inside = (x, z, m = 0) => { let c = false; const p = a.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; if (!c || !m) return c; return inside(x - m, z) && inside(x + m, z) && inside(x, z - m) && inside(x, z + m); };
@@ -238,7 +239,7 @@ function anchorStore(a) {
     furnish(a, lv, y, H, bx, inside, (x, z, hu, hd) => a.fronts.some(([fx, fz, nx, nz]) => { const c = Frame(fx, fz, nx, nz).P(w / 2, 2); return Math.hypot(Math.max(0, Math.abs(x - c[0]) - hu), Math.max(0, Math.abs(z - c[1]) - hd)) < 5.2; }) || (sears && Math.abs(z - sz) - hd < 5.4 && (lv || x < -158)) || (x + hu > voidP[0][0] - 2.6 && x - hu < voidP[1][0] + 3.4 && z + hd > voidP[0][1] - 1.5 && z - hd < voidP[2][1] + 1.5) || mine.some(d => { const c = d.F.P(d.w / 2, -3); return Math.hypot(Math.max(0, Math.abs(x - c[0]) - hu), Math.max(0, Math.abs(z - c[1]) - hd)) < 5; }));
     glow = 1.25; for (let x = bx[0] + 4; x < bx[1] - 2; x += 5) for (let z = bx[2] + 4; z < bx[3] - 2; z += 5) if (inside(x, z, 1) && !(sears && Math.abs(z - sz) < 5) && (lv || !inPoly(x + .6, z, voidP) && !inPoly(x - .6, z, voidP))) flat(WF, x - .6, x + .6, -z - .3, -z + .3, y + (lv ? UC - H1 : LC) - .01, '#fff6e4'); glow = 0;
   }
-  block(1, voidP); railing(voidP, [a.esc[0] + 12, a.esc[1]]); if (sears) { lvl = 1; roofing = 1; glow = 1.3; for (const g of [-1, 1]) for (let x = -216; x < -162; x += 4.5) quad('glaze', [x, UC + 1.3, sz + g * 3], [x + 4.5, UC + 1.3, sz + g * 3], [x + 4.5, UC + 3, sz], [x, UC + 3, sz], '#ffffff', [0, 0, 2, 0, 2, 1, 0, 1]); glow = 0; for (const g of [7, 13]) panel(Frame(-216, g, 0, -1), 0, 54, UC, UC + 1.3, 0, CREAM); for (const x of [-216, -162]) quad('flat', [x, UC, 7], [x, UC, 13], [x, UC + 3, 13], [x, UC + 3, 7], CREAM2);  roofing = 0; }
+  shop = -1; block(1, voidP); railing(voidP, [a.esc[0] + 12, a.esc[1]]); if (sears) { lvl = 1; roofing = 1; glow = 1.3; for (const g of [-1, 1]) for (let x = -216; x < -162; x += 4.5) quad('glaze', [x, UC + 1.3, sz + g * 3], [x + 4.5, UC + 1.3, sz + g * 3], [x + 4.5, UC + 3, sz], [x, UC + 3, sz], '#ffffff', [0, 0, 2, 0, 2, 1, 0, 1]); glow = 0; for (const g of [7, 13]) panel(Frame(-216, g, 0, -1), 0, 54, UC, UC + 1.3, 0, CREAM); for (const x of [-216, -162]) quad('flat', [x, UC, 7], [x, UC, 13], [x, UC + 3, 13], [x, UC + 3, 7], CREAM2);  roofing = 0; }
 }
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const CEIL_HOLES = [...SKYLIGHTS.map(([a, b, c, ax]) => ax === 'x' ? rect(a, b, c - 6.4, c + 6.4) : rect(c - 6.4, c + 6.4, a, b)), oct(CC[0], CC[1], 12.8), oct(DC[0], DC[1], 16.4), FOOD.T[0]];

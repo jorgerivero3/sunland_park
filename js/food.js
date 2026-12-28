@@ -79,7 +79,7 @@ function bushPot(x, z, lv, y, k = 1) {    // broad-leafed tree in a ribbed white
 function diningRoom(s) {
   const y = H1, H = UC - H1, { F, w, D } = s, [front, accent] = COUNTER_LOOK['Chick-fil-A'], rh = 3.25, wood = '#8a5a3a', dark = '#5b3a26', cream = '#f6ecd8', red = '#a3211b', N = Object.keys(COUNTER_LOOK), at = N.indexOf('Chick-fil-A'); lvl = 1;
   counterBand({ F, w, n: 'Dining room' }, y, H); for (const u of [0, w - .3]) box(F, u, u + .3, y, y + 2.95, -.08, .3, '#ffe2cb', { mat: 'tile', uv: 1.6, top: false });
-  open(1, F.poly(.35, w - .35, -.25, D - .4), s.n);
+  open(1, F.poly(.35, w - .35, -.25, D - .4), s.n); gateAt(s.n, 1, F, .3, w - .3, 2.95, { d: .04, sid: s.sid, as: 'Chick-fil-A' });
   for (const [a, b] of [[.3, 1.1], [w - 1.1, w - .3]]) { box(F, a, b, y, y + 1.05, .1, .46, front, { topCol: '#e8e1d4' }); panel(F, a, b, y, y + .14, .085, '#2b2624'); for (const h of [.26, .92]) panel(F, a, b, y + h, y + h + .035, .085, accent); const m = y + .605, u = (a + b) / 2; for (const [o, r] of [[-.25, .085], [0, .15], [.25, .085]]) quad('flat', V(F, u + o - r, m, .08), V(F, u + o, m - r, .08), V(F, u + o + r, m, .08), V(F, u + o, m + r, .08), accent, undefined, .95); box(F, a + .06, b - .06, y + 1.05, y + 1.2, .16, .4, dark); for (let i = 0; i < 16; i++) { const p = a + .1 + rnd() * (b - a - .2), d = .2 + rnd() * .16, h = .12 + rnd() * .2; box(F, p - .05, p + .05, y + 1.2, y + 1.2 + h, d - .05, d + .05, pick(['#4a7a3a', '#5f8f45', '#3a6a35'])); } block(1, F.poly(a - .3, b + (b > w / 2 ? .3 : 0), -.05, .5)); }
   // the room: tile, a wood wainscot with a red rail, cream above, food pictures
   flat(F, .02, w - .02, -.03, D, y + .012, '#ead0c4', 'fcheck', 1.8); flat(F, .02, w - .02, .3, D, y + rh, '#f1ece3', 'ceil', 1.22, .86);

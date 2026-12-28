@@ -6,7 +6,7 @@ const tint = (h, k) => C(h).map(v => v * k);
 // ---- light -------------------------------------------------------------------------------------
 const LAMP = [0, 1].map(() => new Float32Array(GW * GH).fill(.5));
 const SKY = [0, 1].map(() => new Float32Array(GW * GH));
-const SUN = [0, 1].map(() => new Float32Array(GW * GH));
+const SHOP = [0, 1].map(() => new Uint8Array(GW * GH));      // which store a spot is in, as its turn when the lights go out (1 to 255). 0: the halls, and the movies, which stay open
 const _tmp = new Float32Array(GW * GH);
 function blur(a, r) {                  // one box pass each way; call three times for a smooth falloff
   const k = 1 / (2 * r + 1);
@@ -16,6 +16,8 @@ function blur(a, r) {                  // one box pass each way; call three time
 const paint = (a, pts, v) => fillPoly(pts, i => { a[i] = v; });
 const SKYLIGHTS = [[-145.5, -112.5, 7.5, 'x'], [-46, -13, 7.5, 'x'], [-147.5, -94, 13, 'z'], [-34.5, -14.5, 13, 'z'], [-109.5, -87, 7.5, 'x']];   // ridge skylights: from, to, centre, axis
 
+// the part of a store that goes dark with it. The first step inside a front is still lit by the hall
+function dimPolys(s) { if (s.p) return [s.p]; if (s.pod) { const n = s.poly.length, c = s.poly.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); return [s.poly.map(p => [c[0] + (p[0] - c[0]) * .84, c[1] + (p[1] - c[1]) * .84])]; } if (s.side && s.cat === 'counter') return [s.F.poly(0, s.w, .9, s.D), s.side.F.poly(0, s.side.w, .9, 3)]; return [s.poly || s.F.poly(0, s.w, .9, s.D)]; }
 const escHole = a => a.n === 'Sears' ? rect(-214, -164, 6, 14) : rect(a.esc[0] - 2, a.esc[0] + 12, a.esc[1] - 3.5, a.esc[1] + 3.5);
 function bakeLight() {
   for (const lv of [0, 1]) {
@@ -24,6 +26,7 @@ function bakeLight() {
     for (const a of ANCHORS) paint(LAMP[lv], a.p, .92);
     for (const s of STORES) if (s.lv === lv) paint(LAMP[lv], s.poly || s.F.poly(0, s.w, 0, s.D), s.cat === 'arcade' ? .62 : s.cat === 'cinema' ? .7 : s.cat === 'edgy' ? .85 : s.cat === 'rest' ? .8 : s.cat === 'gate' ? .35 : 1.02);
     blur(LAMP[lv], 3);
+    [...STORES.filter(s => s.lv === lv && s.cat !== 'cinema' && s.cat !== 'gate'), ...ANCHORS].forEach((s, i) => { s.sid = s.sid || 1 + (i * 97 + s.n.length * 31) % 251; for (const p of dimPolys(s)) paint(SHOP[lv], p, s.sid); });
   }
   const strip = (s, w) => s[3] === 'x' ? rect(s[0], s[1], s[2] - w, s[2] + w) : rect(s[2] - w, s[2] + w, s[0], s[1]);
   for (const s of SKYLIGHTS) paint(SKY[1], strip(s, 4.2), 1);
@@ -32,31 +35,21 @@ function bakeLight() {
   for (const v of VOIDS) paint(SKY[0], v.p, v.esc ? .55 : .8);
   for (const d of DOORS) paint(SKY[d.lv], d.F.poly(0, d.w, -5, 0), 1.15); for (const a of ANCHORS) paint(SKY[0], escHole(a), .35);
   for (let i = 0; i < 3; i++) { blur(SKY[1], 11); blur(SKY[0], 9); }
-  // late-afternoon sun through the glazing, thrown to the north-east in mullion stripes
-  for (const s of SKYLIGHTS) for (let t = s[0] + 1; t < s[1] - 2; t += 2.4) {
-    if (s[3] === 'x') { const c = s[2]; paint(SUN[1], [[t, c - 3.6], [t + 1.7, c - 3.6], [t + 3.1, c - 6.2], [t + 1.4, c - 6.2]], 1); paint(SUN[0], [[t + 2, c + 1.6], [t + 3.7, c + 1.6], [t + 5.4, c - 1.4], [t + 3.7, c - 1.4]], .8); }
-    else { const c = s[2]; paint(SUN[1], [[c + 3.2, t], [c + 3.2, t + 1.7], [c + 5.8, t + .4], [c + 5.8, t - 1.3]], 1); paint(SUN[0], [[c - 1.4, t], [c - 1.4, t + 1.7], [c + 1.6, t + .4], [c + 1.6, t - 1.3]], .8); }
-  }
-  for (let lv = 0; lv < 2; lv++) for (let k = 0; k < 9; k++) { const x = CC[0] + 1 + k * 1.5 - 4, z = CC[1] - 6; paint(SUN[lv], [[x, z + 3], [x + 1.1, z + 3], [x + 3.3, z - 2.4], [x + 2.2, z - 2.4]], lv ? .9 : .7); }
-  // sun only lands where the upper floor is open above
-  const openAbove = new Uint8Array(GW * GH); for (const v of VOIDS) fillPoly(v.p, i => { openAbove[i] = 1; });
-  for (let i = 0; i < openAbove.length; i++) if (!openAbove[i]) SUN[0][i] = 0;
-  blur(SUN[0], 1); blur(SUN[1], 1);
 }
-const _o = [0, 0, 0];
+const _o = [0, 0, 0, 0];
 function lightAt(lv, x, z) {
-  const i = gi(x, z); if (i < 0) return (_o[0] = _o[1] = _o[2] = 1, _o);
+  const i = gi(x, z); if (i < 0) return (_o[0] = _o[1] = _o[2] = 1, _o[3] = 0, _o);
   const a = LAMP[lv][i], b = SKY[lv][i];
-  _o[0] = a * 1.06 + b * .6; _o[1] = a * .92 + b * .59; _o[2] = a * .74 + b * .6; return _o;
+  _o[0] = a * 1.06 + b * .6; _o[1] = a * .92 + b * .59; _o[2] = a * .74 + b * .6; _o[3] = b * .6 / (a * .91 + b * .6 + 1e-6); return _o;      // the last one: how much of it is daylight
 }
 function lightTexture(lv) {            // floor light, with contact shadow from everything standing on it
   const n = GW * GH, occ = new Float32Array(n), d = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) occ[i] = walk[lv][i] ? 0 : 1;
   blur(occ, 2); blur(occ, 2);
   for (let i = 0; i < n; i++) {
-    const a = LAMP[lv][i], b = SKY[lv][i], s = SUN[lv][i], o = 1 - .62 * Math.min(1, occ[i] * 1.15);
+    const a = LAMP[lv][i], b = SKY[lv][i], o = 1 - .62 * Math.min(1, occ[i] * 1.15);
     const e = v => Math.min(255, Math.sqrt(v / 2.5) * 255);
-    d[i * 4] = e((a * 1.02 + b * .62) * o + s * .95); d[i * 4 + 1] = e((a * .9 + b * .62) * o + s * .82); d[i * 4 + 2] = e((a * .75 + b * .64) * o + s * .6); d[i * 4 + 3] = 255;
+    d[i * 4] = e((a * 1.02 + b * .62) * o); d[i * 4 + 1] = e((a * .9 + b * .62) * o); d[i * 4 + 2] = e((a * .75 + b * .64) * o); d[i * 4 + 3] = 255 * b * .62 / (a * .9 + b * .62 + 1e-6);
   }
   const t = new THREE.DataTexture(d, GW, GH, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
@@ -182,19 +175,21 @@ function textSign(t, bg, fg, { w = 512, h = 80, font = SANS, weight = 600, size 
 }
 
 // ---- geometry builder ---------------------------------------------------------------------------
-class Buf { constructor(k) { this.k = k; this.n = 0; this.a = new Float32Array(1024 * k); } push(...v) { if (this.n + v.length > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } this.a.set(v, this.n); this.n += v.length; } done() { return this.a.slice(0, this.n); } }
+class Buf { constructor(k, T = Float32Array) { this.k = k; this.n = 0; this.T = T; this.a = new T(1024 * k); } push(...v) { if (this.n + v.length > this.a.length) { const b = new this.T(this.a.length * 2); b.set(this.a); this.a = b; } this.a.set(v, this.n); this.n += v.length; } done() { return this.a.slice(0, this.n); } }
 const chunks = new Map(); let lvl = 0, glow = 0;      // glow: 0 = lit by the bake, >0 = fixed brightness
+let shop = -1, lamp = 0, pane = 0, neon = 0, cloth = 0;      // shop: which store's lights these are (-1: go by where it stands). Outdoors, lamp: lights itself, pane: a window with its turn to be lit, neon: letters that light up. cloth: roof fabric
 const KX = 55;
 let roofing = 0, dry = 0, into = null;                                  // roof pieces stay visible from the parking lot
 function chunk(mat, x, z) {
-  if (into) { let c = into.get(mat); if (!c) into.set(mat, c = { mat, p: new Buf(3), u: new Buf(2), c: new Buf(3) }); return c; }      // the contents of one store, built while you play (dry: only marking what blocks the way)
+  if (into) { let c = into.get(mat); if (!c) into.set(mat, c = { mat, p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c; }      // the contents of one store, built while you play (dry: only marking what blocks the way)
   const q = lvl === 2 ? 130 : KX, k = mat + '|' + Math.floor((x - OX) / q) + '|' + Math.floor((z - OZ) / q) + (lvl === 2 ? '|out' : roofing ? '|roof' : mat === 'flat' || mat === 'merch' ? '|' + lvl : '');
-  let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3) }); return c;
+  let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c;
 }
 function vert(c, p, u, v, col, f) {
-  if (glow) c.c.push(col[0] * glow, col[1] * glow, col[2] * glow);
-  else if (lvl === 2) c.c.push(col[0] * f * 1.3, col[1] * f * 1.16, col[2] * f * .98);
-  else { const l = lightAt(lvl, p[0], p[2]); c.c.push(col[0] * l[0] * f, col[1] * l[1] * f, col[2] * l[2] * f); }
+  if (lvl === 2) { const g = glow || f; c.c.push(col[0] * g, col[1] * g, col[2] * g); c.l.push(lamp || (glow && glow !== 1) ? 255 : 0, pane, 0, neon * 255); }      // outdoors only the thing's own color is kept: sun, sky and lamps are added as you look
+  else { const i = gi(p[0], p[2]), id = c.mat === 'sign' || c.mat === 'sign2' || c.mat === 'cine' || roofing || cloth ? 0 : shop >= 0 ? shop : i < 0 ? 0 : SHOP[lvl][i];
+    if (glow) { c.c.push(col[0] * glow, col[1] * glow, col[2] * glow); c.l.push(cloth || c.mat === 'glaze' ? 255 : 0, cloth * 255, id, 0); }
+    else { const l = lightAt(lvl, p[0], p[2]); c.c.push(col[0] * l[0] * f, col[1] * l[1] * f, col[2] * l[2] * f); c.l.push(l[3] * 255, 0, id, 0); } }
   c.p.push(p[0], p[1], p[2]); c.u.push(u, v);
 }
 function quad(mat, a, b, c, d, col = '#ffffff', uv = [0, 0, 1, 0, 1, 1, 0, 1], f = 1, ao = 1) {
@@ -263,9 +258,10 @@ function surface(pts, holes, y, col, mat, f = 1) {      // flat polygon, light s
   for (let i = 0; i < ix.length; i += 3) { const q = j => [p[ix[i + j] * 3], p[ix[i + j] * 3 + 1]]; tri(q(0), q(1), q(2), mat === 'flat' ? 9 : 0); }
 }
 function buildChunks(scene, MATS) {
+  const outs = {};
   for (const c of chunks.values()) {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p.done(), 3)); g.setAttribute('uv', new THREE.BufferAttribute(c.u.done(), 2)); g.setAttribute('color', new THREE.BufferAttribute(c.c.done(), 3));
-    const m = new THREE.Mesh(g, MATS[c.mat]); m.matrixAutoUpdate = false; m.name = c.mat; m.userData.where = c.where; m.userData.lvl = c.lvl; if (c.mat === 'glass') m.renderOrder = 5; if (c.mat === 'shaft') m.renderOrder = 6; scene.add(m);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p.done(), 3)); g.setAttribute('uv', new THREE.BufferAttribute(c.u.done(), 2)); g.setAttribute('color', new THREE.BufferAttribute(c.c.done(), 3)); g.setAttribute('li', new THREE.BufferAttribute(c.l.done(), 4, true));
+    const m = new THREE.Mesh(g, c.where !== 'out' ? MATS[c.mat] : outs[c.mat] || (outs[c.mat] = outMat(MATS[c.mat]))); m.matrixAutoUpdate = false; m.name = c.mat; m.userData.where = c.where; m.userData.lvl = c.lvl; if (c.mat === 'glass') m.renderOrder = 5; if (c.mat === 'shaft') m.renderOrder = 6; scene.add(m);
   }
   const n = chunks.size; chunks.clear(); return n;
 }

@@ -53,16 +53,16 @@ function smokeTexture() {
 }
 // Glass doors that swing in when somebody walks up, and close behind them.
 function arcadeDoors(scene) {
-  const map = smokeTexture(), L = ARC.w[0] + ARC.w[1], F = ARC.fronts[0], [p, q] = ARC.door, w = (q - p) / 2, h = 2.42, steel = new THREE.MeshLambertMaterial({ color: '#b9bdc2' }); ARC.leaf = [];
+  const map = smokeTexture(), L = ARC.w[0] + ARC.w[1], F = ARC.fronts[0], [p, q] = ARC.door, w = (q - p) / 2, h = 2.42, steel = new THREE.MeshLambertMaterial({ color: '#b9bdc2' }); ARC.leaf = []; ARC.panes = [];
   for (const s of [0, 1]) {
     const g = new THREE.Group(), [x, z] = F.P(s ? q : p, .13); g.position.set(x, H1 + .015, z);
-    for (const v of [0, 1]) { const e = new THREE.PlaneGeometry(w - .01, h - .1), a = e.attributes.uv; for (let i = 0; i < 4; i++) { const t = a.getX(i), u = ((s ? q - w : p) + (v ? 1 - t : t) * w) / L; a.setXY(i, u, (v ? 0 : .5) + a.getY(i) * h / 6.4); } const m = new THREE.Mesh(e, new THREE.MeshBasicMaterial({ map, color: v ? '#e7e7e7' : '#f9f9f9' })), front = (s ? -1 : 1) * (v ? -1 : 1); m.position.set(w / 2, h / 2 + .04, front * .014); if (front < 0) m.rotation.y = Math.PI; g.add(m); }
+    for (const v of [0, 1]) { const e = new THREE.PlaneGeometry(w - .01, h - .1), a = e.attributes.uv; for (let i = 0; i < 4; i++) { const t = a.getX(i), u = ((s ? q - w : p) + (v ? 1 - t : t) * w) / L; a.setXY(i, u, (v ? 0 : .5) + a.getY(i) * h / 6.4); } const m = new THREE.Mesh(e, new THREE.MeshBasicMaterial({ map, color: v ? '#e7e7e7' : '#f9f9f9' })); ARC.panes.push([m.material, m.material.color.r]); const front = (s ? -1 : 1) * (v ? -1 : 1); m.position.set(w / 2, h / 2 + .04, front * .014); if (front < 0) m.rotation.y = Math.PI; g.add(m); }
     const bar = (a, b, c, u, t, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), steel); m.position.set(u, t, d); g.add(m); }; bar(w - .01, .09, .05, w / 2, .045, 0); bar(w - .01, .05, .05, w / 2, h - .02, 0); bar(.035, h, .05, .018, h / 2, 0); bar(.035, h, .05, w - .024, h / 2, 0); for (const d of [-.07, .07]) { bar(.03, .62, .03, w - .13, 1.08, d); for (const t of [.82, 1.34]) bar(.025, .025, .07, w - .13, t, d / 2); }
     scene.add(g); ARC.leaf.push(g);
   }
 }
 function stepArcade(dt) {
-  if (!ARC.leaf) return; const [x, z] = ARC.fronts[0].P((ARC.door[0] + ARC.door[1]) / 2, .1), by = (o, r) => o.lv === 1 && Math.abs(o.x - x) < r && Math.hypot(o.x - x, o.z - z) < r;
-  const on = started && !PL.car && by(PL, 2.9) || (LIVE.others && [...LIVE.others.values()].some(o => by(o, 2.4))) || people.p.some(o => o.lv === 1 && by(o, 1.3)); if (on && !ARC.on && by(PL, 9)) Sound.door(); ARC.on = on;
+  if (!ARC.leaf) return; if (ARC.dim !== LIT.shut.value) { ARC.dim = LIT.shut.value; for (const [m, c] of ARC.panes) m.color.setScalar(c * (1 - .93 * ARC.dim)); } const [x, z] = ARC.fronts[0].P((ARC.door[0] + ARC.door[1]) / 2, .1), by = (o, r) => o.lv === 1 && Math.abs(o.x - x) < r && Math.hypot(o.x - x, o.z - z) < r;
+  const late = GATES.find(g => g.ghost).shut, on = !late && (started && !PL.car && by(PL, 2.9) || (LIVE.others && [...LIVE.others.values()].some(o => by(o, 2.4))) || people.p.some(o => o.lv === 1 && by(o, 1.3))); if (on && !ARC.on && by(PL, 9)) Sound.door(); ARC.on = on;
   ARC.t = Math.max(0, Math.min(1, (ARC.t || 0) + (on ? 2.6 : -1.1) * dt)); const k = ARC.k = ARC.t * ARC.t * (3 - 2 * ARC.t); ARC.leaf[0].rotation.y = Math.PI + k * 1.48; ARC.leaf[1].rotation.y = -k * 1.48;
 }

@@ -21,6 +21,10 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
+## Day and night
+
+One real minute is one hour in the mall, so a whole day takes 24 minutes. The hour comes straight from the time of day, so everybody sees the same sky without the server being involved. The date is late August: sunrise about 6:40, sunset about 7:30, a full moon. Stores close at 9 PM and open at 7 AM; the halls, the food court tables and the movies stay open. Change the hours with `OPENS` and `SHUTS` at the top of `js/day.js`. To look at a certain hour, type `DAY.set = 21.5` in the browser's console, and `DAY.set = null` to go back.
+
 ## Updates
 
 Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version` every 20 seconds which commit is live. When it changes, they refresh at a quiet moment (not while driving, riding, typing or reading the menu, and never later than three minutes) and put the player back in the same spot.
@@ -41,6 +45,9 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
+- `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
+- `js/night.js`: lit signs, lot lamps, headlights and the city lights
+- `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/fresh.js`: refreshes open pages when a new version is live
 - `js/live.js`: other players, name tags, waving and invite links

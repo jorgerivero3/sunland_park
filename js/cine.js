@@ -1,7 +1,7 @@
 // The six auditoriums off the theater lobby. Nobody has a plan of them, so the rooms are a guess at a six-screen house of that age: two banks of seats, a middle aisle, a sloping floor.
 // Everything inside is lit by the picture: each corner stores how much of the screen's light reaches it, and that light follows the movie.
 const CINEMA = { all: [], at: null, uS: null, k: 0 }, CINE_W = 512 / 56;
-const filmClock = i => Date.now() / 1000 + i * 17;                       // the same for everybody, so friends see the same moment
+const filmClock = i => (Date.now() + DAY.off) / 1000 + i * 17;                       // the same for everybody, so friends see the same moment
 function cineRoom(x, z, lv) { if (lv !== 1 || x < 44) return null; for (const r of CINE) { const F = r.F, u = (x - F.ox) * F.ux + (z - F.oz) * F.uz, d = (x - F.ox) * F.nx + (z - F.oz) * F.nz; if (u >= 0 && u <= r.w && d >= -.05 && d <= r.D) return r; } return null; }
 
 // ---- the lobby side: doorways, titles, posters ---------------------------------------------------------------------------
@@ -86,7 +86,7 @@ function cineFrame(r) {                        // draw the picture, and read its
   if ((r.n = (r.n || 0) + 1) % 3 === 1) { const q = CINEMA.g; q.setTransform(32 / MW, 0, 0, 14 / MH, 0, 0); drawFilm(q, f, t, 0); q.setTransform(1, 0, 0, 1, 0, 0); const d = q.getImageData(0, 0, 32, 14).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += (d[i + k] / 255) ** 2.2; const n = d.length / 4; r.want = s.map(v => v / n * 1.6 + .02); }
 }
 function stepCine(dt) {
-  const M = CINEMA, x = started ? PL.x : cam.position.x, z = started ? PL.z : cam.position.z, lv = PL.lv, now = performance.now(), here = started && !PL.car ? cineRoom(x, z, lv) : null, lobby = lv === 1 && x > 30 && z > 22 && z < 62; if (here !== M.at) { M.at = here; M.lamp(here); STOCK.dirty = 1; }
+  const M = CINEMA, x = started ? PL.x : cam.position.x, z = started ? PL.z : cam.position.z, lv = PL.lv, now = performance.now(), here = started && !PL.car ? cineRoom(x, z, lv) : null, lobby = lv === 1 && x > 30 && z > 22 && z < 62; if (here !== M.at) { M.at = here; STOCK.dirty = 1; }
   let built = 0; for (const r of CINE) {
     const c = r.F.P(r.w / 2, 0), dx = Math.abs(x - c[0]), see = here ? here === r || (dx < 1 && lobby) || (Math.abs(here.i - r.i) < 4 && here.south !== r.south && dx < 14) : lobby && dx < 15; if (see && !r.group && !built) { cineBuild(r); built = 1; } const on = !!(see && r.group); if (r.group) r.group.visible = on; r.plug.visible = !on && lobby; if (!on) continue;
     const gap = here === r ? (TOUCH ? 58 : 38) : dx < 5 && !here ? 110 : 260; if (now - r.last >= gap) { r.last = now; cineFrame(r); } const k = Math.min(1, dt * 14), w = r.want; r.col.setRGB(r.col.r + (w[0] - r.col.r) * k, r.col.g + (w[1] - r.col.g) * k, r.col.b + (w[2] - r.col.b) * k, THREE.LinearSRGBColorSpace); r.beam.material.color.copy(r.col);
@@ -95,7 +95,6 @@ function stepCine(dt) {
   const s = PL.seat && PL.seat.cine, S = s && s.screen; let want = cam.base || cam.fov; if (S) { const q = s.F.P(s.w / 2, S.d), D = Math.max(3, Math.abs((q[0] - PL.x) * s.F.nx + (q[1] - PL.z) * s.F.nz)), off = Math.abs(PL.seat.u - s.w / 2), h = (S.w / 2 + .25 + off * .55) / D; want = Math.max(Math.min(want, 62), Math.min(112, 2 * Math.atan(Math.max(h / cam.aspect, S.h * .62 / D)) * 180 / Math.PI)); if ((PL.seat.t = (PL.seat.t || 0) + dt) > 4 && !did.movie) done('movie'); }
   if (Math.abs(cam.fov - want) > .02) { cam.fov += (want - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); }
 }
-CINEMA.lamp = r => { scene.traverse(o => { if (o.isHemisphereLight || o.isDirectionalLight) { o.userData.full = o.userData.full ?? o.intensity; o.intensity = o.userData.full * (r ? .22 : 1); } }); };      // people inside are in the dark too
 function cineCull() {                          // from inside a theater only its doorway shows, and from the lobby only what lies beyond the way in: the rest of the mall need not be drawn
   const x = cam.position.x, z = cam.position.z, room = CINEMA.at, lobby = !room && started && PL.lv === 1 && x > 44 && x < 83.5 && z > 31 && z < 45; if (!room && !lobby) { if (cineCull.was) { cineCull.was = 0; STOCK.dirty = 1; } return false; }
   cineCull.was = 1; const lx = 43 - x, a = 31 - z, b = 45 - z, seen = (x0, x1, z0, z1) => { if (room || x0 > 43) return false; let n = 0, s = 0; for (const X of [x0, Math.min(x1, 43)]) for (const Z of [z0, z1]) { const p = X - x, q = Z - z; if (lx * q - a * p > 0) n++; if (lx * q - b * p < 0) s++; } return n < 4 && s < 4; };

@@ -28,16 +28,16 @@ function cornerStand(s) {                  // food counter open on both faces
     panel(F, L0, L1, y + 1.75, y + 3.1, BK + .02, '#2a2826'); const nb = Math.max(2, Math.round((L1 - L0) / 1.75)), bw = (L1 - L0) / nb; for (let i = 0; i < nb; i++, cell++) { const c = cell % 4 / 4, v0 = 1 - (row + 1) / N.length, v1 = 1 - row / N.length; panel(F, L0 + bw * i, L0 + bw * (i + 1), y + 1.8, y + 3.06, BK - .02, '#ffffff', 'menus', [c, v0, c + .25, v0, c + .25, v1, c, v1], 1.15); }
     panel(F, L0, L1, y, y + 1.75, BK, '#ffffff', 'merch', cellUV('menu', 0, 1, 0, .48), .9); panel(F, L0, L1, y + 3.05, y + 3.4, BK - .05, accent); if (!t0) side(F, .12, y, y + 3.35, .3, BK, k.wall); if (!t1) side(F, w - .12, y, y + 3.35, .3, BK, k.wall);
     glow = 1.15; for (let u = w * .25; u < w; u += w * .5) flat(F, u - .55, u + .55, 1.4, 1.7, y + 3.34, '#fff7e6'); glow = 0;
-    for (const u of fi ? [.55] : [.34, .7]) post(F, w * u, 1.35, 1, 1, crew); block(1, F.poly(0, w, 0, BK));
+    for (const u of fi ? [.55] : [.34, .7]) post(F, w * u, 1.35, 1, 1, crew); block(1, F.poly(0, w, 0, BK)); gateAt(s.n, 1, F, e, w - e, 2.95, { d: .1, y0: 1.06, sill: 1, sid: s.sid });
   });
   s.counter = 1;
 }
 function sideFront(s, y, H, k, q) {        // the same shop front again, round the corner. The corner is at the far end of this face
-  const { F, w } = s.side, { bg, fg, e, top, sb, sc2, open: wide, h, sg } = q, dw = wide ? w - e * 2 - .8 : Math.min(3.2, w * .4), a = w / 2 - dw / 2, b = w / 2 + dw / 2, lv = s.lv;
+  const { F, w } = s.side, { bg, fg, e, top, sb, sc2, open: wide, h, sg } = q, dw = wide ? w - e * 2 - .8 : Math.min(3.2, w * .4), a = w / 2 - dw / 2, b = w / 2 + dw / 2, lv = s.lv; shop = -1;
   panel(F, 0, w, y + sb, y + H + .04, 0, STONE, 'tile', 2); glow = .92; box(F, 0, w + .07, y + top, y + sb, -.07, .3, bg, { bot: true, ao: 1 }); glow = 0; for (const [p, r] of [[0, e], [w - e, w + .05]]) box(F, p, r, y, y + top, -.05, .3, h % 2 ? bg : STONE, { mat: h % 2 ? 'flat' : 'tile', uv: 2, top: false });
-  const sw = Math.min(w - .5, 6); glow = .92; panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0; open(lv, F.poly(a, b, -.2, .5), s.n);
+  const sw = Math.min(w - .5, 6); glow = .92; panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0; open(lv, F.poly(a, b, -.2, .5), s.n); gateAt(s.n, lv, F, wide ? e + .4 : a, wide ? w - e - .4 : b, top, { d: .1, sid: s.sid });
   if (wide) { for (const u of [e + .2, w - e - .2]) box(F, u - .2, u + .2, y, y + top, 0, .3, STEEL, { top: false }); return; }
-  for (const [p, r, cut] of [[e, a, 0], [b, w - e, 1.36]]) {
+  shop = s.sid || 0; for (const [p, r, cut] of [[e, a, 0], [b, w - e, 1.36]]) {
     box(F, p, r, y, y + .35, 0, .28, bg, { topCol: bg }); panel(F, p, r, y + .35, y + top, .1, '#dfe9e8', 'glass'); for (const u of [p, r]) box(F, u - .035, u + .035, y + .35, y + top, .06, .14, h % 4 === 1 ? '#8d6a44' : STEEL, { top: false });
     const z = r - cut + (cut ? e : 0); box(F, p, z, y, y + .35, .3, 1.35, CREAM2); block(lv, F.poly(p, r, 0, 1.4)); for (let u = p + .5; u < z - .25; u += .9) { const hh = .45 + rnd() * .7; box(F, u - .28, u + .28, y + .35, y + .35 + hh, .55, 1.05, pick(['#e9e0d2', '#7a5236', '#d9cbb4'])); box(F, u - .16, u + .16, y + .35 + hh, y + .6 + hh, .68, .92, pick(SOFT)); }
     panel(F, p, z, y + .35, y + 2.4, 1.36, '#ffffff', 'merch', cellUV(k.c[0]), .85);
@@ -60,7 +60,7 @@ function gymboree(s) {
   const X = 28.6, z1 = -11.48, N = Frame(X, z1, -1, 0); panel(N, 0, 1.95, y, y + rh, 0, sp.wall, 'flat', undefined, .94);      // the thin end is walled off
   glow = 1.15; for (let d = -4; d < D - 1; d += 3.2) for (const u of d < 0 ? [2.1] : [aw * .25, aw * .75]) flat(A, u - .55, u + .55, d - .16, d + .16, y + rh - .01, '#fff7e6'); glow = 0;
   // where you can walk
-  block(1, s.poly); open(1, [F.P(8.3, .5), F.P(w - .3, .5), A.P(c0 + .5, .6), A.P(.5, .6), A.P(.5, -6.1)], s.n); open(1, A.poly(.4, aw - .4, .3, D - .5), s.n); block(1, F.poly(-.1, a, -.1, 1.4)); block(1, F.poly(b, w + .1, -.1, 1.4)); block(1, G.poly(-.2, gw, -.1, 1.4)); block(1, [F.P(b, 1.3), F.P(W2 - E, 1.4), G.P(.45, 1.45), G.P(.3, 0), F.P(w, 0)]); open(1, F.poly(a + .1, b - .1, -.3, .7), s.n);
+  block(1, s.poly); open(1, [F.P(8.3, .5), F.P(w - .3, .5), A.P(c0 + .5, .6), A.P(.5, .6), A.P(.5, -6.1)], s.n); open(1, A.poly(.4, aw - .4, .3, D - .5), s.n); block(1, F.poly(-.1, a, -.1, 1.4)); block(1, F.poly(b, w + .1, -.1, 1.4)); block(1, G.poly(-.2, gw, -.1, 1.4)); block(1, [F.P(b, 1.3), F.P(W2 - E, 1.4), G.P(.45, 1.45), G.P(.3, 0), F.P(w, 0)]); open(1, F.poly(a + .1, b - .1, -.3, .7), s.n); gateAt(s.n, 1, F, a, b, top, { d: .1, sid: s.sid });
   // stock: the room as a store of its own, then the windows
   const room = { n: s.n, cat: s.cat, lv: 1, F: A, w: aw, D }; planStore(room, { open: 1, L0: -6.2, bg, fg }); Object.assign(s, { parts: room.parts, K: room.K, seed: room.seed, room });
   const go = f => s.parts.push(f), K = room.K; windows({ ...K, F, w: W2 }, go, { e: E, a, b }); windows({ ...K, F: G, w: gw }, go, { e: .45, a: gw / 2 - .12, b: gw / 2 + .12 }); go(() => BAY.mirror(N, 0, 1.95, K));

@@ -32,7 +32,7 @@ function pod(s) {
   box(F, -.02, w + .02, y + T, y + B, -.05, .05, white, { bot: true, ao: 1 }); lattice(F, .02, w - .02, T + .03, B - .03, -.056); lattice(F, .02, w - .02, T + .03, B - .03, .056); glow = 1; box(F, R - sw / 2 - .12, R + sw / 2 + .12, y + T - .02, y + B + .02, -.12, -.06, bg, { bot: true, ao: 1 }); panel(F, R - sw / 2, R + sw / 2, y + (T + B) / 2 - sw / sg.a / 2, y + (T + B) / 2 + sw / sg.a / 2, -.125, '#ffffff', 'sign2', sg.uv, 1);
   glow = .94; const a = R - R * k2, b = R + R * k2; quad('flat', V(F, 0, y + B, 0), V(F, w, y + B, 0), V(F, b, y + S, 0), V(F, a, y + S, 0), '#c3d6d2', undefined, 1); glow = LT; box(F, a, b, y + S, y + C, -.04, .04, white, { ao: 1 }); lattice(F, a + .02, b - .02, S + .03, C - .03, -.046); for (let j = 1; j < 8; j++) beam(V(F, w * j / 8, y + B, -.01), V(F, a + (b - a) * j / 8, y + S, -.01), .04, white, 1);
   flat(F, u0, u1, -.3, .1, y + .016, '#c9b7a4'); glow = 0;
-  open(1, ring(.9), s.n); open(1, F.poly(u0 + .1, u1 - .1, -.5, .7), s.n); for (const [p, q] of [[-.2, u0], [u1, w + .2]]) block(1, F.poly(p, q, -.2, .3)); podStock(s, G, bg, fg);
+  open(1, ring(.9), s.n); open(1, F.poly(u0 + .1, u1 - .1, -.5, .7), s.n); gateAt(s.n, 1, F, u0 + .05, u1 - .05, T, { d: 0, sid: s.sid }); for (const [p, q] of [[-.2, u0], [u1, w + .2]]) block(1, F.poly(p, q, -.2, .3)); podStock(s, G, bg, fg);
 }
 function podStock(s, G, bg, fg) {          // shelves against the glass all the way round, something in the middle, a till by the door
   const sp = SPEC[s.n], keep = _s; let h = 7; for (const c of s.n) h = (h * 31 + c.charCodeAt(0)) % 99991; _s = s.seed = h * 17 + 101; rnd(); rnd();
