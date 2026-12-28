@@ -11,7 +11,7 @@ Then go to http://localhost:8000. There is no build step. The page loads three.j
 
 ## Multiplayer
 
-Pick a name and a shirt color and walk in: everyone in the same mall sees each other. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
+Pick a name and a look and walk in: everyone in the same mall sees each other. A look is a body shape (masc, androgynous or femme), hair, skin and a shirt, and any hair goes with any shape. It can be changed any time from the menu. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
 
 The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. Nothing is stored: a player exists only while connected. Names are checked on the server.
 
@@ -53,6 +53,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/fresh.js`: refreshes open pages when a new version is live
+- `js/avatar.js`: the players' figures, and the screen where you choose yours
 - `js/live.js`: other players, name tags, waving and invite links
 - `api/`: the live server
 - `js/main.js`: camera, controls, map and menu

@@ -46,21 +46,18 @@ function sendLive() {
 function waveNow() { if (LIVE.mode !== 'here' || (LIVE.waved && ago() - LIVE.waved < 1300)) return; LIVE.waved = ago(); sayLive({ t: 'v' }); LIVE.hand = 1.5; $('bwave').classList.add('go'); setTimeout(() => $('bwave').classList.remove('go'), 1300); toast(LIVE.others.size ? 'You waved' : 'You waved. Nobody else is here yet'); }
 
 // ---- their figures -----------------------------------------------------------------------------------------
-function buildLive() {                         // the same figures as the shoppers, one set of parts each
-  if (!LIVE.url) return; const src = people.m, mk = (k, n) => { const m = new THREE.InstancedMesh(src[k].geometry, src[k].material, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) { m.setColorAt(i, new THREE.Color('#fff')); m.setMatrixAt(i, NIL); } m.visible = false; scene.add(m); return m; };
-  LIVE.fig = Object.assign(Object.create(People.prototype), { nw: CROWD, m: { torso: mk('torso', CROWD), head: mk('head', CROWD), hair: mk('hair', CROWD), leg: mk('leg', CROWD * 6), arm: mk('arm', CROWD * 2), hand: mk('hand', CROWD * 2), bag: mk('bag', CROWD) } });
+function buildLive() {                         // everyone's figure, and one more place for your own when you look at yourself
+  const seats = LIVE.url ? CROWD : 0; LIVE.fig = new Avatars(scene, seats + 1); ME.slot = seats; if (!LIVE.url) return;
   LIVE.cars = parked.slice(0, 3).map(pair => pair.map(s => { const m = new THREE.InstancedMesh(s.geometry, s.material, CROWD); m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color('#fff')); m.userData.where = 'out'; scene.add(m); return m; })); LIVE.tags = new THREE.Group(); LIVE.tags.name = 'tags'; scene.add(LIVE.tags); LIVE.free = Array.from({ length: CROWD }, (_, i) => i);
 }
 const NIL = mat4(0, 0, 0, 0, 0, 0, 0, 0, 0);
 function meet([id, n, c, k, s]) {
   if (id === LIVE.id) return null; let o = LIVE.others.get(id); if (!o && !LIVE.free.length) return null; if (!o) { o = { id, i: LIVE.free.shift(), ph: 0, sp: 0, wave: 0, buf: [] }; LIVE.others.set(id, o); const p = unpack(s); Object.assign(o, p); o.buf.push({ t: ago() - LAG, ...p }); }
-  o.h = .93 + (k % 10) * .012; o.long = k % 2 === 1; const M = LIVE.fig.m, C = v => new THREE.Color(v), skin = C(SKIN[Math.floor(k / 10) % SKIN.length]), top = C(SHIRTS[c][1]), pant = C(PANTS[k % PANTS.length]), i = o.i;
-  M.torso.setColorAt(i, top); M.head.setColorAt(i, skin); M.hair.setColorAt(i, C(HAIR[Math.floor(k / 60) % HAIR.length])); for (const q of [0, 1]) { M.arm.setColorAt(i * 2 + q, top); M.hand.setColorAt(i * 2 + q, skin); M.leg.setColorAt(i * 2 + q, pant); } for (let q = 0; q < 4; q++) M.leg.setColorAt(CROWD * 2 + i * 4 + q, pant); for (const m of Object.values(M)) m.instanceColor.needsUpdate = true;
+  if (o.look !== k || o.shirt !== c) { o.look = k; o.shirt = c; LIVE.fig.wear(o.i, k, c); o.h = LIVE.fig.who[o.i].h; }
   if (!o.tag || o.n !== n || o.c !== c) { if (o.tag) unTag(o); o.n = n; o.c = c; o.tag = nameTag(n, SHIRTS[c][1]); LIVE.tags.add(o.tag); } heardFrom(o, s); return o;
 }
-function drop(id) { const o = LIVE.others.get(id); if (!o) return; LIVE.others.delete(id); unTag(o); clearFig(o.i); LIVE.free.push(o.i); }
+function drop(id) { const o = LIVE.others.get(id); if (!o) return; LIVE.others.delete(id); unTag(o); LIVE.fig.clear(o.i); LIVE.free.push(o.i); }
 function unTag(o) { LIVE.tags.remove(o.tag); o.tag.material.map.dispose(); o.tag.material.dispose(); }
-function clearFig(i) { const M = LIVE.fig.m; for (const k of ['torso', 'head', 'hair', 'bag']) M[k].setMatrixAt(i, NIL); for (const q of [0, 1]) { M.arm.setMatrixAt(i * 2 + q, NIL); M.hand.setMatrixAt(i * 2 + q, NIL); M.leg.setMatrixAt(i * 2 + q, NIL); } for (let q = 0; q < 4; q++) M.leg.setMatrixAt(CROWD * 2 + i * 4 + q, NIL); for (const m of Object.values(M)) m.instanceMatrix.needsUpdate = true; }
 function nameTag(n, col) {
   const H = 64, font = `600 34px ${UI}`, [c0, g0] = canvas(8, 8); g0.font = font; const W = Math.ceil(g0.measureText(n).width) + 78, [c, g] = canvas(W, H); g.fillStyle = 'rgba(47,29,21,.8)'; g.beginPath(); g.roundRect(1, 5, W - 2, H - 10, 27); g.fill(); g.fillStyle = col; g.strokeStyle = 'rgba(255,248,240,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(31, 32, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff8f0'; g.font = font; g.textBaseline = 'middle'; g.fillText(n, 53, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); s.center.set(.5, 0); s.renderOrder = 20; s.userData.a = W / H; return s;
@@ -68,19 +65,19 @@ function nameTag(n, col) {
 const unpack = s => ({ x: s[0] / 100, y: s[1] / 100, z: s[2] / 100, lv: s[3], a: s[4] / 100, pose: s[5], car: s[6] });
 function heardFrom(o, s) { const t = ago(), l = o.buf[o.buf.length - 1]; if (l && t - l.t > 320) o.buf.push({ ...l, t: t - 160 }); o.buf.push({ t, ...unpack(s) }); if (o.buf.length > 24) o.buf.splice(0, o.buf.length - 24); }
 function stepLive(dt) {
-  if (!LIVE.fig) return; sendLive(); LIVE.hand = Math.max(0, (LIVE.hand || 0) - dt); const M = LIVE.fig.m, some = LIVE.others.size > 0; for (const m of Object.values(M)) m.visible = some; for (const p of LIVE.cars) for (const m of p) m.count = 0; if (!some) return;
+  if (!LIVE.fig) return; sendLive(); LIVE.hand = Math.max(0, (LIVE.hand || 0) - dt); if (!LIVE.url) return; const F = LIVE.fig, some = LIVE.others.size > 0; for (const p of LIVE.cars) for (const m of p) m.count = 0; if (!some) { if (F.was && !ME.k) F.flush(); return; }
   const at = ago() - LAG, eye = started && !PL.car ? { x: PL.x, y: PL.y + 1.6, z: PL.z } : cam.position, tall = 2 * Math.tan(cam.fov * Math.PI / 360) / innerHeight;
   for (const o of LIVE.others.values()) {                             // a third of a second behind, so their steps join up smoothly
     while (o.buf.length > 1 && o.buf[1].t <= at) o.buf.shift(); const p = o.buf[0], q = o.buf[1], x0 = o.x, z0 = o.z, i = o.i; let u = q && at > p.t ? (at - p.t) / (q.t - p.t) : 0; if (q && Math.hypot(q.x - p.x, q.z - p.z) > 9) u = u < 1 ? 0 : 1; const w = q && u > .5 ? q : p; o.x = p.x; o.y = p.y; o.z = p.z; o.a = p.a;
     if (q && u) { o.x += (q.x - p.x) * u; o.y += (q.y - p.y) * u; o.z += (q.z - p.z) * u; o.a += Math.atan2(Math.sin(q.a - p.a), Math.cos(q.a - p.a)) * u; } o.lv = w.lv; o.pose = w.pose; o.car = w.car;
     const step = Math.hypot(o.x - x0, o.z - z0), v = dt && step < 3 ? step / dt : 0; o.sp += (v - o.sp) * Math.min(1, dt * 10); o.wave = Math.max(0, o.wave - dt); let top = 2.02;
-    if (o.pose === 2) { clearFig(i); const t = Math.min(2, Math.floor(o.car / 20)), pr = LIVE.cars[t], P = carPose(o.x, o.z, o.a), n = pr[0].count, col = new THREE.Color(CARCOL[o.car % 20] || CARCOL[0]); for (const m of pr) { m.setMatrixAt(n, P); m.count = n + 1; m.instanceMatrix.needsUpdate = true; } pr[0].setColorAt(n, col); pr[0].instanceColor.needsUpdate = true; pr[1].setColorAt(n, new THREE.Color('#fff')); pr[1].instanceColor.needsUpdate = true; top = t ? 2.2 : 1.8; }
-    else if (o.pose) { for (const g of [0, 1]) M.leg.setMatrixAt(i * 2 + g, NIL); LIVE.fig.sit(i, i, [o.x, o.z, o.lv, o.a], o, o.y + (o.pose === 3 ? .1 : 0)); top = 1.6; }
-    else { const go = Math.min(1, o.sp / 1.3); o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = Math.sin(o.ph) * .55 * go, B = mat4(o.x, o.y, o.z, 0, o.a, 0, o.h, o.h, o.h), T = new THREE.Matrix4(); LIVE.fig.put(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, o.h, sw, o.long, false); for (const g of [0, 1]) M.leg.setMatrixAt(i * 2 + g, T.multiplyMatrices(B, mat4((g ? 1 : -1) * .088, .92, 0, sw * (g ? 1 : -1)))); for (let g = 0; g < 4; g++) M.leg.setMatrixAt(CROWD * 2 + i * 4 + g, NIL); }
-    if (o.wave && o.pose !== 2) { const e = Math.min(1, o.wave * 4, (2.4 - o.wave) * 5), th = -(.1 + e * (2.55 + Math.sin(o.wave * 13) * .3)), h = o.pose ? .95 : o.h, B = mat4(o.x, o.y - (o.pose ? .42 : 0), o.z, 0, o.a, 0, h, h, h), T = new THREE.Matrix4(); M.arm.setMatrixAt(i * 2, T.multiplyMatrices(B, mat4(-.215, 1.4, 0, 0, 0, th))); M.hand.setMatrixAt(i * 2, T.multiplyMatrices(B, mat4(-.215 + Math.sin(th) * .53, 1.4 - Math.cos(th) * .53, 0))); if (e > .5) top = 2.2; }
+    if (o.pose === 2) { F.clear(i); const t = Math.min(2, Math.floor(o.car / 20)), pr = LIVE.cars[t], P = carPose(o.x, o.z, o.a), n = pr[0].count, col = new THREE.Color(CARCOL[o.car % 20] || CARCOL[0]); for (const m of pr) { m.setMatrixAt(n, P); m.count = n + 1; m.instanceMatrix.needsUpdate = true; } pr[0].setColorAt(n, col); pr[0].instanceColor.needsUpdate = true; pr[1].setColorAt(n, new THREE.Color('#fff')); pr[1].instanceColor.needsUpdate = true; top = t ? 2.2 : 1.8; }
+    else if (o.pose) { F.sit(i, o.x, o.y + (o.pose === 3 ? .1 : 0), o.z, o.a, o.wave); top = 1.6; }
+    else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, o.wave); }
+    if (o.wave && o.pose !== 2 && Math.min(o.wave * 4, (2.4 - o.wave) * 5) > .5) top = 2.2;
     const d = Math.hypot(o.x - eye.x, o.y + 1.6 - eye.y, o.z - eye.z), k = Math.max(.17, Math.min(1.5, 24 * tall * d)), g = o.tag; g.visible = d < 60 && started; g.position.set(o.x, o.y + top * (o.pose === 2 ? 1 : o.h), o.z); g.scale.set(k * g.userData.a, k, 1); g.material.opacity = Math.max(0, Math.min(1, (60 - d) / 15));
   }
-  for (const m of Object.values(M)) m.instanceMatrix.needsUpdate = true;
+  F.flush();
 }
 
 // ---- the label, the map and the list of who is here -----------------------------------------------------------
@@ -110,9 +107,8 @@ async function invite() {
 
 // ---- the way in ---------------------------------------------------------------------------------------------------
 function liveDoors() {                         // name and shirt on the title page
-  if (!LIVE.url) return; LIVE.room = roomIn(); LIVE.name = keep.get('spm-name') || ''; const c = parseInt(keep.get('spm-shirt'), 10); LIVE.shirt = c >= 0 && c < SHIRTS.length ? c : Math.floor(Math.random() * SHIRTS.length); LIVE.look = parseInt(keep.get('spm-look'), 10); if (!(LIVE.look >= 0 && LIVE.look < 1000)) { LIVE.look = Math.floor(Math.random() * 1000); keep.set('spm-look', LIVE.look); }
+  if (!LIVE.url) return; LIVE.room = roomIn(); LIVE.name = keep.get('spm-name') || '';
   document.body.classList.add('shared'); $('name').value = LIVE.name; $('name').onblur = () => scrollTo(0, 0); if (LIVE.room) $('intro').textContent = 'You were invited to a private mall. Only people with this link are inside.';
-  const S = $('shirts'); SHIRTS.forEach(([n, col], i) => { const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span'); r.type = 'radio'; r.name = 'shirt'; r.checked = i === LIVE.shirt; r.setAttribute('aria-label', n); r.onchange = () => { LIVE.shirt = i; keep.set('spm-shirt', i); }; s.style.background = col; l.append(r, s); S.append(l); });
   $('alone').onclick = () => enter(true); $('bwave').onclick = e => { waveNow(); e.currentTarget.blur(); }; $('live').onclick = () => { sheet(true); $('crew').scrollIntoView(); }; $('invite').onclick = invite; $('alone2').onclick = () => { liveStop(); drawPeople(); drawMap(); }; $('private').onclick = () => { if (!LIVE.on) liveStart(); else if (LIVE.room) moveMall(''); else { moveMall(randomWord(10)); invite(); } drawPeople(); };
   document.addEventListener('visibilitychange', () => { clearTimeout(LIVE.timers.hide); if (!LIVE.on) return; if (document.hidden) LIVE.timers.hide = setTimeout(() => { hangUp(); clearTimeout(LIVE.timers.dial); forget(); LIVE.mode = 'join'; }, 60000); else if (LIVE.mode !== 'away' && (!LIVE.ws || LIVE.ws.readyState > 1)) { LIVE.ws = null; LIVE.tries = 0; dial(); } }); addEventListener('pagehide', () => { if (LIVE.on) { hangUp(); LIVE.mode = 'join'; } }); addEventListener('pageshow', e => { if (e.persisted && LIVE.on) dial(); }); addEventListener('online', () => { if (LIVE.on && !LIVE.ws && LIVE.mode === 'lost') dial(); });
 }

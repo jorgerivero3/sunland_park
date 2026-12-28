@@ -4,12 +4,12 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cleanName } from './_names.js';
 
 export const CAP = 30;                         // players in one mall
-const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8, WELLS = 3;
+const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8, WELLS = 3, LOOKS = 1 << 18;
 const LOW = [-34000, -1000, -49000, 0, -629, 0, 0], HIGH = [33500, 3000, 20000, 3, 629, 4, 99];   // cm: x y z, floor, turn x100, pose, car
 export const CLOSE = { bad: 4000, moved: 4001, away: 4002, full: 4003, busy: 4004 };
 
 const state = v => Array.isArray(v) && v.length === 7 && v.every(Number.isFinite) ? v.map((n, i) => Math.round(Math.max(LOW[i], Math.min(HIGH[i], n)))) : null;
-const whole = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+const whole = (v, n) => Number.isInteger(v) && v >= 0 && v < n, int = (v, n) => whole(v, n) ? v : 0;
 const same = (a, b) => a.every((v, i) => v === b[i]);
 const card = p => [p.id, p.n, p.c, p.k, p.s];
 
@@ -29,14 +29,15 @@ export class Mall {
     if (m.t === 'j') { if (!c.p) this.join(c, m); return; } const p = c.p; if (!p || p.ws !== c.ws) return;
     if (m.t === 's') { const s = state(m.s); if (s && !same(s, p.s)) { p.s = s; p.dirty = true; p.stir = this.now(); } }
     else if (m.t === 'v' && this.now() - (p.waved || 0) > 1200) { p.waved = p.stir = this.now(); this.tell(c.r, { t: 'v', id: p.id }); if (c.r.peers.size) this.link.send(c.r.name, { f: this.me, t: 'v', id: p.id }); }
+    else if (m.t === 'c' && whole(m.c, SHIRTS) && whole(m.l, LOOKS) && this.now() - (p.changed || 0) > 300) { p.changed = p.stir = this.now(); p.c = m.c; p.k = m.l; this.tell(c.r, { t: 'c', p: card(p) }, p); c.r.roster = true; }      // another shirt or another look
     else if (m.t === 'd' && whole(m.w, WELLS) && whole(m.k, 256) && this.now() - (p.gave || 0) > 350) {      // a coin into a donation stand: which stand, and how it was let go
       p.gave = p.stir = this.now(); const d = { t: 'd', id: p.id, w: m.w, k: m.k }; this.tell(c.r, d, p); if (c.r.peers.size) this.link.send(c.r.name, { ...d, f: this.me }); }
   }
   join(c, m) {
     const s = state(m.s); if (typeof m.k !== 'string' || !/^[\w-]{16,64}$/.test(m.k) || !s || (m.r && !/^[a-z0-9]{8,16}$/.test(m.r))) { c.ws.close(CLOSE.bad); return; }
-    const id = createHash('sha256').update(m.k).digest('hex').slice(0, 10), int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0, open = r => !r || r.players.has(id) || r.players.size < CAP;
+    const id = createHash('sha256').update(m.k).digest('hex').slice(0, 10), open = r => !r || r.players.has(id) || r.players.size < CAP;
     let name = m.r ? 'p-' + m.r : ''; if (m.r) { if (!open(this.rooms.get(name))) { c.ws.close(CLOSE.full); return; } } else for (let i = 1; !name; i++) if (open(this.rooms.get('open-' + i))) name = 'open-' + i;
-    const r = this.room(name), was = r.players.get(id), p = { id, f: this.me, at: this.now(), n: cleanName(m.n), c: int(m.c, SHIRTS), k: int(m.l, 1000), s, ws: c.ws, stir: this.now() }; c.p = p; c.r = r; p.conn = c; r.players.set(id, p);
+    const r = this.room(name), was = r.players.get(id), p = { id, f: this.me, at: this.now(), n: cleanName(m.n), c: int(m.c, SHIRTS), k: int(m.l, LOOKS), s, ws: c.ws, stir: this.now() }; c.p = p; c.r = r; p.conn = c; r.players.set(id, p);
     if (was?.ws && was.ws !== c.ws) { const w = was.ws; was.ws = null; w.close(CLOSE.moved); }
     this.say(c.ws, { t: 'w', id, n: p.n, max: this.maxAge, on: this.me, linked: this.linked(), p: [...r.players.values()].filter(q => q !== p).map(card) });
     this.tell(r, was ? { t: 'c', p: card(p) } : { t: 'j', p: card(p) }, p); r.roster = true;
@@ -68,7 +69,7 @@ export class Mall {
     else if (m.t === 'r') {
       const seen = new Set(); for (const [id, n, c, k, s, at] of m.p) {
         seen.add(id); const was = r.players.get(id); if (was && was.f !== m.f && was.at >= at) continue; const p = { id, f: m.f, at, n, c, k, s: was && was.f === m.f ? was.s : s, ws: null, dirty: was?.dirty }; r.players.set(id, p);
-        if (was?.ws) { const w = was.ws; was.ws = null; w.close(CLOSE.moved); } if (!was) this.tell(r, { t: 'j', p: card(p) });
+        if (was?.ws) { const w = was.ws; was.ws = null; w.close(CLOSE.moved); } if (!was) this.tell(r, { t: 'j', p: card(p) }); else if (was.n !== n || was.c !== c || was.k !== k) this.tell(r, { t: 'c', p: card(p) });
       }
       for (const p of [...r.players.values()]) if (p.f === m.f && !seen.has(p.id)) { r.players.delete(p.id); this.tell(r, { t: 'l', id: p.id }); }
       if (!m.p.length) r.peers.delete(m.f); if (![...r.players.values()].some(q => q.ws)) this.shut(r);
