@@ -1,7 +1,7 @@
 // Closing time. At 9 the gates come down one after another, the lights go off in the stores and people head for their cars.
 // The halls, the food court tables and the movies stay open all night. At 7 it all runs the other way.
 const GATES = [], CLOSE = { h: null, snap: true, folks: 1, zones: new Set(), told: {}, near: null, bodies: [], cars: 0 };
-const zoneAt = (lv, x, z) => { const i = lv < 2 && lv >= 0 ? gi(x, z) : -1; return i < 0 ? '' : ZONES[zone[lv][i]] || ''; };
+const zoneAt = (lv, x, z) => { if (lv === 3) return 'Toys R Us'; const i = lv < 2 && lv >= 0 ? gi(x, z) : -1; return i < 0 ? '' : ZONES[zone[lv][i]] || ''; };
 const curve = (T, h) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < h) i++; const [a, p] = T[i], [b, q] = T[i + 1]; return p + (q - p) * Math.max(0, Math.min(1, (h - a) / (b - a))); };
 const FOLKS = {                             // how full things are at each hour, 0 to 1
   halls: [[0, .07], [1.5, .03], [5.6, .03], [6.6, .09], [7, .2], [8.2, .5], [10, .85], [11.5, 1], [20, 1], [20.6, .74], [21, .4], [21.4, .16], [23.4, .11], [24, .07]],
@@ -12,10 +12,11 @@ function gateAt(n, lv, F, u0, u1, y1, o = {}) { GATES.push({ n, lv, F, u0, u1, y
 function buildGates(scene) {
   for (const a of ANCHORS) { const n = a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n, w = a.w || 15; for (const lv of [0, 1]) for (const f of a.fronts) for (const [p, q] of [[2.2, w / 3 + .05], [w / 3 + .65, w * 2 / 3 - .65], [w * 2 / 3 - .05, w - 2.2]]) gateAt(n, lv, Frame(...f), p, q, 3.1, { d: .2, sid: a.sid, as: a.n }); for (const D of DOORS) if (D.z === n) gateAt(n, D.lv, D.F, D.w / 2 - D.o / 2, D.w / 2 + D.o / 2, 2.55, { d: -.03, sid: a.sid, as: a.n, out: 1 }); }
   gateAt('Tilt', 1, ARC.fronts[0], ARC.door[0], ARC.door[1], 2.4, { d: .13, ghost: 1, sid: STORES.find(s => s.n === 'Tilt').sid });      // its glass doors just stay shut
+  gateAt('Toys R Us', 3, TDOOR.F, 1.38, 3.62, 2.4, { d: 0, ghost: 1, out: 1, sid: TS.sid });      // and so do these
   const seenGates = GATES.filter(g => !g.ghost), p = [], u = [];
   for (const g of GATES) {
     g.as = g.as || g.n; g.turn = g.sid / 251; g.down = 21 + .3 * g.turn; g.up = 7.05 - .1 * g.turn; CLOSE.zones.add(g.n); if (g.sill) continue;
-    fillPoly(g.F.poly(g.u0 - .15, g.u1 + .15, g.d - (g.out ? .5 : .2), g.d + (g.out ? .32 : .2)), i => { if (walk[g.lv][i]) g.cells.push(i); }); if (g.out) fillPoly(g.F.poly(g.u0 - .3, g.u1 + .3, -.6, .7), i => { if (walk[2][i]) g.out2.push(i); }, OUT);
+    fillPoly(g.F.poly(g.u0 - .15, g.u1 + .15, g.d - (g.out ? .5 : .2), g.d + (g.out ? .32 : .2)), i => { if (walk[g.lv][i]) g.cells.push(i); }, GRID[g.lv]); if (g.out) fillPoly(g.F.poly(g.u0 - .3, g.u1 + .3, -.6, .7), i => { if (walk[2][i]) g.out2.push(i); }, OUT);
   }
   seenGates.forEach((g, i) => { g.i = i; const L = g.u1 - g.u0, a = V(g.F, g.u0, g.lv * H1 + g.y1, g.d), b = V(g.F, g.u1, g.lv * H1 + g.y1, g.d); for (const [q, s] of [[a, 0], [a, 0], [b, L], [a, 0], [b, L], [b, L]]) { p.push(...q); u.push(s, 0); } });
   const geo = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', p, 3], ['uv', u, 2]]) { const t = new THREE.Float32BufferAttribute(a, s); t.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, t); }
@@ -35,7 +36,7 @@ function stepGates(dt, snap) {
   if (started && !PL.car) B.push({ x: PL.x, z: PL.z, lv: PL.lv, zn: within(PL), me: 1 }); if (LIVE.others) for (const o of LIVE.others.values()) if (o.pose !== 2) B.push({ x: o.x, z: o.z, lv: o.lv, zn: within(o) });
   for (const s of people.p) if (s && !s.off && !snap && s.zn && CLOSE.zones.has(s.zn) && inSight(s.x, s.z, s.lv)) B.push(s);
   for (const g of GATES) {
-    const late = h >= g.down || h < g.up; let want = late ? 1 : 0; if (late && !g.sill) for (const b of B) if (b.zn === g.n || (!g.shut && inWay(g, b))) { want = 0; if (b.me && b.zn === g.n && !snap) { const k = Math.floor((Date.now() + DAY.off) / 1440000); if (CLOSE.told.in !== k) { CLOSE.told.in = k; toast(g.as + ' is closed. The gate stays up until you leave'); } } break; }      // nobody gets locked in
+    const late = h >= g.down || h < g.up; let want = late ? 1 : 0; if (late && !g.sill) for (const b of B) if (b.zn === g.n || (!g.shut && inWay(g, b))) { want = 0; if (b.me && b.zn === g.n && !snap) { const k = Math.floor((Date.now() + DAY.off) / 1440000); if (CLOSE.told.in !== k) { CLOSE.told.in = k; toast(g.as + (g.ghost ? ' is closed. The doors stay open until you leave' : ' is closed. The gate stays up until you leave')); } } break; }      // nobody gets locked in
     const k0 = g.k; if (snap) g.k = want; else if (g.k !== want) g.k = want ? Math.min(1, g.k + dt * (g.k > .9 ? .3 : .52)) : Math.max(0, g.k - dt * .5);
     if (!g.sill) latch(g, want === 1 && g.k > .22); if (g.k === k0 && !snap) continue; if (g.ghost) continue; moved = true;
     const y = g.lv * H1 + g.y1, H = (g.y1 - g.y0) * g.k, i = g.i * 6; for (const q of [1, 2, 4]) P.array[(i + q) * 3 + 1] = y - H; for (const q of [0, 3, 5]) U.array[(i + q) * 2 + 1] = H;
@@ -58,13 +59,14 @@ Object.assign(People.prototype, {
   hide(i, legs) { const M = this.m; for (const k of ['torso', 'head', 'hair', 'bag']) M[k].setMatrixAt(i, NIL); for (const o of [0, 1]) { M.arm.setMatrixAt(i * 2 + o, NIL); M.hand.setMatrixAt(i * 2 + o, NIL); } for (const l of legs) M.leg.setMatrixAt(l, NIL); },
   gone(s, i) { s.off = true; s.lv = -1; s.path = s.ride = s.door = null; s.riding = s.going = false; s.zn = ''; this.hide(i, [i * 2, i * 2 + 1]); },
   place(s, snap) {                         // someone turns up, always just out of your sight
-    const lv = rnd() < .2 ? 2 : rnd() < .5 ? 0 : 1; for (let k = 0; k < 6; k++) { const q = this.spot(lv); if (!q || (!snap && inSight(q[0], q[1], lv))) continue; Object.assign(s, { off: false, lv, x: q[0], z: q[1], a: rnd() * 6, wait: rnd() * 2, path: null, ride: null, door: null, riding: false, going: false, yl: -1 }); s.zn = zoneAt(lv, s.x, s.z); return true; } return false;
+    const there = !!(s.toy && TOYON.on), lv = there ? hush() && rnd() < .84 ? 3 : 2 : rnd() < .2 ? 2 : rnd() < .5 ? 0 : 1; for (let k = 0; k < 6; k++) { const q = this.spot(lv, { there }); if (!q || (!snap && inSight(q[0], q[1], lv))) continue; s.ha = s.ha || s.h; s.h = there && s.kid ? s.kid : s.ha; Object.assign(s, { there, leave: false, off: false, lv, x: q[0], z: q[1], a: rnd() * 6, wait: rnd() * 2, path: null, ride: null, door: null, riding: false, going: false, yl: -1 }); s.zn = zoneAt(lv, s.x, s.z); return true; } return false;
   },
   shift(p) { const h = DAY.h, q = p.q; if (p.amc) return true; if (p.look === 'play' || p.look === 'dance') return h > 8.6 + q * 2 && h < 20.45 + q * .5; if (p.look === 'train') return trainOpen(); return LIT.shut.value < .16 + .7 * q; },      // staff go with the lights
   crowd(dt, snap) {
     const h = DAY.h, want = curve(FOLKS.halls, h), open = hush(), big = bigOpen(); CLOSE.folks = want; let n = snap ? 999 : 2;
     this.p.forEach((s, i) => {
       if (!s) return; const here = s.rank < want; if (s.off) { if (here && n > 0) { n--; this.place(s, snap); } return; } if (snap && !here) { this.gone(s, i); return; }
+      if (s.toy && n > 0 && !!s.there !== TOYON.on && !s.riding && !inSight(s.x, s.z, s.lv) && this.place(s)) { n--; return; }
       s.zn = zoneAt(s.lv, s.x, s.z); const inside = CLOSE.zones.has(s.zn), shut = inside && !(BIGZ.has(s.zn) ? big : open); if (snap && shut) { if (!this.place(s, true)) this.gone(s, i); return; } if (here && s.going && h > 6 && h < 20) s.going = false;
       if (!here && !s.going && !s.riding) { s.going = true; s.path = s.door = s.ride = null; s.wait = 0; } if (shut && !s.leave && !s.riding) { s.leave = true; if (!s.going) { s.path = s.door = s.ride = null; s.wait = 0; } } else if (!inside) s.leave = false;
       if (s.going) s.t = (s.t || 0) + dt; else s.t = 0; if ((s.going || (shut && !(h >= 20 && h < 21))) && !s.riding && n > 0 && (s.t > 30 || Math.hypot(s.x - PL.x, s.z - PL.z) > 38 || !started) && !inSight(s.x, s.z, s.lv)) { n--; if (s.going) this.gone(s, i); else this.place(s); }
@@ -90,6 +92,6 @@ function intro() {                          // the title page tells you what tim
 function stepClose(dt) {
   if (!started) intro();
   const h = DAY.h, was = CLOSE.h, gap = was === null ? 99 : Math.abs(h - was), snap = CLOSE.snap || (gap > .3 && gap < 23.7), hit = t => !snap && was < t && h >= t; CLOSE.h = h; CLOSE.snap = false;
-  if (started && PL.lv < 2 && !CINEMA.at && !snap) { if (hit(20.75)) { chime(); toast('The stores close in 15 minutes'); } if (hit(21)) toast('The stores are closing. The halls and the movies stay open'); if (hit(6.97)) { chime(); toast('Good morning. The stores are opening'); } }
+  stepOver(); if (started && PL.lv !== 2 && !CINEMA.at && !snap) { if (hit(20.75)) { chime(); toast(PL.lv === 3 ? 'Toys R Us closes in 15 minutes' : 'The stores close in 15 minutes'); } if (hit(21)) toast(PL.lv === 3 ? 'Toys R Us is closing. The doors stay open until you leave' : 'The stores are closing. The halls and the movies stay open'); if (hit(6.97)) { chime(); toast('Good morning. The stores are opening'); } }
   people.crowd(dt, snap); if (snap) { people.cast(PL.x, PL.z, PL.lv); if (!trainOpen() && PL.train !== 'ride') { TRAIN.s = STOP; TRAIN.v = 0; TRAIN.hold = 3; TRAIN.gone = 0; } } stepGates(dt, snap); stepLots(dt, snap);
 }

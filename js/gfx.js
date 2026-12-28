@@ -177,16 +177,16 @@ function textSign(t, bg, fg, { w = 512, h = 80, font = SANS, weight = 600, size 
 // ---- geometry builder ---------------------------------------------------------------------------
 class Buf { constructor(k, T = Float32Array) { this.k = k; this.n = 0; this.T = T; this.a = new T(1024 * k); } push(...v) { if (this.n + v.length > this.a.length) { const b = new this.T(this.a.length * 2); b.set(this.a); this.a = b; } this.a.set(v, this.n); this.n += v.length; } done() { return this.a.slice(0, this.n); } }
 const chunks = new Map(); let lvl = 0, glow = 0;      // glow: 0 = lit by the bake, >0 = fixed brightness
-let shop = -1, lamp = 0, pane = 0, neon = 0, cloth = 0;      // shop: which store's lights these are (-1: go by where it stands). Outdoors, lamp: lights itself, pane: a window with its turn to be lit, neon: letters that light up. cloth: roof fabric
+let shop = -1, lamp = 0, pane = 0, neon = 0, cloth = 0;      // shop: which store's lights these are (-1: go by where it stands). Outdoors, lamp: lights itself, pane: a window with its turn to be lit, neon: letters that light up (1: dark ones on a light board, 2: light ones on a dark board). cloth: roof fabric
 const KX = 55;
 let roofing = 0, dry = 0, into = null;                                  // roof pieces stay visible from the parking lot
 function chunk(mat, x, z) {
   if (into) { let c = into.get(mat); if (!c) into.set(mat, c = { mat, p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c; }      // the contents of one store, built while you play (dry: only marking what blocks the way)
-  const q = lvl === 2 ? 130 : KX, k = mat + '|' + Math.floor((x - OX) / q) + '|' + Math.floor((z - OZ) / q) + (lvl === 2 ? '|out' : roofing ? '|roof' : mat === 'flat' || mat === 'merch' ? '|' + lvl : '');
-  let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c;
+  const q = lvl === 2 ? 130 : KX, k = mat + '|' + Math.floor((x - OX) / q) + '|' + Math.floor((z - OZ) / q) + (lvl === 2 ? '|out' : lvl === 3 ? '|toys' : roofing ? '|roof' : mat === 'flat' || mat === 'merch' ? '|' + lvl : '');
+  let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : lvl === 3 ? 'toys' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c;
 }
 function vert(c, p, u, v, col, f) {
-  if (lvl === 2) { const g = glow || f; c.c.push(col[0] * g, col[1] * g, col[2] * g); c.l.push(lamp || (glow && glow !== 1) ? 255 : 0, pane, 0, neon * 255); }      // outdoors only the thing's own color is kept: sun, sky and lamps are added as you look
+  if (lvl === 2) { const g = glow || f; c.c.push(col[0] * g, col[1] * g, col[2] * g); c.l.push(lamp || (glow && glow !== 1) ? 255 : 0, pane, neon === 2 ? 255 : 0, neon === 1 ? 255 : 0); }      // outdoors only the thing's own color is kept: sun, sky and lamps are added as you look
   else { const i = gi(p[0], p[2]), id = c.mat === 'sign' || c.mat === 'sign2' || c.mat === 'cine' || roofing || cloth ? 0 : shop >= 0 ? shop : i < 0 ? 0 : SHOP[lvl][i];
     if (glow) { c.c.push(col[0] * glow, col[1] * glow, col[2] * glow); c.l.push(cloth || c.mat === 'glaze' ? 255 : 0, cloth * 255, id, 0); }
     else { const l = lightAt(lvl, p[0], p[2]); c.c.push(col[0] * l[0] * f, col[1] * l[1] * f, col[2] * l[2] * f); c.l.push(l[3] * 255, 0, id, 0); } }

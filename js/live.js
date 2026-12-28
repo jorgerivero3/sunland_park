@@ -84,12 +84,12 @@ function stepLive(dt) {
 }
 
 // ---- the label, the map and the list of who is here -----------------------------------------------------------
-const placeOf = o => o.lv === 2 ? 'Parking lot' : (ZONES[zone[o.lv][gi(o.x, o.z)]] || 'Sunland Park Mall') + ', ' + (o.lv ? 'upper' : 'lower');
+const placeOf = o => o.lv === 2 ? outName(o.x, o.z) : o.lv === 3 ? 'Toys R Us, ' + toySpot(o.x, o.z).replace(/^[A-Z]/, c => c.toLowerCase()) : (ZONES[zone[o.lv][gi(o.x, o.z)]] || 'Sunland Park Mall') + ', ' + (o.lv ? 'upper' : 'lower');
 function liveLabel() {
   if (!LIVE.url) return; const n = LIVE.others.size, e = $('live'); e.dataset.mode = LIVE.mode; e.textContent = { off: '', join: 'Joining…', lost: 'Reconnecting…', away: 'Walk to rejoin', here: (LIVE.room ? 'Private mall · ' : '') + (n ? n + 1 + ' here' : LIVE.room ? 'just you' : 'Just you here') }[LIVE.mode]; $('bwave').hidden = LIVE.mode !== 'here'; if ($('sheet').classList.contains('on')) { drawPeople(); drawMap(); }
 }
 function drawLive(g, k) {                      // dots on the map
-  if (!LIVE.url) return; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; for (const o of LIVE.others.values()) if (o.lv === mapLv) { const r = 5.2 / k; g.fillStyle = '#fff'; g.beginPath(); g.arc(o.x, o.z, r * 1.3, 0, 7); g.fill(); g.fillStyle = SHIRTS[o.c][1]; g.strokeStyle = '#3b241a'; g.lineWidth = 1 / k; g.beginPath(); g.arc(o.x, o.z, r, 0, 7); g.fill(); g.stroke(); g.font = `600 ${Math.max(8.4, 11 / k)}px ${UI}`; g.lineWidth = 3 / k; g.lineJoin = 'round'; g.strokeStyle = 'rgba(253,247,240,.92)'; g.strokeText(o.n, o.x, o.z - r * 1.9); g.fillStyle = '#3b241a'; g.fillText(o.n, o.x, o.z - r * 1.9); }
+  if (!LIVE.url) return; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; for (const o of LIVE.others.values()) if (Math.min(2, o.lv) === mapLv) { const r = 5.2 / k; g.fillStyle = '#fff'; g.beginPath(); g.arc(o.x, o.z, r * 1.3, 0, 7); g.fill(); g.fillStyle = SHIRTS[o.c][1]; g.strokeStyle = '#3b241a'; g.lineWidth = 1 / k; g.beginPath(); g.arc(o.x, o.z, r, 0, 7); g.fill(); g.stroke(); g.font = `600 ${Math.max(8.4, 11 / k)}px ${UI}`; g.lineWidth = 3 / k; g.lineJoin = 'round'; g.strokeStyle = 'rgba(253,247,240,.92)'; g.strokeText(o.n, o.x, o.z - r * 1.9); g.fillStyle = '#3b241a'; g.fillText(o.n, o.x, o.z - r * 1.9); }
 }
 function drawPeople() {
   if (!LIVE.url) return; const L = $('people'), here = LIVE.mode === 'here', row = (n, w, f) => { const b = document.createElement(f ? 'button' : 'div'), i = document.createElement('i'); b.className = 'row'; b.textContent = n; i.textContent = w; b.append(i); if (f) b.onclick = f; L.append(b); }; $('crew').hidden = false; L.textContent = '';

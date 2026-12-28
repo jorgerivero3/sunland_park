@@ -31,7 +31,7 @@ test('coming back with the same key replaces the old connection without a blink'
 });
 test('nonsense is refused or held in bounds', async () => {
   const S = await serve(), w = await player(S.url); for (const bad of ['hi', '[]x', 'null', '7', JSON.stringify({ t: 'j', k: 'short', s: at(0, 0) }), JSON.stringify({ t: 'j', k: key(), s: [1, 2] }), JSON.stringify({ t: 'j', k: key(), r: '../x', s: at(0, 0) })]) { const p = await player(S.url, { quiet: true }); p.send(bad); await wait(40); assert.equal(p.code, CLOSE.bad, bad); }
-  const p = await player(S.url, { n: '<img src=x onerror=1>', c: 'red' }); assert.equal(p.me.n, 'img srcx onerror'); p.go([1e9, -1e9, 1e9, 7, 9e9, 9, 1e6]); await wait(60); assert.deepEqual(w.seen.get(p.me.id)[4], [22000, -1000, 20000, 2, 629, 4, 99]); assert.equal(w.seen.get(p.me.id)[2], 0);
+  const p = await player(S.url, { n: '<img src=x onerror=1>', c: 'red' }); assert.equal(p.me.n, 'img srcx onerror'); p.go([1e9, -1e9, 1e9, 7, 9e9, 9, 1e6]); await wait(60); assert.deepEqual(w.seen.get(p.me.id)[4], [33500, -1000, 20000, 3, 629, 4, 99]); assert.equal(w.seen.get(p.me.id)[2], 0);
   p.go(['a', 1, 1, 1, 1, 1, 1]); p.go(null); p.send({ t: 's', s: [NaN, 1, 1, 1, 1, 1, 1] }); await wait(50); assert.equal(p.code, null); const big = await player(S.url); big.send('x'.repeat(5000)); await wait(50); assert.equal(big.code, 1009);
   for (let i = 0; i < 500; i++) p.go(at(i, i)); await wait(150); assert.equal(p.code, CLOSE.bad, 'a flood is cut off'); S.stop();
 });

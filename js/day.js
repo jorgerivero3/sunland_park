@@ -2,7 +2,7 @@
 // The date is late August 2003: sunrise about 6:40, sunset about 7:30, a full moon. The stores close at 9 and open again at 7.
 // Nothing here is baked: every surface keeps its own color and a note of where its light comes from, and sun, sky and lamps are added as you look.
 const OPENS = 7, SHUTS = 21, V3 = (x = 1, y = x, z = x) => ({ value: new THREE.Vector3(x, y, z) });
-const DAY = { set: null, off: 0, h: 12, alt: 30, exp: .8, expNow: .8, out: false, told: '' };
+const DAY = { set: null, off: FRESH.off, h: 12, alt: 30, exp: .8, expNow: .8, out: false, told: '' };
 const LIT = { sun: V3(0, 1, 0), moon: V3(0, 1, 0), s: V3(), a: V3(), g: V3(), hz: V3(), dayI: V3(), lampI: V3(), tent: V3(0), patch: V3(0), farS: V3(), farA: V3(), far: V3(), shut: { value: 0 }, night: { value: 0 }, win: { value: 0 }, t: { value: 0 }, out: { value: 0 }, water: V3(), waterO: V3(),
   pool: { value: null }, poolB: { value: new THREE.Vector4(OX, OZ, OW, OH) }, shade: { value: null }, holes: { value: null }, holesB: { value: new THREE.Vector4(-150, -156, 196, 204) }, roads: { value: null } };
 const mallHour = () => DAY.set !== null ? (DAY.set % 24 + 24) % 24 : ((Date.now() + DAY.off) / 60000) % 24;
@@ -51,7 +51,7 @@ function dayMat(m) { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uDay
 
 // ---- outdoor surfaces: li = lights itself, a window (and when it is lit), -, letters that light up. Each face is lit by the way it points -------
 const OUT_V = 'attribute vec3 color;attribute vec4 li;varying vec3 vP,vC;varying vec2 vU;varying vec4 vL;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vC=color;vU=uv;vL=li;gl_Position=projectionMatrix*viewMatrix*w;}';
-const POOLFN = 'uniform sampler2D uPool;uniform vec4 uPB;uniform float uNight;vec3 poolAt(vec3 p,vec3 n){vec4 q=texture2D(uPool,(p.xz+n.xz*1.4-uPB.xy)/uPB.zw);float h=p.y-q.a*8.;return q.rgb*q.rgb*2.4*uNight*(n.y>.5?1.:n.y<-.5?.25:.28+.5*(1.-smoothstep(1.5,9.5,h)));}\n';
+const POOLFN = 'uniform sampler2D uPool;uniform vec4 uPB;uniform float uNight;vec3 poolAt(vec3 p,vec3 n){vec4 q=texture2D(uPool,(p.xz+n.xz*1.4-uPB.xy)/uPB.zw);float h=p.y-q.a*20.;return q.rgb*q.rgb*2.4*uNight*(n.y>.5?1.:n.y<-.5?.25:.28+.5*(1.-smoothstep(1.5,9.5,h)));}\n';
 const OUT_F = 'varying vec3 vP,vC;varying vec2 vU;varying vec4 vL;uniform vec3 uSun,uS,uA,uG;uniform float uWin;\n#ifdef MAP\nuniform sampler2D map;\n#endif\n' + POOLFN + `void main(){vec4 t=vec4(1.);
 #ifdef MAP
 t=texture2D(map,vU);
@@ -69,6 +69,7 @@ c=mix(c,vC*5.+vec3(.05,.16,.13),uNight);
 float k=1.-smoothstep(.2,.5,dot(t.rgb,vec3(.3,.5,.2)));c=mix(a*max(L,vec3(.12)),vec3(1.,.93,.8)*1.12,k*uNight);
 #endif
 }
+if(vL.z>.5)c=mix(c,vec3(1.,.99,.96)*1.2,smoothstep(.45,.75,dot(t.rgb,vec3(.3,.5,.2)))*uNight);
 gl_FragColor=vec4(c,t.a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -76,7 +77,7 @@ gl_FragColor=vec4(c,t.a);
 const OUTSIDE = () => ({ uSun: LIT.sun, uS: LIT.s, uA: LIT.a, uG: LIT.g, uPool: LIT.pool, uPB: LIT.poolB, uNight: LIT.night, uWin: LIT.win });
 function outMat(m) { const d = {}, u = OUTSIDE(); if (m.map) { d.MAP = ''; u.map = { value: m.map }; } if (m.alphaTest) d.CUT = m.alphaTest.toFixed(2); return new THREE.ShaderMaterial({ side: THREE.DoubleSide, extensions: { derivatives: true }, defines: d, uniforms: u, vertexShader: OUT_V, fragmentShader: OUT_F, transparent: m.transparent, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits }); }
 // moving things (people, cars) are lit by the scene's own lamps; out in the lots the posts and the building's shadow count too
-function poolMat(m) { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uPool: LIT.pool, uPB: LIT.poolB, uNight: LIT.night, uOut: LIT.out, uShade: LIT.shade }); s.vertexShader = 'uniform sampler2D uPool,uShade;uniform vec4 uPB;uniform float uOut;varying vec4 vPool;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPool=vec4(0.);if(uOut>.5){vec4 wq=vec4(position,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nwq=modelMatrix*wq;vec2 pq=(wq.xz-uPB.xy)/uPB.zw;vec4 pt=texture2D(uPool,pq);vPool=vec4(pt.rgb*pt.rgb*2.4,texture2D(uShade,pq).a*step(wq.y-pt.a*8.,5.));}'); s.fragmentShader = 'uniform float uNight;varying vec4 vPool;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vPool.rgb*uNight*(.42+.5*max(0.,vNormal.y));').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=1.-vPool.a*.9;'); }; m.customProgramCacheKey = () => 'poolmat'; return m; }
+function poolMat(m) { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uPool: LIT.pool, uPB: LIT.poolB, uNight: LIT.night, uOut: LIT.out, uShade: LIT.shade }); s.vertexShader = 'uniform sampler2D uPool,uShade;uniform vec4 uPB;uniform float uOut;varying vec4 vPool;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPool=vec4(0.);if(uOut>.5){vec4 wq=vec4(position,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nwq=modelMatrix*wq;vec2 pq=(wq.xz-uPB.xy)/uPB.zw;vec4 pt=texture2D(uPool,pq);vPool=vec4(pt.rgb*pt.rgb*2.4,texture2D(uShade,pq).a*step(wq.y-pt.a*20.,5.));}'); s.fragmentShader = 'uniform float uNight;varying vec4 vPool;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vPool.rgb*uNight*(.42+.5*max(0.,vNormal.y));').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=1.-vPool.a*.9;'); }; m.customProgramCacheKey = () => 'poolmat'; return m; }
 // far houses, trees and traffic: one light for all of them, and windows that come on after dark
 function farMat(m, panes) { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFar: LIT.far, uWin: LIT.win, uNight: LIT.night }); s.vertexShader = 'uniform vec3 uFar;uniform float uWin,uNight;\n' + (panes ? 'attribute float pane;\n' : '') + s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb*=uFar;' + (panes ? 'if(pane>.5){float q=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*437.5);vColor.rgb+=vec3(1.,.62,.28)*.9*uNight*step(q,uWin*.72);}' : '')); }; m.customProgramCacheKey = () => panes ? 'farpane' : 'far'; return m; }
 
@@ -94,9 +95,10 @@ function lightShafts(scene) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 1)); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uSunD: LIT.sun, uPatch: LIT.patch }, vertexShader: 'attribute float aT;uniform vec3 uSunD;varying float vT;void main(){vT=aT;vec3 p=position-uSunD/uSunD.y*(position.y-6.)*aT;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader: 'uniform vec3 uPatch;varying float vT;void main(){gl_FragColor=vec4(uPatch*.013*(1.-vT*.6),1.);\n#include <colorspace_fragment>\n}' })); m.name = 'shaft'; m.userData.where = 'in'; m.frustumCulled = false; m.renderOrder = 6; m.matrixAutoUpdate = false; scene.add(m); DAY.shafts = m;
 }
 // the building's own shadow on the lots, redrawn as the sun moves
+const SHN = 324;
 function shadeStep(force) {
-  const S = shadeStep; if (!S.c) { [S.c, S.g] = canvas(256, 226); const t = S.t = new THREE.CanvasTexture(S.c); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; LIT.shade.value = t; } const d = LIT.sun.value, now = performance.now(); if (!force && (!DAY.out || now - (S.at || 0) < 700)) return; S.at = now;
-  const g = S.g, k = 256 / OW, r = Math.min(190, 15.5 / Math.max(.05, d.y) * Math.hypot(d.x, d.z)), l = Math.hypot(d.x, d.z) || 1, ex = -d.x / l * r, ez = -d.z / l * r, n = Math.ceil(r / 2.5) + 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 226); if (LIT.s.value.x < .004) { S.t.needsUpdate = true; return; }
+  const S = shadeStep; if (!S.c) { [S.c, S.g] = canvas(SHN, SHN); const t = S.t = new THREE.CanvasTexture(S.c); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; LIT.shade.value = t; } const d = LIT.sun.value, now = performance.now(); if (!force && (!DAY.out || now - (S.at || 0) < 700)) return; S.at = now;
+  const g = S.g, k = SHN / OW, r = Math.min(190, 15.5 / Math.max(.05, d.y) * Math.hypot(d.x, d.z)), l = Math.hypot(d.x, d.z) || 1, ex = -d.x / l * r, ez = -d.z / l * r, n = Math.ceil(r / 2.5) + 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SHN, SHN); if (LIT.s.value.x < .004) { S.t.needsUpdate = true; return; }
   g.fillStyle = '#000'; for (let i = 0; i <= n; i++) { g.setTransform(k, 0, 0, k, (ex * i / n - OX) * k, (ez * i / n - OZ) * k); g.beginPath(); OUTLINE.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fill(); } S.t.needsUpdate = true;
 }
 // the lamps that light people, cars and the train

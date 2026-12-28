@@ -41,10 +41,11 @@ function horse() {                      // a plain white stone horse, head turne
 }
 
 // ---- people --------------------------------------------------------------------------------------
-const CW = XW, CH = ZD, coarse = [new Uint8Array(CW * CH), new Uint8Array(CW * CH), new Uint8Array(OW * OH)];
-const CG = [[X0, Z0, CW, CH], [X0, Z0, CW, CH], [OX, OZ, OW, OH]];
+const CW = XW, CH = ZD, coarse = [new Uint8Array(CW * CH), new Uint8Array(CW * CH), new Uint8Array(OW * OH), new Uint8Array(T3.w * T3.h / 16)];
+const CG = [[X0, Z0, CW, CH], [X0, Z0, CW, CH], [OX, OZ, OW, OH], [T3.x, T3.z, T3.w / 4, T3.h / 4]];
 function buildCoarse() { for (const lv of [0, 1]) for (let r = 0; r < CH; r++) for (let c = 0; c < CW; c++) { let ok = 1; for (let i = 0; i < 4 && ok; i++) for (let j = 0; j < 4; j++) if (!walk[lv][(r * 4 + i) * GW + c * 4 + j]) { ok = 0; break; } coarse[lv][r * CW + c] = ok; }
-  for (let r = 0; r < OH; r++) for (let c = 0; c < OW; c++) { const i = r * 2 * OUT.w + c * 2, q = walk[2]; coarse[2][r * OW + c] = q[i] & q[i + 1] & q[i + OUT.w] & q[i + OUT.w + 1]; } }
+  for (let r = 0; r < OH; r++) for (let c = 0; c < OW; c++) { const i = r * 2 * OUT.w + c * 2, q = walk[2]; coarse[2][r * OW + c] = q[i] & q[i + 1] & q[i + OUT.w] & q[i + OUT.w + 1]; }
+  for (let r = 0; r < T3.h / 4; r++) for (let c = 0; c < T3.w / 4; c++) { let ok = 1; for (let i = 0; i < 4 && ok; i++) for (let j = 0; j < 4; j++) if (!walk[3][(r * 4 + i) * T3.w + c * 4 + j]) { ok = 0; break; } coarse[3][r * T3.w / 4 + c] = ok; } }
 const _q = new Int32Array(OW * OH), _from = new Int32Array(OW * OH);
 function nearestCoarse(lv, x, z) { const [gx, gz, gw, gh] = CG[lv], ci = (x, z) => Math.floor(z - gz) * gw + Math.floor(x - gx); for (let r = 0; r < 5; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r) { const i = ci(x + a, z + b); if (i >= 0 && i < gw * gh && coarse[lv][i]) return i; } return -1; }
 function findPath(lv, x0, z0, x1, z1) {
@@ -69,7 +70,7 @@ class People {
     const K = c => new THREE.Color(c); this.p = []; this.sitters = [];
     for (let i = 0; i < N; i++) {
       const top = K(pick(TOPS)), pant = K(pick(PANTS)), skin = K(pick(SKIN)); this.m.torso.setColorAt(i, top); this.m.head.setColorAt(i, skin); this.m.hair.setColorAt(i, K(pick(HAIR))); for (const o of [0, 1]) { this.m.arm.setColorAt(i * 2 + o, rnd() < 2 && i % 3 ? top : skin); this.m.hand.setColorAt(i * 2 + o, skin); } this.m.bag.setColorAt(i, K(pick(['#f3efe6', '#c9a27a', '#7c1f2b', '#28466b', '#e9d9a8', '#d98088'])));
-      const s = { h: .9 + rnd() * .16, bag: rnd() < .42, ph: rnd() * 6, long: rnd() < .5, rank: rnd() };
+      const s = { h: .9 + rnd() * .16, bag: rnd() < .42, ph: rnd() * 6, long: rnd() < .5, rank: rnd(), toy: i % 3 === 1, kid: i % 6 === 1 ? .6 + i * 37 % 17 / 17 * .22 : 0 };
       if (i >= first && i < nWalk) continue;
       if (i < nWalk) { for (let k = 0; k < 2; k++) this.m.leg.setColorAt(i * 2 + k, pant); s.lv = i % 5 === 4 ? 2 : rnd() < .5 ? 0 : 1; const q = this.spot(s.lv); s.x = q[0]; s.z = q[1]; s.a = rnd() * 6; s.v = .85 + rnd() * .5; s.wait = rnd() * 2; this.p.push(s); }
       else { const j = i - nWalk; for (let k = 0; k < 4; k++) this.m.leg.setColorAt(nWalk * 2 + j * 4 + k, pant); this.sit(i, j, seats[j], s); this.sitters.push({ i, j, at: seats[j], s, on: true, rank: rnd() }); }
@@ -86,7 +87,7 @@ class People {
     this.slots.forEach((p, i) => { const b = !p; if (b && !this.bare[i]) { const k = this.first + i; this.hide(k, [k * 2, k * 2 + 1]); dirty = 1; } this.bare[i] = b; });
     if (dirty) for (const m of Object.values(M)) { m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; }
   }
-  spot(lv) { const a = lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
+  spot(lv, s) { const a = lv === 2 && s && s.there ? TOYPTS : lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
   put(i, x, y, z, a, h, sw, long, bag, arms) {
     const M = this.m, B = mat4(x, y, z, 0, a, 0, h, h, h), T = new THREE.Matrix4(); M.torso.setMatrixAt(i, B); M.head.setMatrixAt(i, B); M.hair.setMatrixAt(i, long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B);
     for (const o of [0, 1]) { const g = o ? 1 : -1, an = arms ? arms[o] : sw * g * -.85 - .06; M.arm.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .215, 1.4, 0, an, 0, g * .1))); M.hand.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .27, 1.4 - Math.cos(an) * .53, -Math.sin(an) * .53))); if (o) M.bag.setMatrixAt(i, T.multiplyMatrices(B, bag ? mat4(.29, 1.4 - Math.cos(an) * .58, -Math.sin(an) * .56) : mat4(0, 0, 0, 0, 0, 0, 0, 0, 0))); }
@@ -97,11 +98,11 @@ class People {
   }
   retarget(s) {
     let q; if (s.going) {                  // time to go home: out by the nearest mall door, then to a car
-      if (s.lv === 2) { const l = OUTPTS.filter(p => Math.abs(Math.hypot(p[0] - s.x, p[1] - s.z) - 40) < 26); q = l.length ? pick(l) : this.spot(2); } else { const d = s.door = DOORS.filter(d => !d.s && d.lv === s.lv).reduce((a, b) => !a || Math.hypot(b.F.ox - s.x, b.F.oz - s.z) < Math.hypot(a.F.ox - s.x, a.F.oz - s.z) ? b : a, null); q = d.F.P(d.w / 2, -.7); }
+      if (s.lv === 2) { const l = (s.there ? TOYPTS : OUTPTS).filter(p => Math.abs(Math.hypot(p[0] - s.x, p[1] - s.z) - 40) < 26); q = l.length ? pick(l) : this.spot(2, s); } else { const d = s.door = s.lv === 3 ? TDOOR : DOORS.filter(d => !d.s && d.lv === s.lv).reduce((a, b) => !a || Math.hypot(b.F.ox - s.x, b.F.oz - s.z) < Math.hypot(a.F.ox - s.x, a.F.oz - s.z) ? b : a, null); q = d.F.P(d.w / 2, -.7); }
       s.ride = null; s.path = findPath(s.lv, s.x, s.z, q[0], q[1]); s.i = 0; if (!s.path) { s.wait = 1; s.door = null; } return;
     }
-    if (s.lv < 2 && rnd() < .2) { const e = pick(ESC.filter(e => (!e.store || (bigOpen() && Math.hypot(e.x - s.x, e.z - s.z) < 70)) && (!e.one || e.one > 0 === (s.lv === 0)))), up = s.lv === 0, p = escAt(e, up, up ? -.6 : 12.6); s.ride = { e, up, h: -1 }; q = [p[0], p[2]]; } else { s.ride = null; const st = s.lv < 2 && hush() && rnd() < .4 && STORES.filter(k => k.lv === s.lv && k.cat !== 'gate' && !k.counter); if (st) { const k = pick(st); q = k.F.P(k.mid ?? k.w / 2, k.in ?? 2.1); } else q = this.spot(s.lv); if (s.lv === 1 && !st && rnd() < .45 && Math.hypot(s.x - 16, s.z - 22) < 34) q = pick([[12.4, 40.7], [15, 40.7], [21, 40.9], [26.5, 40.7]]); if (s.lv === 0 && !st && rnd() < .5 && Math.hypot(s.x - 9.7, s.z - 4) < 36) q = pick([[7.5, 5.5], [12.3, 6.5], [7.5, -1.5], [12.4, 10], [8.5, 10.2], [7.4, .5], [11.6, 2.5]]); }
-    s.door = null; if (s.lv === 2 ? rnd() < .65 : !s.ride && rnd() < .1) { const ds = DOORS.filter(d => d.s && !bigOpen() ? false : s.lv === 2 ? Math.hypot(d.F.ox - s.x, d.F.oz - s.z) < 130 : d.lv === s.lv); if (ds.length) { const d = s.door = pick(ds); q = d.F.P(d.w / 2, s.lv === 2 ? .7 : -.7); } }
+    if (s.lv < 2 && rnd() < .2) { const e = pick(ESC.filter(e => (!e.store || (bigOpen() && Math.hypot(e.x - s.x, e.z - s.z) < 70)) && (!e.one || e.one > 0 === (s.lv === 0)))), up = s.lv === 0, p = escAt(e, up, up ? -.6 : 12.6); s.ride = { e, up, h: -1 }; q = [p[0], p[2]]; } else { s.ride = null; const st = s.lv < 2 && hush() && rnd() < .4 && STORES.filter(k => k.lv === s.lv && k.cat !== 'gate' && !k.counter); if (st) { const k = pick(st); q = k.F.P(k.mid ?? k.w / 2, k.in ?? 2.1); } else q = this.spot(s.lv, s); if (s.lv === 1 && !st && rnd() < .45 && Math.hypot(s.x - 16, s.z - 22) < 34) q = pick([[12.4, 40.7], [15, 40.7], [21, 40.9], [26.5, 40.7]]); if (s.lv === 0 && !st && rnd() < .5 && Math.hypot(s.x - 9.7, s.z - 4) < 36) q = pick([[7.5, 5.5], [12.3, 6.5], [7.5, -1.5], [12.4, 10], [8.5, 10.2], [7.4, .5], [11.6, 2.5]]); }
+    s.door = null; if (s.lv === 2 ? rnd() < .65 : s.lv === 3 && s.leave || !s.ride && rnd() < .1) { const ds = (s.there || s.lv === 3 ? [TDOOR] : DOORS).filter(d => d.far ? s.lv === 3 || hush() : d.s && !bigOpen() ? false : s.lv === 2 ? Math.hypot(d.F.ox - s.x, d.F.oz - s.z) < 130 : d.lv === s.lv); if (ds.length) { const d = s.door = pick(ds); q = d.F.P(d.w / 2, s.lv === 2 ? .7 : -.7); } }
     s.path = findPath(s.lv, s.x, s.z, q[0], q[1]); s.i = 0; if (s.path && s.ride) s.path.push(q); if (!s.path) { s.wait = 1; s.ride = null; }
   }
   step(dt, t, px, pz, plv) {
@@ -136,7 +137,7 @@ const Sound = {
   tick(x, y, z, lv) {
     if (!this.ctx || !this.on) return; const c = this.ctx, near = (a, b, h, r) => Math.max(0, 1 - Math.hypot(x - a, z - b, (y - h) * 1.4) / r), set = (g, v) => g.gain.setTargetAtTime(v, c.currentTime, .25);
     const w = Math.max(near(CC[0], CC[1], 1.6, 26), near(DC[0], DC[1], 1.6, 26), near(-126.6, -24, 1.6, 20), near(28, 54.4, H1 + 1.6, 20)); set(this.water, w * w * .085); set(this.water2, w * w * .13);
-    const m = lv === 2 || CINEMA.at ? .004 * CLOSE.folks : (.02 + near(FC[0], FC[1], H1 + 1.6, 50) * .05) * (.1 + .9 * CLOSE.folks), dusk = LIT.night.value; set(this.road, lv === 2 ? .16 : 0); if (lv === 2 && dusk < .5 && Math.random() < .006) this.ping(2600 + Math.random() * 1500, .14, .012); if (lv === 2 && dusk > .6 && Math.random() < .035) this.cricket(.4 + Math.random() * .6); this.murmur.forEach(g => set(g, m)); const ar = near(-4, 35, H1 + 1.6, 19) * (ZONES[zone[1][gi(x, z)]] === 'Tilt' ? 1 : .3 + .7 * ARC.k) * (1 - LIT.shut.value);      // the glass keeps most of the noise in
+    const m = lv === 2 || CINEMA.at ? .004 * CLOSE.folks : (.02 + near(FC[0], FC[1], H1 + 1.6, 50) * .05) * (.1 + .9 * CLOSE.folks), dusk = LIT.night.value; set(this.road, lv === 2 ? .16 : 0); if (lv === 3 && storesOpen()) { if (Math.random() < .016) this.ping(1240, .09, .012); if (Math.random() < .003) { this.ping(1568, .16, .014); setTimeout(() => this.ping(2093, .22, .012), 130); } } if (lv === 2 && dusk < .5 && Math.random() < .006) this.ping(2600 + Math.random() * 1500, .14, .012); if (lv === 2 && dusk > .6 && Math.random() < .035) this.cricket(.4 + Math.random() * .6); this.murmur.forEach(g => set(g, m)); const ar = near(-4, 35, H1 + 1.6, 19) * (ZONES[zone[1][gi(x, z)]] === 'Tilt' ? 1 : .3 + .7 * ARC.k) * (1 - LIT.shut.value);      // the glass keeps most of the noise in
     if (lv === 1 && ar > 0 && Math.random() < .1) { const f = [523, 659, 784, 1047, 1319, 1568][Math.random() * 6 | 0]; this.ping(f, .13, .022 * ar); if (Math.random() < .4) setTimeout(() => this.ping(f * 1.5, .16, .02 * ar), 90); }
     cineSound(x, z, lv);
   },

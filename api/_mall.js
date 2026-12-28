@@ -5,7 +5,7 @@ import { cleanName } from './_names.js';
 
 export const CAP = 30;                         // players in one mall
 const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8;
-const LOW = [-34000, -1000, -32000, 0, -629, 0, 0], HIGH = [22000, 3000, 20000, 2, 629, 4, 99];   // cm: x y z, floor, turn x100, pose, car
+const LOW = [-34000, -1000, -49000, 0, -629, 0, 0], HIGH = [33500, 3000, 20000, 3, 629, 4, 99];   // cm: x y z, floor, turn x100, pose, car
 export const CLOSE = { bad: 4000, moved: 4001, away: 4002, full: 4003, busy: 4004 };
 
 const state = v => Array.isArray(v) && v.length === 7 && v.every(Number.isFinite) ? v.map((n, i) => Math.round(Math.max(LOW[i], Math.min(HIGH[i], n)))) : null;

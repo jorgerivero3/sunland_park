@@ -13,12 +13,20 @@ let _s = 2003; const rnd = () => ((_s = (_s * 16807) % 2147483647) / 2147483647)
 const pick = a => a[Math.floor(rnd() * a.length)];
 
 // the grounds: a coarser grid, and a gentle hill. West side sits at the lower level, east side at the upper.
-const OX = -320, OZ = -285, OW = 510, OH = 450, OC = 0.5, IN = { x: X0, z: Z0, c: CELL, w: GW, h: GH }, OUT = { x: OX, z: OZ, c: OC, w: OW / OC, h: OH / OC };
-walk.push(new Uint8Array(OUT.w * OUT.h));
+const MLX = -320, MLZ = -285, MLW = 510, MLH = 450;                                 // the mall's own block
+const OX = -320, OZ = -480, OW = 645, OH = 645, OC = 0.5, IN = { x: X0, z: Z0, c: CELL, w: GW, h: GH }, OUT = { x: OX, z: OZ, c: OC, w: OW / OC, h: OH / OC };      // and on across Mesa Hills Drive
+const TOYY = 13.6, T3 = { x: 200, z: -456, c: CELL, w: 352, h: 352 }, GRID = [IN, IN, OUT, T3];      // level 3 is the inside of Toys R Us, whose floor lies this high
+walk.push(new Uint8Array(OUT.w * OUT.h), new Uint8Array(T3.w * T3.h));
 const NODE = 7.5, ss = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
-const hill = (x, z) => H1 * (z < -180 ? ss(-30, 55, x) : z > 60 ? ss(-110, -50, x) : x > (z < -20 ? -10 : -60) ? 1 : 0);
-function ground(x, z) { const a = (x - OX) / NODE, b = (z - OZ) / NODE, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, n = (p, q) => hill(OX + p * NODE, OZ + q * NODE); return (n(i, j) * (1 - u) + n(i + 1, j) * u) * (1 - v) + (n(i, j + 1) * (1 - u) + n(i + 1, j + 1) * u) * v; }
-const floorY = (lv, x, z) => lv === 2 ? ground(x, z) : lv * H1 - sunk(lv, x, z);
+const terrace = (x, z) => H1 * (z < -180 ? ss(-30, 55, x) : z > 60 ? ss(-110, -50, x) : x > (z < -20 ? -10 : -60) ? 1 : 0);
+// the land past the northeast corner, from the USGS elevation map: up through the crossing and the store's lot, about 4 in 100, then level under the store
+function rise(x, z) { const a = x - 203.3, b = z + 410.9, d = a * .729 - b * .6845, u = a * .6845 + b * .729; return (d > -9 ? TOYY + Math.max(0, d - 95) * .035 : d > -135 ? TOYY + (d + 9) * .0415 : 8.371 + (d + 135) * .03) + .9 * ss(20, 130, u) * ss(-70, -130, d); }
+const climb = (x, z) => { const q = Math.max(-274 - z, (x - 126) * .628 - (z + 274) * .778, x - 178); if (q <= 0) return 0; const d = Math.hypot(Math.max(70 - x, 0, x - 310), Math.max(z + 235, 0, -470 - z)); return d > 160 ? 0 : ss(0, 26, q) * (1 - ss(0, 160, d)); };      // how far that slope has taken over from the mall's terraces
+function hill(x, z) { if (x < MLX || x > MLX + MLW || z < MLZ || z > MLZ + MLH) return land(x, z); const w = climb(x, z), h = terrace(x, z); return w ? h * (1 - w) + rise(x, z) * w : h; }
+const GNX = OW / NODE + 1, GNZ = OH / NODE + 1, gnode = new Float32Array(GNX * GNZ).fill(NaN);
+function nodeY(i, j) { if (i < 0 || j < 0 || i >= GNX || j >= GNZ) return hill(OX + i * NODE, OZ + j * NODE); const k = j * GNX + i, v = gnode[k]; return v === v ? v : gnode[k] = hill(OX + i * NODE, OZ + j * NODE); }
+function ground(x, z) { const a = (x - OX) / NODE, b = (z - OZ) / NODE, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j; return (nodeY(i, j) * (1 - u) + nodeY(i + 1, j) * u) * (1 - v) + (nodeY(i, j + 1) * (1 - u) + nodeY(i + 1, j + 1) * u) * v; }
+const floorY = (lv, x, z) => lv === 2 ? ground(x, z) : lv === 3 ? TOYY : lv * H1 - sunk(lv, x, z);
 
 function fillPoly(pts, fn, G = IN) {  // calls fn(index) for every grid cell whose centre is inside
   let z0 = 1e9, z1 = -1e9;
@@ -41,9 +49,9 @@ const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const T8 = Math.SQRT2 - 1;
 const oct = (cx, cz, a) => { const t = a * T8; return [[cx - t, cz - a], [cx + t, cz - a], [cx + a, cz - t], [cx + a, cz + t], [cx + t, cz + a], [cx - t, cz + a], [cx - a, cz + t], [cx - a, cz - t]]; };
 const open = (lv, pts, name) => { const id = zid(name); fillPoly(pts, i => { walk[lv][i] = 1; zone[lv][i] = id; }); };
-const block = (lv, pts, v = 0) => fillPoly(pts, i => { walk[lv][i] = v; }, lv === 2 ? OUT : IN);
+const block = (lv, pts, v = 0) => fillPoly(pts, i => { walk[lv][i] = v; }, GRID[lv]);
 const gi = (x, z) => { const c = Math.floor((x - X0) / CELL), r = Math.floor((z - Z0) / CELL); return c < 0 || r < 0 || c >= GW || r >= GH ? -1 : r * GW + c; };
-const canStand = (lv, x, z) => { if (lv === 2) { const c = Math.floor((x - OX) / OC), r = Math.floor((z - OZ) / OC); return c >= 0 && r >= 0 && c < OUT.w && r < OUT.h && walk[2][r * OUT.w + c] === 1; } const i = gi(x, z); return i >= 0 && walk[lv][i] === 1; };
+const canStand = (lv, x, z) => { if (lv > 1) { const G = GRID[lv], c = Math.floor((x - G.x) / G.c), r = Math.floor((z - G.z) / G.c); return c >= 0 && r >= 0 && c < G.w && r < G.h && walk[lv][r * G.w + c] === 1; } const i = gi(x, z); return i >= 0 && walk[lv][i] === 1; };
 
 // A frame is a storefront seen by someone facing it: u runs left to right, d runs into the store.
 function Frame(ox, oz, nx, nz) {
@@ -216,5 +224,5 @@ const LOTS = [
   { n: 'South lot', p: [[-122, 92], [-30, 92], [-30, 142], [-122, 142]], a: 90 },
   { n: 'Food court lot', p: [[-24, 76], [20, 76], [46, 74], [150, 74], [150, 112], [138, 142], [-24, 142]], a: 90 },
   { n: 'East lot', p: [[108, -122], [164, -122], [164, 60], [108, 60]], a: 0 },
-  { n: 'North lot', p: [[-46, -260], [118, -260], [160, -224], [160, -134], [84, -134], [84, -214], [-46, -214]], a: 90 },
+  { n: 'North lot', p: [[-46, -260], [66, -260], [82, -254], [95, -245.6], [108, -240], [124, -237.6], [146, -234], [160, -226], [160, -134], [84, -134], [84, -214], [-46, -214]], a: 90 },
 ];

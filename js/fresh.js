@@ -1,6 +1,6 @@
 // New versions. When the page names a version address, an open page keeps asking it. Once a newer mall is live the page refreshes itself
 // at a quiet moment and puts you back where you stood, in the same mall, under the same name. Without the address none of this runs.
-const FRESH = { url: document.querySelector('meta[name="version"]')?.content || '', v: '', next: '', every: 20000, since: 0, back: null, busy: false, going: false };
+const FRESH = { url: document.querySelector('meta[name="version"]')?.content || '', v: '', next: '', every: 20000, since: 0, back: null, busy: false, going: false, off: 0 };
 if (FRESH.url) {
   try { const b = JSON.parse(sessionStorage.getItem('spm-back')); sessionStorage.removeItem('spm-back'); if (b && Date.now() - b.t < 180000) FRESH.back = b; } catch (e) { }
   if (FRESH.back?.in) { document.getElementById('go').textContent = 'Updating the mall…'; for (const i of ['who', 'alone', 'fine']) document.getElementById(i).style.display = 'none'; }
@@ -8,7 +8,7 @@ if (FRESH.url) {
 }
 async function askVersion() {
   if (FRESH.busy || FRESH.going) return; FRESH.busy = true;
-  try { const t0 = Date.now(), r = await fetch(FRESH.url, { cache: 'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || ''), v = r.ok && (await r.json()).v; if (d && t1 - t0 < 3000 && typeof DAY !== 'undefined') { const o = d + 500 - (t0 + t1) / 2; if (Math.abs(o - DAY.off) > 20000) DAY.off = Math.abs(o) > 20000 ? o : 0; }      // the mall's day follows the server's clock, in case this device's is wrong
+  try { const t0 = Date.now(), r = await fetch(FRESH.url, { cache: 'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || ''), v = r.ok && (await r.json()).v; if (d && t1 - t0 < 3000) { const o = d + 500 - (t0 + t1) / 2; if (Math.abs(o - FRESH.off) > 20000) FRESH.off = Math.abs(o) > 20000 ? o : 0; if (typeof DAY !== 'undefined') DAY.off = FRESH.off; }      // the mall's day follows the server's clock, in case this device's is wrong
     if (v) { FRESH.v = FRESH.v || v; const n = v === FRESH.v ? '' : v; if (n && !FRESH.next) FRESH.since = Date.now(); FRESH.next = n; } } catch (e) { }
   FRESH.busy = false;
 }

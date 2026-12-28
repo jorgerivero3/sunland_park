@@ -1,6 +1,6 @@
 # Sunland Park Mall, 2003
 
-A walkable 3D version of Sunland Park Mall in El Paso, Texas, laid out the way it was around 2003. Stroll both levels, ride the escalators and the food court train, go in the stores, or take a car around the parking lots.
+A walkable 3D version of Sunland Park Mall in El Paso, Texas, laid out the way it was around 2003. Stroll both levels, ride the escalators and the food court train, go in the stores, take a car around the parking lots, or cross Mesa Hills Drive to Toys R Us.
 
 ## Run it
 
@@ -45,6 +45,8 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
+- `js/across.js`: Mesa Hills Drive up close, with traffic that stops for people, and the Toys R Us building and lot across it
+- `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
@@ -56,6 +58,6 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 
 ## Accuracy
 
-The layout comes from a 2018 mall directory, older store listings, photos, a 1988 newspaper article and memory. Some stores and details are guesses, and the menu's notes say which.
+The layout comes from a 2018 mall directory, older store listings, photos, a 1988 newspaper article and memory. The block across Mesa Hills Drive (Toys R Us, its lot and the crossing) is traced from the City of El Paso's 2003 aerial imagery, with ground heights from the USGS. Some stores and details are guesses, and the menu's notes say which.
 
 Not affiliated with the mall or any store.
