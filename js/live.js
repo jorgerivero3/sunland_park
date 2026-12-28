@@ -84,6 +84,7 @@ function stepLive(dt) {
 
 // ---- the label, the map and the list of who is here -----------------------------------------------------------
 const placeOf = o => o.lv === 2 ? outName(o.x, o.z) : o.lv === 3 ? 'Toys R Us, ' + toySpot(o.x, o.z).replace(/^[A-Z]/, c => c.toLowerCase()) : (ZONES[zone[o.lv][gi(o.x, o.z)]] || 'Sunland Park Mall') + ', ' + (o.lv ? 'upper' : 'lower');
+const doingOf = o => o.pose === 5 ? 'Polishing' : o.pose === 6 ? 'Riding along' : o.pose === 2 ? 'Driving' : PACK.on && o.lv === 1 && !o.pose && o.sp > .8 && WALKERS.some(w => { const q = PACK.S - w.at[0]; if (q < 0 || q > PACK.len) return false; const [x, z] = lapAt(q); return Math.hypot(x - o.x, z - o.z) < 3.4; }) ? 'Walking laps' : '', whereabouts = o => (doingOf(o) ? doingOf(o) + ', ' : '') + (doingOf(o) ? placeOf(o).replace(/, (upper|lower)$/, '') : placeOf(o));      // what they are up to, and where
 function liveLabel() {
   if (!LIVE.url) return; const n = LIVE.others.size, e = $('live'); e.dataset.mode = LIVE.mode; e.textContent = { off: '', join: 'Joining…', lost: 'Reconnecting…', away: 'Walk to rejoin', here: (LIVE.room ? 'Private mall · ' : '') + (n ? n + 1 + ' here' : LIVE.room ? 'just you' : 'Just you here') }[LIVE.mode]; $('bwave').hidden = false; if ($('sheet').classList.contains('on')) { drawPeople(); drawMap(); }
 }
@@ -93,7 +94,7 @@ function drawLive(g, k) {                      // dots on the map
 function drawPeople() {
   if (!LIVE.url) return; const L = $('people'), here = LIVE.mode === 'here', row = (n, w, f) => { const b = document.createElement(f ? 'button' : 'div'), i = document.createElement('i'); b.className = 'row'; b.textContent = n; i.textContent = w; b.append(i); if (f) b.onclick = f; L.append(b); }; $('crew').hidden = false; L.textContent = '';
   $('crowdn').textContent = here ? LIVE.others.size + 1 : ''; $('crewnote').textContent = here ? (LIVE.room ? 'Private mall. Only people with your link can walk in.' : 'The public mall. Anyone on this site can walk in.') + (LIVE.others.size ? ' Tap a name to go to them.' : '') : { off: 'You are walking alone.', join: 'Joining the shared mall…', lost: 'The shared mall is out of reach. Still trying.', away: 'You left the shared mall after standing still. Walk to rejoin.' }[LIVE.mode];
-  if (here) { row(LIVE.name + ' (you)', placeOf(PL)); for (const o of [...LIVE.others.values()].sort((a, b) => a.n.localeCompare(b.n))) row(o.n, placeOf(o), () => goToPerson(o)); }
+  if (here) { row(LIVE.name + ' (you)', placeOf(PL)); for (const o of [...LIVE.others.values()].sort((a, b) => a.n.localeCompare(b.n))) row(o.n, whereabouts(o), () => goToPerson(o)); }
   $('invite').hidden = !here; $('private').textContent = LIVE.on ? LIVE.room ? 'Go to the public mall' : 'Start a private mall' : 'Join the shared mall'; $('alone2').hidden = !LIVE.on; $('linkbox').hidden = true;
 }
 function goToPerson(o) {

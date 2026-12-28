@@ -13,7 +13,7 @@ Then go to http://localhost:8000. There is no build step. The page loads three.j
 
 Pick a name and a look and walk in: everyone in the same mall sees each other. A look is a body shape (masc, androgynous or femme), hair, skin and a shirt, and any hair goes with any shape. It can be changed any time from the menu. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
 
-People can do a few things together: high five (both have to raise a hand), hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group.
+People can do a few things together: high five (both have to raise a hand), hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group. The menu says what each person is up to, and tapping a name takes you to them.
 
 The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored. Names are checked on the server. The one thing it keeps is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
 
@@ -39,7 +39,7 @@ What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a 
 The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
 
 - **Floor polishers.** Ten ride-on machines roll out at about 11:18 PM. The day has dulled the marble; wherever one goes it shines again. Everyone in the same mall sees the same floor, the map shows what is done, and the line under the clock shows how much of the hall is left. One person can do about a sixth of the mall in a night. The shine wears off by noon.
-- **Mall walkers.** Eight regulars come in by the food court at 4:48 AM, do three laps of the upper west wing and leave at 8:48. Walk up to them to fall in, steer to change places, hold back to drop out. They talk, they notice what you wear, and they high five after every lap.
+- **Mall walkers.** Eight regulars come in by the food court at about 4:45 AM, do three laps of the upper west wing and leave at about 8:45. Walk up to them to fall in, steer to change places, hold back to drop out. They talk, they notice what you wear, and they high five after every lap.
 - **Waving.** Shoppers near you turn round, wave back and say something. It works at any hour.
 
 The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`).
