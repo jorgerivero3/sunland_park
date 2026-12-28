@@ -17,6 +17,9 @@ export async function link(env = process.env) {
     on(room, fn) { want.set(room, fn); return settle(room); },
     off(room) { want.delete(room); return settle(room); },
     send(room, msg) { if (pub.isReady) pub.publish(pre + room, JSON.stringify(msg)).catch(() => { }); },
+    // the polish on a mall's floors is kept for one night, so it is still there when a server is replaced
+    lay(room, night, piece) { const k = pre + 'floor:' + room + ':' + night; if (pub.isReady) pub.multi().rPush(k, piece).expire(k, 1500).exec().catch(() => { }); },
+    async laid(room, night) { try { await up; return pub.isReady ? await pub.lRange(pre + 'floor:' + room + ':' + night, 0, -1) : []; } catch { return []; } },
     close() { pub.destroy(); sub.destroy(); },
   };
 }

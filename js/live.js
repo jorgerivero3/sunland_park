@@ -8,10 +8,10 @@ const randomWord = (n, from = 'abcdefghjkmnpqrstuvwxyz23456789') => [...crypto.g
 const ago = () => performance.now();
 
 // ---- the line to the server ----------------------------------------------------------------------------
-function myState() {                           // whole centimetres: x y z, floor, facing, pose (0 up, 1 seated, 2 car, 3 train, 4 ride), car
+function myState() {                           // whole centimetres: x y z, floor, facing, pose (0 up, 1 seated, 2 car, 3 train, 4 ride, 5 floor machine, 6 on the back of one), car
   let x = PL.x, y = PL.y, z = PL.z, a = PL.yaw + Math.PI, pose = 0, car = 0;
   if (PL.car) { const c = PL.car; pose = 2; x = c.x; z = c.z; y = ground(x, z); a = c.a; car = c.t * 20 + Math.max(0, CARCOL.indexOf(c.c)); } else if (PL.train === 'ride') { pose = 3; y = TY; a = TRAIN.cars[4].rotation.y; }
-  else if (PL.toy) { pose = 4; y = PL.toy.y0; } else if (PL.seat) { pose = 1; a = PL.seat[3] + Math.PI; }
+  else if (POL.me) { const m = POL.me; pose = 5; x = m.x; z = m.z; y = m.lv * H1; a = m.a; car = m.k; } else if (POL.back) { const o = LIVE.others.get(POL.back); pose = 6; a = o ? o.a : a; car = tagOf(POL.back); } else if (PL.toy) { pose = 4; y = PL.toy.y0; } else if (PL.seat) { pose = 1; a = PL.seat[3] + Math.PI; }
   return [x * 100, y * 100, z * 100, PL.lv, (a - Math.floor(a / 6.283185) * 6.283185) * 100, pose, car].map(Math.round);
 }
 function liveStart() { if (!LIVE.url) return; LIVE.on = true; LIVE.tries = 0; LIVE.key = LIVE.key || randomWord(32); dial(); }
@@ -33,17 +33,17 @@ function lostLine() {                          // try again, waiting longer each
 }
 function hearLive(m) {
   clearTimeout(LIVE.timers.quiet); LIVE.timers.quiet = setTimeout(() => { const w = LIVE.ws; if (w) { w.onclose = null; try { w.close(); } catch (e) { } LIVE.ws = null; lostLine(); } }, 25000);
-  if (m.t === 'w') { const back = LIVE.mode === 'lost'; LIVE.id = m.id; LIVE.name = m.n; LIVE.mode = 'here'; LIVE.since = ago(); if (back && LIVE.tries > 1) toast('You are back with everyone'); LIVE.tries = 0; const now = new Set(m.p.map(c => c[0])); for (const o of [...LIVE.others.values()]) if (!now.has(o.id)) drop(o.id); m.p.forEach(meet); clearTimeout(LIVE.timers.renew); LIVE.timers.renew = setTimeout(() => dial(true), Math.max(30, m.max - 60 - Math.random() * 60) * 1000); }   // the server lets go after a while: have a new line ready first
+  if (m.t === 'w') { const back = LIVE.mode === 'lost'; LIVE.id = m.id; LIVE.name = m.n; LIVE.mode = 'here'; LIVE.since = ago(); if (back && LIVE.tries > 1) toast('You are back with everyone'); LIVE.tries = 0; const now = new Set(m.p.map(c => c[0])); for (const o of [...LIVE.others.values()]) if (!now.has(o.id)) drop(o.id); m.p.forEach(meet); if (m.f) floorFrom(m.f); clearTimeout(LIVE.timers.renew); LIVE.timers.renew = setTimeout(() => dial(true), Math.max(30, m.max - 60 - Math.random() * 60) * 1000); }   // the server lets go after a while: have a new line ready first
   else if (m.t === 'j') { const o = meet(m.p); if (o && LIVE.others.size <= 8 && ago() - LIVE.since > 2500) toast(o.n + ' walked in'); } else if (m.t === 'c') meet(m.p); else if (m.t === 'l') { const o = LIVE.others.get(m.id); drop(m.id); if (o && LIVE.others.size < 8) toast(o.n + ' left'); }
-  else if (m.t === 'm') { for (const [id, ...s] of m.p) { const o = LIVE.others.get(id); if (o) heardFrom(o, s); } } else if (m.t === 'v') { const o = LIVE.others.get(m.id); if (o) { o.wave = 2.4; if (near2(o) < 40) Sound.ping(880, .35, .04); } } else if (m.t === 'd') { const w = WELLS[m.w]; if (w) spinCoin(w, m.k); } else if (m.t === 'h') sayLive({ t: 'h' });
-  if (m.t !== 'm' && m.t !== 'h' && m.t !== 'v' && m.t !== 'd') liveLabel();
+  else if (m.t === 'm') { for (const [id, ...s] of m.p) { const o = LIVE.others.get(id); if (o) heardFrom(o, s); } } else if (m.t === 'v') { const o = LIVE.others.get(m.id); if (o) { o.wave = 2.4; if (near2(o) < 40) Sound.ping(880, .35, .04); } } else if (m.t === 'd') { const w = WELLS[m.w]; if (w) spinCoin(w, m.k); } else if (m.t === 'f') heardFive(m.id, m.to); else if (m.t === 'p') floorFrom(m.l); else if (m.t === 'h') sayLive({ t: 'h' });
+  if (m.t !== 'm' && m.t !== 'h' && m.t !== 'v' && m.t !== 'd' && m.t !== 'f' && m.t !== 'p') liveLabel();
 }
 const sayLive = m => { if (LIVE.ws && LIVE.ws.readyState === 1) LIVE.ws.send(JSON.stringify(m)); }, near2 = o => Math.hypot(o.x - PL.x, o.y - PL.y, o.z - PL.z);
 function sendLive() {
   if (!LIVE.on || !started) return; const t = ago(); if (t - LIVE.sent < 150) return; const s = myState(), l = LIVE.last; if (l && s.every((v, i) => v === l[i])) return;
   if (LIVE.mode === 'away') { if (l && Math.hypot(s[0] - l[0], s[2] - l[2]) > 40) { LIVE.tries = 0; LIVE.mode = 'join'; dial(); } return; } if (!LIVE.ws) return; LIVE.sent = t; LIVE.last = s; sayLive({ t: 's', s });
 }
-function waveNow() { if (LIVE.mode !== 'here' || (LIVE.waved && ago() - LIVE.waved < 1300)) return; LIVE.waved = ago(); sayLive({ t: 'v' }); LIVE.hand = 1.5; $('bwave').classList.add('go'); setTimeout(() => $('bwave').classList.remove('go'), 1300); toast(LIVE.others.size ? 'You waved' : 'You waved. Nobody else is here yet'); }
+function waveNow() { if (!started || LIVE.waved && ago() - LIVE.waved < 1300) return; LIVE.waved = ago(); if (LIVE.mode === 'here') sayLive({ t: 'v' }); const back = hello(); LIVE.hand = 1.5; $('bwave').classList.add('go'); setTimeout(() => $('bwave').classList.remove('go'), 1300); if (LIVE.others.size || !back) toast('You waved'); }
 
 // ---- their figures -----------------------------------------------------------------------------------------
 function buildLive() {                         // everyone's figure, and one more place for your own when you look at yourself
@@ -56,7 +56,7 @@ function meet([id, n, c, k, s, g = 0]) {
   if (o.look !== k || o.shirt !== c || o.gear !== g) { o.look = k; o.shirt = c; o.gear = g; LIVE.fig.wear(o.i, k, c, g); o.h = LIVE.fig.who[o.i].h; }
   if (!o.tag || o.n !== n || o.c !== c) { if (o.tag) unTag(o); o.n = n; o.c = c; o.tag = nameTag(n, SHIRTS[c][1]); LIVE.tags.add(o.tag); } heardFrom(o, s); return o;
 }
-function drop(id) { const o = LIVE.others.get(id); if (!o) return; LIVE.others.delete(id); unTag(o); LIVE.fig.clear(o.i); LIVE.free.push(o.i); }
+function drop(id) { const o = LIVE.others.get(id); if (!o) return; LIVE.others.delete(id); offMachine(o); unTag(o); LIVE.fig.clear(o.i); LIVE.free.push(o.i); }
 function unTag(o) { LIVE.tags.remove(o.tag); o.tag.material.map.dispose(); o.tag.material.dispose(); }
 function nameTag(n, col) {
   const H = 64, font = `600 34px ${UI}`, [c0, g0] = canvas(8, 8); g0.font = font; const W = Math.ceil(g0.measureText(n).width) + 78, [c, g] = canvas(W, H); g.fillStyle = 'rgba(47,29,21,.8)'; g.beginPath(); g.roundRect(1, 5, W - 2, H - 10, 27); g.fill(); g.fillStyle = col; g.strokeStyle = 'rgba(255,248,240,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(31, 32, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff8f0'; g.font = font; g.textBaseline = 'middle'; g.fillText(n, 53, 34);
@@ -70,12 +70,14 @@ function stepLive(dt) {
   for (const o of LIVE.others.values()) {                             // a third of a second behind, so their steps join up smoothly
     while (o.buf.length > 1 && o.buf[1].t <= at) o.buf.shift(); const p = o.buf[0], q = o.buf[1], x0 = o.x, z0 = o.z, i = o.i; let u = q && at > p.t ? (at - p.t) / (q.t - p.t) : 0; if (q && Math.hypot(q.x - p.x, q.z - p.z) > 9) u = u < 1 ? 0 : 1; const w = q && u > .5 ? q : p; o.x = p.x; o.y = p.y; o.z = p.z; o.a = p.a;
     if (q && u) { o.x += (q.x - p.x) * u; o.y += (q.y - p.y) * u; o.z += (q.z - p.z) * u; o.a += Math.atan2(Math.sin(q.a - p.a), Math.cos(q.a - p.a)) * u; } o.lv = w.lv; o.pose = w.pose; o.car = w.car;
-    const step = Math.hypot(o.x - x0, o.z - z0), v = dt && step < 3 ? step / dt : 0; o.sp += (v - o.sp) * Math.min(1, dt * 10); o.wave = Math.max(0, o.wave - dt); let top = 2.02;
+    const step = Math.hypot(o.x - x0, o.z - z0), v = dt && step < 3 ? step / dt : 0; o.sp += (v - o.sp) * Math.min(1, dt * 10); o.wave = Math.max(0, o.wave - dt); o.up = Math.max(0, (o.up || 0) - dt); const hi = o.up ? 1.2083 : o.wave, on = o.pose === 6 && hostOf(o); let top = 2.02; if (o.pose === 5) rideOf(o); else if (o.m) offMachine(o);
     if (o.pose === 2) { F.hide(i); const t = Math.min(2, Math.floor(o.car / 20)), pr = LIVE.cars[t], P = carPose(o.x, o.z, o.a), n = pr[0].count, col = new THREE.Color(CARCOL[o.car % 20] || CARCOL[0]); for (const m of pr) { m.setMatrixAt(n, P); m.count = n + 1; m.instanceMatrix.needsUpdate = true; } pr[0].setColorAt(n, col); pr[0].instanceColor.needsUpdate = true; pr[1].setColorAt(n, new THREE.Color('#fff')); pr[1].instanceColor.needsUpdate = true; top = t ? 2.2 : 1.8; }
-    else if (o.pose) { F.sit(i, o.x, o.y + (o.pose === 3 ? .1 : 0), o.z, o.a, o.wave); top = 1.6; }
-    else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, o.wave); }
+    else if (o.pose === 5) { F.sit(i, o.x - Math.sin(o.a) * .13, o.lv * H1 + BUFF.seat, o.z - Math.cos(o.a) * .13, o.a, hi); top = 1.95; }
+    else if (o.pose === 6) { const h = on || o, [x, z] = on ? onBack(h) : [o.x, o.z]; F.stand(i, x, h.lv * H1 + .25, z, h.a, 0, hi, true); if (on) { o.x = x; o.z = z; o.a = h.a; } top = 2.27; }
+    else if (o.pose) { F.sit(i, o.x, o.y + (o.pose === 3 ? .1 : 0), o.z, o.a, hi); top = 1.6; }
+    else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, hi); }
     if (o.wave && o.pose !== 2 && Math.min(o.wave * 4, (2.4 - o.wave) * 5) > .5) top = 2.2;
-    const d = Math.hypot(o.x - eye.x, o.y + 1.6 - eye.y, o.z - eye.z), k = Math.max(.17, Math.min(1.5, 24 * tall * d)), g = o.tag; g.visible = d < 60 && started; g.position.set(o.x, o.y + top * (o.pose === 2 ? 1 : o.h), o.z); g.scale.set(k * g.userData.a, k, 1); g.material.opacity = Math.max(0, Math.min(1, (60 - d) / 15));
+    const d = Math.hypot(o.x - eye.x, o.y + 1.6 - eye.y, o.z - eye.z), k = Math.max(.17, Math.min(1.5, 24 * tall * d)), g = o.tag; g.visible = d < 60 && started && POL.back !== o.id; g.position.set(o.x, o.y + top * (o.pose === 2 ? 1 : o.h), o.z); g.scale.set(k * g.userData.a, k, 1); g.material.opacity = Math.max(0, Math.min(1, (60 - d) / 15));
   }
   F.flush();
 }
@@ -83,7 +85,7 @@ function stepLive(dt) {
 // ---- the label, the map and the list of who is here -----------------------------------------------------------
 const placeOf = o => o.lv === 2 ? outName(o.x, o.z) : o.lv === 3 ? 'Toys R Us, ' + toySpot(o.x, o.z).replace(/^[A-Z]/, c => c.toLowerCase()) : (ZONES[zone[o.lv][gi(o.x, o.z)]] || 'Sunland Park Mall') + ', ' + (o.lv ? 'upper' : 'lower');
 function liveLabel() {
-  if (!LIVE.url) return; const n = LIVE.others.size, e = $('live'); e.dataset.mode = LIVE.mode; e.textContent = { off: '', join: 'Joining…', lost: 'Reconnecting…', away: 'Walk to rejoin', here: (LIVE.room ? 'Private mall · ' : '') + (n ? n + 1 + ' here' : LIVE.room ? 'just you' : 'Just you here') }[LIVE.mode]; $('bwave').hidden = LIVE.mode !== 'here'; if ($('sheet').classList.contains('on')) { drawPeople(); drawMap(); }
+  if (!LIVE.url) return; const n = LIVE.others.size, e = $('live'); e.dataset.mode = LIVE.mode; e.textContent = { off: '', join: 'Joining…', lost: 'Reconnecting…', away: 'Walk to rejoin', here: (LIVE.room ? 'Private mall · ' : '') + (n ? n + 1 + ' here' : LIVE.room ? 'just you' : 'Just you here') }[LIVE.mode]; $('bwave').hidden = false; if ($('sheet').classList.contains('on')) { drawPeople(); drawMap(); }
 }
 function drawLive(g, k) {                      // dots on the map
   if (!LIVE.url) return; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; for (const o of LIVE.others.values()) if (Math.min(2, o.lv) === mapLv) { const r = 5.2 / k; g.fillStyle = '#fff'; g.beginPath(); g.arc(o.x, o.z, r * 1.3, 0, 7); g.fill(); g.fillStyle = SHIRTS[o.c][1]; g.strokeStyle = '#3b241a'; g.lineWidth = 1 / k; g.beginPath(); g.arc(o.x, o.z, r, 0, 7); g.fill(); g.stroke(); g.font = `600 ${Math.max(8.4, 11 / k)}px ${UI}`; g.lineWidth = 3 / k; g.lineJoin = 'round'; g.strokeStyle = 'rgba(253,247,240,.92)'; g.strokeText(o.n, o.x, o.z - r * 1.9); g.fillStyle = '#3b241a'; g.fillText(o.n, o.x, o.z - r * 1.9); }
@@ -109,7 +111,7 @@ async function invite() {
 function liveDoors() {                         // name and shirt on the title page
   if (!LIVE.url) return; LIVE.room = roomIn(); LIVE.name = keep.get('spm-name') || '';
   document.body.classList.add('shared'); $('name').value = LIVE.name; $('name').onblur = () => scrollTo(0, 0); if (LIVE.room) $('intro').textContent = 'You were invited to a private mall. Only people with this link are inside.';
-  $('alone').onclick = () => enter(true); $('bwave').onclick = e => { waveNow(); e.currentTarget.blur(); }; $('live').onclick = () => { sheet(true); $('crew').scrollIntoView(); }; $('invite').onclick = invite; $('alone2').onclick = () => { liveStop(); drawPeople(); drawMap(); }; $('private').onclick = () => { if (!LIVE.on) liveStart(); else if (LIVE.room) moveMall(''); else { moveMall(randomWord(10)); invite(); } drawPeople(); };
+  $('alone').onclick = () => enter(true); $('live').onclick = () => { sheet(true); $('crew').scrollIntoView(); }; $('invite').onclick = invite; $('alone2').onclick = () => { liveStop(); drawPeople(); drawMap(); }; $('private').onclick = () => { if (!LIVE.on) liveStart(); else if (LIVE.room) moveMall(''); else { moveMall(randomWord(10)); invite(); } drawPeople(); };
   document.addEventListener('visibilitychange', () => { clearTimeout(LIVE.timers.hide); if (!LIVE.on) return; if (document.hidden) LIVE.timers.hide = setTimeout(() => { hangUp(); clearTimeout(LIVE.timers.dial); forget(); LIVE.mode = 'join'; }, 60000); else if (LIVE.mode !== 'away' && (!LIVE.ws || LIVE.ws.readyState > 1)) { LIVE.ws = null; LIVE.tries = 0; dial(); } }); addEventListener('pagehide', () => { if (LIVE.on) { hangUp(); LIVE.mode = 'join'; } }); addEventListener('pageshow', e => { if (e.persisted && LIVE.on) dial(); }); addEventListener('online', () => { if (LIVE.on && !LIVE.ws && LIVE.mode === 'lost') dial(); });
 }
 function liveEnter(alone) { if (!LIVE.url) return; LIVE.name = $('name').value.trim(); keep.set('spm-name', LIVE.name); $('name').blur(); if (!alone) liveStart(); }

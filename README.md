@@ -13,7 +13,9 @@ Then go to http://localhost:8000. There is no build step. The page loads three.j
 
 Pick a name and a look and walk in: everyone in the same mall sees each other. A look is a body shape (masc, androgynous or femme), hair, skin and a shirt, and any hair goes with any shape. It can be changed any time from the menu. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
 
-The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. Nothing is stored: a player exists only while connected. Names are checked on the server.
+People can do a few things together: high five (both have to raise a hand), hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group.
+
+The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored. Names are checked on the server. The one thing it keeps is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
 
 **Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself.
 
@@ -31,6 +33,16 @@ Walk into any open store and the button at the bottom offers something that fits
 - To play: three small arcade games at Tilt and on the demo stands, an RC car, hoops, a wind-up dog, puppies, bubbles. The department stores have beds, treadmills, a refrigerator, a riding mower and a drill to try.
 
 What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
+
+## After hours
+
+The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
+
+- **Floor polishers.** Ten ride-on machines roll out at about 11:18 PM. The day has dulled the marble; wherever one goes it shines again. Everyone in the same mall sees the same floor, the map shows what is done, and the line under the clock shows how much of the hall is left. One person can do about a sixth of the mall in a night. The shine wears off by noon.
+- **Mall walkers.** Eight regulars come in by the food court at 4:48 AM, do three laps of the upper west wing and leave at 8:48. Walk up to them to fall in, steer to change places, hold back to drop out. They talk, they notice what you wear, and they high five after every lap.
+- **Waving.** Shoppers near you turn round, wave back and say something. It works at any hour.
+
+The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`).
 
 ## Day and night
 
@@ -72,6 +84,8 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/arcadia.js`: the three arcade games
 - `js/play.js`: the RC car, hoops, toy dog, puppies, bubbles and what the department stores leave plugged in
 - `js/tunes.js`: the records, ringtones and music boxes
+- `js/polish.js`: the floor machines, riding along on one, and the shine they leave
+- `js/walkers.js`: the morning walkers, waving, small talk and high fives
 - `js/live.js`: other players, name tags, waving and invite links
 - `api/`: the live server
 - `js/main.js`: camera, controls, map and menu

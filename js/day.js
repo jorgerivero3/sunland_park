@@ -3,7 +3,8 @@
 // Nothing here is baked: every surface keeps its own color and a note of where its light comes from, and sun, sky and lamps are added as you look.
 const OPENS = 7, SHUTS = 23, V3 = (x = 1, y = x, z = x) => ({ value: new THREE.Vector3(x, y, z) });
 const DAY = { set: null, off: FRESH.off, h: 12, alt: 30, exp: .8, expNow: .8, out: false, told: '' };
-const LIT = { sun: V3(0, 1, 0), moon: V3(0, 1, 0), s: V3(), a: V3(), g: V3(), hz: V3(), dayI: V3(), lampI: V3(), tent: V3(0), patch: V3(0), farS: V3(), farA: V3(), far: V3(), shut: { value: 0 }, night: { value: 0 }, win: { value: 0 }, t: { value: 0 }, out: { value: 0 }, water: V3(), waterO: V3(),
+const LIT = { sun: V3(0, 1, 0), moon: V3(0, 1, 0), s: V3(), a: V3(), g: V3(), hz: V3(), dayI: V3(), lampI: V3(), tent: V3(0), patch: V3(0), farS: V3(), farA: V3(), far: V3(), shut: { value: 0 }, night: { value: 0 }, win: { value: 0 }, t: { value: 0 }, out: { value: 0 }, water: V3(), waterO: V3(), wax: { value: null }, grime: { value: 0 }, gloss: { value: 0 },      // the marble: where it has been polished, how much the day has dulled it, how strongly the polish shows
+ 
   pool: { value: null }, poolB: { value: new THREE.Vector4(OX, OZ, OW, OH) }, shade: { value: null }, holes: { value: null }, holesB: { value: new THREE.Vector4(-150, -156, 196, 204) }, roads: { value: null } };
 const mallHour = () => DAY.set !== null ? (DAY.set % 24 + 24) % 24 : ((Date.now() + DAY.off) / 60000) % 24;
 const clockText = (h, step = 1) => { const m = Math.floor(h * 60 / step + 1e-6) * step % 1440, q = Math.floor(m / 60); return (q % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (q < 12 ? ' AM' : ' PM'); };
