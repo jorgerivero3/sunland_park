@@ -18,6 +18,7 @@ test('players see each other arrive, move, wave and leave', async () => {
   const S = await serve(), a = await player(S.url, { n: 'Ana' }), b = await player(S.url, { n: 'Beto', c: 4 }); await wait(60);
   assert.equal(b.seen.get(a.me.id)[1], 'Ana'); assert.deepEqual(a.seen.get(b.me.id).slice(1, 3), ['Beto', 4]); assert.ok(!JSON.stringify(b.got).includes(a.k), 'the private key is never passed on');
   a.go(at(555, 777)); await wait(80); assert.deepEqual(b.seen.get(a.me.id)[4], at(555, 777)); a.send({ t: 'v' }); a.send({ t: 'v' }); await wait(50); assert.equal(b.got.filter(m => m.t === 'v').length, 1);
+  for (const m of [{ w: 1, k: 77 }, { w: 3, k: 1 }, { w: -1, k: 1 }, { w: 0, k: 256 }, { w: 0, k: 1.5 }, { w: '0', k: 1 }, {}, { w: 0, k: 9 }]) a.send({ t: 'd', ...m }); await wait(60); assert.deepEqual(b.got.filter(m => m.t === 'd'), [{ t: 'd', id: a.me.id, w: 1, k: 77 }]); assert.equal(a.got.filter(m => m.t === 'd').length, 0); await wait(330); a.send({ t: 'd', w: 0, k: 9 }); await wait(50); assert.equal(b.got.filter(m => m.t === 'd').length, 2);      // coins into a donation stand
   a.ws.close(); await wait(60); assert.equal(b.seen.size, 0); b.ws.close(); await wait(60); assert.equal(S.mall.rooms.size, 0); assert.equal(S.mall.ips.size, 0); S.stop();
 });
 test('private malls are separate', async () => { const S = await serve(), a = await player(S.url, { r: 'abcd2345' }), b = await player(S.url), c = await player(S.url, { r: 'abcd2345' }); await wait(50); assert.deepEqual([a, b, c].map(p => p.seen.size), [1, 0, 1]); S.stop(); });
@@ -42,7 +43,7 @@ test('names', () => { for (const n of ['Jorge', 'José Luis', 'Cassandra', 'Dick
 test('two servers share a mall through Redis', { skip: !process.env.TEST_REDIS && 'set TEST_REDIS to run' }, async () => {
   const env = { REDIS_URL: process.env.TEST_REDIS, VERCEL_ENV: 'test-' + key() }, L = [await link(env), await link(env)], S = [await serve({ link: L[0], beat: 300 }), await serve({ link: L[1], beat: 300 })]; await wait(200); assert.ok(S[0].mall.linked());
   const a = await player(S[0].url, { n: 'Ana' }), b = await player(S[1].url, { n: 'Beto' }); await wait(250); assert.equal(a.seen.get(b.me.id)?.[1], 'Beto'); assert.equal(b.seen.get(a.me.id)?.[1], 'Ana');
-  a.go(at(900, 901)); a.send({ t: 'v' }); await wait(150); assert.deepEqual(b.seen.get(a.me.id)[4], at(900, 901)); assert.ok(b.got.some(m => m.t === 'v'));
+  a.go(at(900, 901)); a.send({ t: 'v' }); a.send({ t: 'd', w: 2, k: 140 }); await wait(150); assert.deepEqual(b.seen.get(a.me.id)[4], at(900, 901)); assert.ok(b.got.some(m => m.t === 'v')); assert.deepEqual(b.got.filter(m => m.t === 'd'), [{ t: 'd', id: a.me.id, w: 2, k: 140 }]);
   const a2 = await player(S[1].url, { k: a.k, n: 'Ana', s: at(5, 5) }); await wait(250); assert.equal(a.code, CLOSE.moved, 'moving to the other server closes the old connection'); assert.equal(b.seen.size, 1); assert.equal(b.got.filter(m => m.t === 'l').length, 0);
   a2.ws.close(); await wait(200); assert.equal(b.seen.size, 0); const c = await player(S[0].url); await wait(250); assert.equal(b.seen.size, 1); assert.equal(c.seen.size, 1); S[0].stop(); await wait(250); assert.equal(b.seen.size, 0); S[1].stop(); await wait(100); for (const l of L) l.close();
 });

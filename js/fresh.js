@@ -14,7 +14,7 @@ async function askVersion() {
 }
 function quietNow() {                          // not while you type a name, read the menu, ride or drive, and not in mid-stride. Nobody holds it up for ever
   const s = (Date.now() - FRESH.since) / 1000; if (!started) return document.activeElement?.id !== 'name' || s > 90; if (s > 180) return true;
-  if (document.getElementById('sheet').classList.contains('on') || PL.car || PL.train === 'ride' || PL.toy || PL.ride) return false; return s > 20 || Math.hypot(PL.vx, PL.vz) < .05;
+  if (document.getElementById('sheet').classList.contains('on') || PL.car || PL.train === 'ride' || PL.toy || PL.ride || PL.watch) return false; return s > 20 || Math.hypot(PL.vx, PL.vz) < .05;
 }
 function freshen() {
   if (!FRESH.next || FRESH.going || document.hidden || (FRESH.back && Date.now() - FRESH.back.t < 60000)) return;      // never twice within a minute
@@ -24,12 +24,12 @@ function freshen() {
   if (!quietNow()) return;
   FRESH.going = true; if (started) toast('The mall was updated. Refreshing…');
   setTimeout(() => {
-    const b = { t: Date.now(), in: started, x: PL.x, z: PL.z, lv: PL.lv, yaw: PL.yaw, pitch: PL.pitch, alone: !LIVE.on, quiet: !Sound.on, name: document.getElementById('name').value };
+    const b = { t: Date.now(), in: started, x: PL.x, z: PL.z, lv: PL.lv, yaw: PL.yaw, pitch: PL.pitch, alone: !LIVE.on, quiet: !Sound.on, name: document.getElementById('name').value, shirt: LIVE.shirt, look: LIVE.look };
     try { sessionStorage.setItem('spm-back', JSON.stringify(b)); } catch (e) { } location.reload();
   }, started ? 1500 : 0);
 }
 function comeBack() {                          // the mall is built: walk back in
-  const b = FRESH.back; if (!b) return; if (b.name) document.getElementById('name').value = b.name; if (!b.in) return;
+  const b = FRESH.back; if (!b) return; if (b.name) document.getElementById('name').value = b.name; if (LIVE.url && b.shirt >= 0) { LIVE.shirt = b.shirt; LIVE.look = b.look; document.querySelectorAll('#shirts input').forEach((r, i) => { r.checked = i === b.shirt; }); } if (!b.in) return;
   PL.lv = b.lv; let at = null; for (let r = 0; r <= 8 && !at; r += .5) for (let i = 0; i < 12 && !at; i++) { const x = b.x + Math.cos(i * .5236) * r, z = b.z + Math.sin(i * .5236) * r; if (roomFor(x, z)) at = [x, z]; }      // a wall may have moved
   if (!at) { PL.lv = 1; at = [37.4, 36.5]; } Object.assign(PL, { x: at[0], z: at[1], y: floorY(PL.lv, at[0], at[1]), yaw: b.yaw, pitch: b.pitch || 0 });
   enter(b.alone); document.getElementById('hint').classList.remove('on'); toast('The mall was updated'); if (b.quiet) document.getElementById('bsnd').click();

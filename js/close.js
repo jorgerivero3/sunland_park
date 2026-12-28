@@ -61,7 +61,7 @@ Object.assign(People.prototype, {
   place(s, snap) {                         // someone turns up, always just out of your sight
     const there = !!(s.toy && TOYON.on), lv = there ? hush() && rnd() < .84 ? 3 : 2 : rnd() < .2 ? 2 : rnd() < .5 ? 0 : 1; for (let k = 0; k < 6; k++) { const q = this.spot(lv, { there }); if (!q || (!snap && inSight(q[0], q[1], lv))) continue; s.ha = s.ha || s.h; s.h = there && s.kid ? s.kid : s.ha; Object.assign(s, { there, leave: false, off: false, lv, x: q[0], z: q[1], a: rnd() * 6, wait: rnd() * 2, path: null, ride: null, door: null, riding: false, going: false, yl: -1 }); s.zn = zoneAt(lv, s.x, s.z); return true; } return false;
   },
-  shift(p) { const h = DAY.h, q = p.q; if (p.amc) return true; if (p.look === 'play' || p.look === 'dance') return h > 8.6 + q * 2 && h < 20.45 + q * .5; if (p.look === 'train') return trainOpen(); return LIT.shut.value < .16 + .7 * q; },      // staff go with the lights
+  shift(p) { const h = DAY.h, q = p.q; if (p.amc) return true; if (p.look === 'play' || p.look === 'dance' || p.well) return h > 8.6 + q * 2 && h < 20.45 + q * .5; if (p.look === 'train') return trainOpen(); return LIT.shut.value < .16 + .7 * q; },      // staff go with the lights
   crowd(dt, snap) {
     const h = DAY.h, want = curve(FOLKS.halls, h), open = hush(), big = bigOpen(); CLOSE.folks = want; let n = snap ? 999 : 2;
     this.p.forEach((s, i) => {

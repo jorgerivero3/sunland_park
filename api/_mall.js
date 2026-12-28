@@ -4,11 +4,12 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cleanName } from './_names.js';
 
 export const CAP = 30;                         // players in one mall
-const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8;
+const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8, WELLS = 3;
 const LOW = [-34000, -1000, -49000, 0, -629, 0, 0], HIGH = [33500, 3000, 20000, 3, 629, 4, 99];   // cm: x y z, floor, turn x100, pose, car
 export const CLOSE = { bad: 4000, moved: 4001, away: 4002, full: 4003, busy: 4004 };
 
 const state = v => Array.isArray(v) && v.length === 7 && v.every(Number.isFinite) ? v.map((n, i) => Math.round(Math.max(LOW[i], Math.min(HIGH[i], n)))) : null;
+const whole = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const same = (a, b) => a.every((v, i) => v === b[i]);
 const card = p => [p.id, p.n, p.c, p.k, p.s];
 
@@ -28,6 +29,8 @@ export class Mall {
     if (m.t === 'j') { if (!c.p) this.join(c, m); return; } const p = c.p; if (!p || p.ws !== c.ws) return;
     if (m.t === 's') { const s = state(m.s); if (s && !same(s, p.s)) { p.s = s; p.dirty = true; p.stir = this.now(); } }
     else if (m.t === 'v' && this.now() - (p.waved || 0) > 1200) { p.waved = p.stir = this.now(); this.tell(c.r, { t: 'v', id: p.id }); if (c.r.peers.size) this.link.send(c.r.name, { f: this.me, t: 'v', id: p.id }); }
+    else if (m.t === 'd' && whole(m.w, WELLS) && whole(m.k, 256) && this.now() - (p.gave || 0) > 350) {      // a coin into a donation stand: which stand, and how it was let go
+      p.gave = p.stir = this.now(); const d = { t: 'd', id: p.id, w: m.w, k: m.k }; this.tell(c.r, d, p); if (c.r.peers.size) this.link.send(c.r.name, { ...d, f: this.me }); }
   }
   join(c, m) {
     const s = state(m.s); if (typeof m.k !== 'string' || !/^[\w-]{16,64}$/.test(m.k) || !s || (m.r && !/^[a-z0-9]{8,16}$/.test(m.r))) { c.ws.close(CLOSE.bad); return; }
@@ -61,6 +64,7 @@ export class Mall {
     if (m.f === this.me || typeof m.f !== 'string') return; const fresh = !r.peers.has(m.f); r.peers.set(m.f, this.now()); if (fresh || m.t === 'a') r.roster = true;
     if (m.t === 'm') { for (const [id, ...s] of m.p) { const p = r.players.get(id); if (p && p.f === m.f) { p.s = s; p.dirty = true; } } }
     else if (m.t === 'v') { if (r.players.get(m.id)?.f === m.f) this.tell(r, { t: 'v', id: m.id }); }
+    else if (m.t === 'd') { if (r.players.get(m.id)?.f === m.f) this.tell(r, { t: 'd', id: m.id, w: m.w, k: m.k }); }
     else if (m.t === 'r') {
       const seen = new Set(); for (const [id, n, c, k, s, at] of m.p) {
         seen.add(id); const was = r.players.get(id); if (was && was.f !== m.f && was.at >= at) continue; const p = { id, f: m.f, at, n, c, k, s: was && was.f === m.f ? was.s : s, ws: null, dirty: was?.dirty }; r.players.set(id, p);

@@ -35,8 +35,8 @@ function hearLive(m) {
   clearTimeout(LIVE.timers.quiet); LIVE.timers.quiet = setTimeout(() => { const w = LIVE.ws; if (w) { w.onclose = null; try { w.close(); } catch (e) { } LIVE.ws = null; lostLine(); } }, 25000);
   if (m.t === 'w') { const back = LIVE.mode === 'lost'; LIVE.id = m.id; LIVE.name = m.n; LIVE.mode = 'here'; LIVE.since = ago(); if (back && LIVE.tries > 1) toast('You are back with everyone'); LIVE.tries = 0; const now = new Set(m.p.map(c => c[0])); for (const o of [...LIVE.others.values()]) if (!now.has(o.id)) drop(o.id); m.p.forEach(meet); clearTimeout(LIVE.timers.renew); LIVE.timers.renew = setTimeout(() => dial(true), Math.max(30, m.max - 60 - Math.random() * 60) * 1000); }   // the server lets go after a while: have a new line ready first
   else if (m.t === 'j') { const o = meet(m.p); if (o && LIVE.others.size <= 8 && ago() - LIVE.since > 2500) toast(o.n + ' walked in'); } else if (m.t === 'c') meet(m.p); else if (m.t === 'l') { const o = LIVE.others.get(m.id); drop(m.id); if (o && LIVE.others.size < 8) toast(o.n + ' left'); }
-  else if (m.t === 'm') { for (const [id, ...s] of m.p) { const o = LIVE.others.get(id); if (o) heardFrom(o, s); } } else if (m.t === 'v') { const o = LIVE.others.get(m.id); if (o) { o.wave = 2.4; if (near2(o) < 40) Sound.ping(880, .35, .04); } } else if (m.t === 'h') sayLive({ t: 'h' });
-  if (m.t !== 'm' && m.t !== 'h' && m.t !== 'v') liveLabel();
+  else if (m.t === 'm') { for (const [id, ...s] of m.p) { const o = LIVE.others.get(id); if (o) heardFrom(o, s); } } else if (m.t === 'v') { const o = LIVE.others.get(m.id); if (o) { o.wave = 2.4; if (near2(o) < 40) Sound.ping(880, .35, .04); } } else if (m.t === 'd') { const w = WELLS[m.w]; if (w) spinCoin(w, m.k); } else if (m.t === 'h') sayLive({ t: 'h' });
+  if (m.t !== 'm' && m.t !== 'h' && m.t !== 'v' && m.t !== 'd') liveLabel();
 }
 const sayLive = m => { if (LIVE.ws && LIVE.ws.readyState === 1) LIVE.ws.send(JSON.stringify(m)); }, near2 = o => Math.hypot(o.x - PL.x, o.y - PL.y, o.z - PL.z);
 function sendLive() {
