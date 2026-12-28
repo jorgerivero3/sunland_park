@@ -66,17 +66,18 @@ FOOD.K = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, 1]].map(([i, j]
 const foodHall = [[35, 23.5], [43, 29], [43, 46], [31, 46], [31, 29.5]];
 const centerUp = [[-111, -2], [-47.6, -2], [-47.6, 17], [-74, 36], [-89, 36], [-111, 17]], centerLow = [[-107, -2], [-54, -2], [-54, 17], [-74, 36], [-89, 36], [-107, 17]];
 // openings in the upper floor
+const podMid = (c, a, [i, j]) => [c[0] + i * a * (1 + T8) / 2, c[1] + j * a * (1 + T8) / 2], podGaps = (c, a, l) => l.map(q => [...podMid(c, a, q), 4.7]);      // the railing stops where a glass shop hangs
 const VOIDS = [
   { p: rect(-145, -131, 3.3, 11.7) },
   { p: rect(-128, -114, 3.3, 11.7), esc: [-114, 7.5] },
-  { p: oct(CC[0], CC[1], 11) },
+  { p: oct(CC[0], CC[1], 11), gaps: podGaps(CC, 11, [[1, 1], [-1, 1]]) },
   { p: rect(-46, -31, 3.3, 11.7) },
   { p: rect(-27, -13, 3.3, 11.7) },
   // over the garden court: two single escalators come up its north side at different points; the south and east rails stand on the lower seating level
   { p: [[2, 0], [5.4, 0], [9, -4], [12.6, -4], [13.6, -6], [17.4, -6], [20, -3.2], [20, 6], [2, 6]], gaps: [[3.6, 0, 1], [15.6, -6, 1]], low: { 6: .5, 7: .5 } },
   { p: rect(9.4, 16.6, -33, -16) },
   { p: rect(8.4, 17.6, -124, -110), esc: [13, -124] },
-  { p: oct(DC[0], DC[1], 11.2) },
+  { p: oct(DC[0], DC[1], 11.2), gaps: podGaps(DC, 11.2, [[1, 1], [-1, 1], [1, -1], [-1, -1]]) },
   { p: rect(8.4, 17.6, -107, -94.5) },
   { p: rect(8.4, 17.6, -146, -130) },
   { p: rect(-106.5, -90, 3.3, 11.7) },
@@ -154,7 +155,7 @@ along(1, [40, -56.5], [21, -36], 6.5, [['', '', .5], ['Time Square', 'jewel', 8,
 along(1, [5, -36], [-16, -56.5], 6.8, [['', '', .5], ['Gadzooks', 'edgy', 13.5], ['Regis Salon', 'salon', 15, 1, 5]]);
 along(1, [-16, -71.5], [3, -92], 7, [['', '', .5], ['Modern Nails', 'salon', 11, 1, 4.6], ['Helzberg Diamonds', 'jewel', 16]]);
 along(1, [21, -30.5], [21, -13.5], 17, [['American Eagle', 'apparel', 16.8, 1]]);
-along(1, [5, -22.5], [5, -30.5], 15, [['Mr. Hats', 'hats', 8]]);
+along(1, [5, -22.5], [5, -30.5], 15, [['gate', 'gate', 8, 0, 3]]);
 // food court
 along(1, [-9, -5.5], [5, -13], 8.6, [['', '', .4], ['Hot Topic', 'edgy', 15, 1]]);
 along(1, [35, -7.5], [35, 23.5], 12, [['', '', 6.8], ['Subway', 'counter', 5.1, 1, 5.5], ['Wonderscoops', 'counter', 3.7, 0, 5.5], ['Chick-fil-A seating', 'rest', 4.4, 0, 11.5], ['Chick-fil-A', 'counter', 4.6, 1, 5.5], ['Hot Dog on a Stick', 'counter', 6.4, 1, 5.5]]);
@@ -175,6 +176,10 @@ along(1, [-116, 17], [-147, 17], 20, [['gate', 'gate', 15, 0, 3], ['Unique Sport
 along(1, [-49, -2], [-11.5, -2], 13, [["Jaime's Art Gallery", 'photo', 14, 1], ['gate', 'gate', 12, 0, 3], ['Zales', 'jewel', 11, 1, 9]]);
 along(1, [-147, -2], [-66.5, -2], 18, [["D'Image Photo Studio", 'photo', 14, 1], ['gate', 'gate', 14, 0, 3], ['MasterCuts', 'salon', 12], ['', '', 8.5], ['J&M Sports Cards', 'cards', 14, 1], ['Champs Sports', 'sport', 18, 1]]);
 
+// the glass shops over the courts: which court, its half width, which corner. Mr. Hats was in one of them; which one is a guess
+for (const [n, cat, c, a, q] of [['Mr. Hats', 'hats', DC, 11.2, [-1, 1]], ['Cellular & Pagers', 'games', DC, 11.2, [1, 1]], ['Candles & Gifts', 'gifts', DC, 11.2, [-1, -1]], ['Purses & Belts', 'gifts', DC, 11.2, [1, -1]], ['Toys & Novelties', 'toys', CC, 11, [1, 1]], ['Perfume Corner', 'beauty', CC, 11, [-1, 1]]]) {
+  const m = podMid(c, a, q), nx = -q[0] * R, nz = -q[1] * R, w = 8.8, F = Frame(m[0] + nz * w / 2, m[1] - nx * w / 2, nx, nz); add(n, cat, 1, F, w, w / 2, { pod: 1, back: -2.3, build: s => pod(s), poly: [0, 1, 2, 3, 4].map(i => F.P(w / 2 - Math.cos(i * Math.PI / 4) * w / 2, Math.sin(i * Math.PI / 4) * w / 2)) });
+}
 // ---- entrances and department stores ------------------------------------------------------------
 // F faces out of the building. z = the zone you walk into.
 const DOORS = [

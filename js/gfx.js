@@ -173,7 +173,8 @@ function signCell(w, h, draw) {
   const e = .6; return { uv: [(x + e) / SIGN_W, 1 - (y + h - e) / SIGN_H, (x + w - e) / SIGN_W, 1 - (y + h - e) / SIGN_H, (x + w - e) / SIGN_W, 1 - (y + e) / SIGN_H, (x + e) / SIGN_W, 1 - (y + e) / SIGN_H], a: w / h };
 }
 function textSign(t, bg, fg, { w = 512, h = 80, font = SANS, weight = 600, size = .62, sub } = {}) {
-  return signCell(w, h, (g) => {
+  const key = [t, bg, fg, w, h, font, weight, size, sub].join('|'); if (textSign[key]) return textSign[key];      // the same sign twice shares one spot on the sheet
+  return textSign[key] = signCell(w, h, (g) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
     let s = h * size; g.font = `${weight} ${s}px ${font}`; const m = g.measureText(t).width; if (m > w * .9) { s *= w * .9 / m; g.font = `${weight} ${s}px ${font}`; }
     g.fillText(t, w / 2, h * (sub ? .4 : .53)); if (sub) { g.font = `400 ${h * .2}px ${SANS}`; g.fillText(sub, w / 2, h * .82); }

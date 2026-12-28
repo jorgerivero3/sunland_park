@@ -37,6 +37,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/gfx.js`: textures, lighting and drawing helpers
 - `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
 - `js/goods.js`, `js/shops.js`, `js/fit.js`, `js/feature.js`: what every store sells, how it is laid out, and the loader that builds a store when you get near it. The stock, signs and prices are made up
+- `js/pods.js`: the glass shops hanging over the two big courts, Mr. Hats among them
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/fresh.js`: refreshes open pages when a new version is live
