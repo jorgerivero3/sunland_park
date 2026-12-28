@@ -39,6 +39,7 @@ const COUNTER_LOOK = {
   'Villa Pizza': ['#efe3cf', '#2f6b4a', '#fbf3e2', '#8c2f22', [['Pizza by the slice', 'slice'], ['Stromboli', 'sub'], ['Pasta', 'bowl'], ['Whole pies', 'pie']], '#f1ece2'],
   Steakpedos: ['#7a4526', '#f0b04a', '#fdf0d4', '#7a3a18', [['Steak sandwich', 'sub'], ['With cheese', 'sub'], ['Fries', 'fries'], ['Drinks', 'cup']], '#d99a3a'],
   'Flaming Wok': ['#2b2624', '#d9482b', '#fff0dc', '#b5311c', [['Two-item combo', 'plate'], ['Noodles', 'bowl'], ['Fried rice', 'bowl'], ['Egg rolls', 'roll']], '#c23a22'],
+  'Ice Cream': ['#bfe3d6', '#ffffff', '#f3fbf7', '#2f7d6e', [['Cones', 'cone'], ['Sundaes', 'sundae'], ['Shakes', 'cup'], ['Banana splits', 'sundae']], '#7fbfae'],
   'Pretzel Time': ['#8f1d22', '#f3e2c4', '#fdf3dc', '#8f1d22', [['Soft pretzels', 'pretzel'], ['Pretzel bites', 'nugget'], ['Lemonade', 'cup'], ['Cinnamon sugar', 'pretzel']], '#c98a2e'] };
 function menuTexture() {
   const N = Object.keys(COUNTER_LOOK), W = 256, H = 176, [c, g] = canvas(W * 4, H * N.length), el = (x, y, a, b, f, r = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); }, rr = (x, y, w, h, q, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); };
