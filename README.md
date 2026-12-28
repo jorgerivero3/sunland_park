@@ -34,7 +34,7 @@ What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a 
 
 ## Day and night
 
-One real minute is one hour in the mall, so a whole day takes 24 minutes. The hour comes straight from the time of day, so everybody sees the same sky without the server being involved. The date is late August: sunrise about 6:40, sunset about 7:30, a full moon. Stores close at 9 PM and open at 7 AM; the halls, the food court tables and the movies stay open. Change the hours with `OPENS` and `SHUTS` at the top of `js/day.js`. To look at a certain hour, type `DAY.set = 21.5` in the browser's console, and `DAY.set = null` to go back.
+One real minute is one hour in the mall, so a whole day takes 24 minutes. The hour comes straight from the time of day, so everybody sees the same sky without the server being involved. The date is late August: sunrise about 6:40, sunset about 7:30, a full moon. Stores close at 11 PM and open at 7 AM; the halls, the food court tables and the movies stay open. Change the hours with `OPENS` and `SHUTS` at the top of `js/day.js`. To look at a certain hour, type `DAY.set = 21.5` in the browser's console, and `DAY.set = null` to go back.
 
 ## Updates
 

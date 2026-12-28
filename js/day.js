@@ -1,7 +1,7 @@
 // Day and night. One real minute is one mall hour, and the clock is the same for everybody, so friends see the same sky.
 // The date is late August 2003: sunrise about 6:40, sunset about 7:30, a full moon. The stores close at 9 and open again at 7.
 // Nothing here is baked: every surface keeps its own color and a note of where its light comes from, and sun, sky and lamps are added as you look.
-const OPENS = 7, SHUTS = 21, V3 = (x = 1, y = x, z = x) => ({ value: new THREE.Vector3(x, y, z) });
+const OPENS = 7, SHUTS = 23, V3 = (x = 1, y = x, z = x) => ({ value: new THREE.Vector3(x, y, z) });
 const DAY = { set: null, off: FRESH.off, h: 12, alt: 30, exp: .8, expNow: .8, out: false, told: '' };
 const LIT = { sun: V3(0, 1, 0), moon: V3(0, 1, 0), s: V3(), a: V3(), g: V3(), hz: V3(), dayI: V3(), lampI: V3(), tent: V3(0), patch: V3(0), farS: V3(), farA: V3(), far: V3(), shut: { value: 0 }, night: { value: 0 }, win: { value: 0 }, t: { value: 0 }, out: { value: 0 }, water: V3(), waterO: V3(),
   pool: { value: null }, poolB: { value: new THREE.Vector4(OX, OZ, OW, OH) }, shade: { value: null }, holes: { value: null }, holesB: { value: new THREE.Vector4(-150, -156, 196, 204) }, roads: { value: null } };
@@ -39,7 +39,7 @@ function stepDay(dt) {
   // the mountains keep the sun a little longer than the lots do
   ramp(B.s, a < -4 ? -9 : a + 1.4, LIT.farS); if (a < -4) LIT.farS.value.copy(LIT.s.value); LIT.farS.value.multiply(_v.set(1.2, 1.29, 1.5)); LIT.farA.value.copy(LIT.a.value).multiply(_v.set(1.52, 1.45, 1.28)); LIT.far.value.copy(LIT.a.value).multiplyScalar(.62).add(_v.copy(LIT.s.value).multiplyScalar(.46)).multiply(_v.set(1.02, 1.12, 1.24));
   // indoors: the lamps hold steady, a few go off once the stores are shut
-  const late = ease(21.2, 21.8, h) + 1 - ease(6.3, 6.9, h); LIT.lampI.value.setScalar(1 + .04 * night - .36 * Math.min(1, late)); LIT.tent.value.set(.44, .37, .28).multiplyScalar(night * (1 - .3 * Math.min(1, late))); LIT.shut.value = h > 12 ? ease(21.04, 21.42, h) : 1 - ease(6.62, 6.96, h); LIT.win.value = h > 12 ? .8 - .5 * ease(21.5, 24, h) : .3 - .22 * ease(0, 3, h) + .3 * ease(4.6, 6.2, h);
+  const late = ease(SHUTS + .2, SHUTS + .8, h) + 1 - ease(6.3, 6.9, h); LIT.lampI.value.setScalar(1 + .04 * night - .36 * Math.min(1, late)); LIT.tent.value.set(.44, .37, .28).multiplyScalar(night * (1 - .3 * Math.min(1, late))); LIT.shut.value = h > 12 ? ease(SHUTS + .04, SHUTS + .42, h) : 1 - ease(6.62, 6.96, h); LIT.win.value = h > 12 ? .8 - .5 * ease(21.5, 24, h) : .3 - .22 * ease(0, 3, h) + .3 * ease(4.6, 6.2, h);
   LIT.water.value.copy(LIT.dayI.value).multiplyScalar(.5).addScalar(.5 * LIT.lampI.value.x); LIT.waterO.value.copy(LIT.far.value).multiplyScalar(.96).addScalar(.4 * night);
 }
 { const b = new THREE.DataTexture(new Uint8Array(4), 1, 1); b.needsUpdate = true; for (const k of ['pool', 'roads', 'shade', 'holes']) LIT[k].value = b; }
