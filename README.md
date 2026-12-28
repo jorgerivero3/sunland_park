@@ -32,6 +32,7 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 - `js/plan.js`: floor plan, stores, doors and parking lots
 - `js/gfx.js`: textures, lighting and drawing helpers
 - `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
+- `js/goods.js`, `js/shops.js`, `js/fit.js`, `js/feature.js`: what every store sells, how it is laid out, and the loader that builds a store when you get near it. The stock, signs and prices are made up
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/live.js`: other players, name tags, waving and invite links

@@ -45,34 +45,6 @@ function chair(x, z, y, a, white) {
 }
 function counterBlock(lv, F, u0, u1, d0, d1) { block(lv, F.poly(u0, u1, d0, d1)); }
 
-function fixtures(s, k, y) {
-  const { F, w, lv } = s, D = s.D, cell = k.c[0], mid = w / 2, B = (a, b, c, d) => counterBlock(lv, F, a, b, c, d), at = (u, d) => F.P(u, d);
-  const desk = (u, d) => { box(F, u - 1.1, u + 1.1, y, y + 1.02, d - .35, d + .35, k.dark ? '#5b4034' : '#a9835f', { topCol: '#e9e0d2' }); box(F, u - .2, u + .22, y + 1.02, y + 1.34, d - .15, d + .2, '#d8d5cc'); glow = 1; panel(F, u - .16, u + .18, y + 1.08, y + 1.3, d + .205, '#9fd0c4'); glow = 0; B(u - 1.1, u + 1.1, d - .35, d + .35); };
-  if (k.fx === 'racks') {
-    desk(w - 2, D - 2.6);
-    for (let d = 3.4; d < D - 3.6; d += 2.7) for (let u = 1.9; u < w - 1.5; u += 2.7) {
-      if (Math.abs(u - mid) < 1) continue; const [x, z] = at(u, d); if (rnd() < .3) { foldTable(F, u, d, y, 1.5, .9); B(u - .75, u + .75, d - .45, d + .45); } else { roundRack(x, z, y); B(u - .5, u + .5, d - .5, d + .5); } }
-  } else if (k.fx === 'benches') {
-    desk(mid, D - 1.8); for (let d = 3.6; d < D - 3; d += 2.6) for (const u of [mid - 1.7, mid + 1.7]) { box(F, u - .3, u + .3, y + .3, y + .46, d - .8, d + .8, pick(['#6b2f35', '#3a4a5c', '#8a6b4d'])); box(F, u - .2, u + .2, y, y + .3, d - .65, d + .65, '#5b5650', { top: false }); B(u - .3, u + .3, d - .8, d + .8); }
-  } else if (k.fx === 'cases') {
-    const e = Math.min(D - 2.6, 9); for (const [a, b, c, d] of [[1.5, 2.15, 3, e], [w - 2.15, w - 1.5, 3, e], [1.5, w - 1.5, e, e + .65]]) { glassCase(F, a, b, c, d, y); B(a, b, c, d); } if (w > 9) { glassCase(F, mid - 1.4, mid + 1.4, 5, 5.7, y); B(mid - 1.4, mid + 1.4, 5, 5.7); }
-  } else if (k.fx === 'bins') {
-    desk(1.9, 3.4); for (let u = 4; u < w - 1.4; u += 1.9) { box(F, u - .5, u + .5, y, y + .62, 3, D - 2.4, '#4b5060', { top: false }); for (let d = 3; d < D - 2.6; d += .42) for (const o of [-.25, .25]) box(F, u + o - .2, u + o + .2, y + .62, y + .9 + rnd() * .05, d + .06, d + .3, pick(SOFT.concat(['#d23b34', '#f0b429', '#2f7fc1']))); B(u - .5, u + .5, 3, D - 2.4); }
-  } else if (k.fx === 'shelves') {
-    desk(mid, 3); const n = Math.max(1, Math.floor((w - 3) / 2.2)); for (let i = 0; i < n; i++) { const u = w / 2 + (i - (n - 1) / 2) * 2.2; gondola(F, u, 4.6, D - 2, y, cell); B(u - .28, u + .28, 4.6, D - 2); }
-  } else if (k.fx === 'tables') {
-    desk(mid, D - 1.7); for (let d = 3.3; d < D - 3; d += 2.4) for (const u of w > 9 ? [mid - 2.6, mid, mid + 2.6] : [mid - 1.5, mid + 1.5]) {
-      const [x, z] = at(u, d); cyl(x, z, y, y + .74, .5, .62, 10, '#9a7150'); for (let q = 0; q < 14; q++) { const a = q * 2.4, r = .1 + q * .035; box(WF, x + Math.cos(a) * r - .035, x + Math.cos(a) * r + .035, y + .74, y + .9 + (q % 3) * .05, -z - Math.sin(a) * r - .035, -z - Math.sin(a) * r + .035, pick(['#e8b7c4', '#b9d7b0', '#f1d58e', '#b7cfe6', '#c9a14e', '#e9e7e1'])); } B(u - .55, u + .55, d - .55, d + .55); }
-  } else if (k.fx === 'salon') {
-    desk(mid, 2.9); for (let d = 4.6; d < D - 1.2; d += 1.9) for (const u of [1.35, w - 1.35]) { const [x, z] = at(u, d); cyl(x, z, y, y + .08, .26, .26, 8, '#999'); cyl(x, z, y + .08, y + .45, .05, .05, 5, '#999'); box(F, u - .28, u + .28, y + .45, y + .58, d - .28, d + .28, '#23262b'); const o = u < mid ? .26 : -.26; box(F, u + o - .05, u + o + .05, y + .58, y + 1.12, d - .27, d + .27, '#23262b'); B(u - .3, u + .3, d - .3, d + .3); }
-  } else if (k.fx === 'arcade') {
-    for (let r = 0; r < 3; r++) for (let d = 3.2; d < D - 1.4; d += 1.15) { const u = [1.3, mid, w - 1.3][r], face = r === 0 ? 1 : -1, col = pick(['#3a49a8', '#a53058', '#2b8a80', '#6d3fb0', '#3a3a48']); if (r === 1 && Math.abs(d - D / 2) < 1.2) continue;
-      box(F, u - .38, u + .38, y, y + .95, d - .36, d + .36, col); box(F, u - .38 * (face > 0 ? 1 : .2), u + .38 * (face > 0 ? .2 : 1), y + .95, y + 1.85, d - .36, d + .36, col); glow = 1.25; side(F, u + face * .09, y + 1.05, y + 1.5, d - .29, d + .29, pick(['#3fd8e8', '#e64fd1', '#f6e24a', '#59e07a', '#ff7a45'])); side(F, u + face * .09, y + 1.6, y + 1.8, d - .32, d + .32, pick(['#ffe6a0', '#ffd0e8', '#c9f2ff'])); glow = 0; B(u - .4, u + .4, d - .38, d + .38); }
-  } else if (k.fx === 'rest') {
-    box(F, w - 5.5, w - 1, y, y + 1.1, 3, 3.7, '#4b3020', { topCol: '#8a6248' }); B(w - 5.5, w - 1, 3, 3.7); for (let d = 5; d < D - 1; d += 2.6) for (let u = 1.8; u < w - 1; u += 2.7) { const [x, z] = at(u, d); cyl(x, z, y, y + .72, .05, .05, 5, '#333'); cyl(x, z, y + .72, y + .76, .5, .5, 12, '#e8e2d2'); for (const a of [0, 1.57, 3.14, 4.71]) chair(x + Math.cos(a) * .72, z + Math.sin(a) * .72, y, a); B(u - .5, u + .5, d - .5, d + .5); }
-    for (const u of [.8, w - .8]) palm(...at(u, 2.2), y, .75);
-  }
-}
 const inset = (s) => s.w < 7 ? .3 : .45;
 function store(s) {
   const { F, w, lv } = s, y = lv * H1, H = lv ? UC - H1 : LC, k = CAT[s.cat], D = s.D, h = STORES.indexOf(s) * 7 + s.n.length, sc = SURR[k.dark ? [3, 1, 7, 3][h % 4] : h % 8], [bg, fg] = s.skin || sc, e = inset(s), brick = s.skin && s.skin[2] === 'brick'; lvl = lv;
@@ -89,26 +61,20 @@ function store(s) {
   if (!band) glow = .92, panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0;
   // room
   const rh = food ? 3.35 : 3.7, bay = 4;
-  flat(F, s.side ? -.03 : .1, w - .1, -.03, D, y + .012, k.fl, 'floor2', 1.2); flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', 'flat', undefined, .82);
-  const wall = (fn, len) => { const n = Math.max(1, Math.round(len / bay)); for (let i = 0; i < n; i++) fn(len / n * i, len / n * (i + 1), k.c[i % k.c.length]); };
+  { const [m, c] = FLOORS[s.n] || ['floor2', k.fl]; flat(F, s.side ? -.03 : .1, w - .1, -.03, D, y + .012, c, m, { fwood: 1.1, ftile: 1.8, fcheck: 1.8, fcarp: 1.6 }[m] || 1.2); } flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', k.dark || food ? 'flat' : 'ceil', k.dark || food ? undefined : 1.22, .86);
   if (k.fx === 'rest') { for (const u of [.12, w - .12]) { side(F, u, y + 1.1, y + rh, .3, D, '#7f9a76'); side(F, u + (u < 1 ? .02 : -.02), y, y + 1.1, .3, D, '#8a5c3f'); } panel(F, .12, w - .12, y + 1.1, y + rh, D, '#7f9a76'); panel(F, .12, w - .12, y, y + 1.1, D - .02, '#8a5c3f'); for (let u = 2; u < w - 1; u += 3) { box(F, u - .6, u + .6, y + 1.5, y + 2.4, D - .06, D - .01, '#6b4a34'); panel(F, u - .52, u + .52, y + 1.58, y + 2.32, D - .07, pick(['#d8c59a', '#9db3b0', '#c98f6a'])); panel(F, u - .52, u + .52, y + 1.58, y + 1.86, D - .075, pick(['#7d6a4a', '#557a63', '#8f5a48'])); } }
-  else if (!food) {
-    for (const u of [.12, w - .12]) { const d0 = s.side && u < 1 ? s.side.w : .3; side(F, u, y + 2.5, y + rh, d0, D, k.wall); wall((p, q, c) => side(F, u, y, y + 2.5, d0 + p, d0 + q, '#ffffff', 'merch', cellUV(c), .92), D - d0); }
-    panel(F, .12, w - .12, y + 2.5, y + rh, D, k.wall); wall((p, q, c) => panel(F, .12 + p, .12 + q, y, y + 2.5, D, '#ffffff', 'merch', cellUV(c), 1), w - .24);
-  }
+  else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
   glow = k.dark ? .8 : 1.15; for (let d = 2; d < D - 1; d += 3.2) for (let u = w / 4; u < w; u += w / 2) flat(F, u - .55, u + .55, d - .16, d + .16, y + rh - .01, k.fx === 'arcade' ? '#7a4fe0' : '#fff7e6'); glow = 0;
   open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n);
-  if (food) { foodCounter(s, y, k); return; }
-  if (k.fx === 'cinema') { cinema(s, y); return; }
+  if (food) { foodCounter(s, y, k); planStore(s, { open: 1 }); return; }
+  if (k.fx === 'cinema') { cinema(s, y); planStore(s, { open: 1, bg, fg }); return; }
   // glass and window display
   if (!openFront) for (const [p, q] of [[e, a], [b, w - e]]) {
     box(F, p, q, y, y + .35, 0, .28, bg, { topCol: bg }); panel(F, p, q, y + .35, y + top, .1, '#dfe9e8', 'glass'); for (const u of [p, q]) box(F, u - .035, u + .035, y + .35, y + top, .06, .14, h % 4 === 1 ? '#8d6a44' : STEEL, { top: false });
     box(F, p, q, y, y + .35, .3, 1.35, CREAM2); block(lv, F.poly(p, q, 0, 1.4));
-    if (k.win === 'pup') puppies(F, p, q, y + .35); else if (k.win === 'mann') for (let u = p + .7; u < q - .3; u += 1.15) mannequin(F, u, .8, y + .35); else for (let u = p + .55; u < q - .3; u += 1) { const hh = .45 + rnd() * .7; box(F, u - .28, u + .28, y + .35, y + .35 + hh, .55, 1.05, pick(['#e9e0d2', '#7a5236', '#d9cbb4'])); box(F, u - .16, u + .16, y + .35 + hh, y + .6 + hh, .68, .92, pick(SOFT)); }
-    if (!k.win) panel(F, s.side && p < 1 ? 1.36 : p, q, y + .35, y + 2.4, 1.36, '#ffffff', 'merch', cellUV(k.c[0]), .85);
   } else for (const u of [e + .2, w - e - .2]) box(F, u - .2, u + .2, y, y + top, 0, .3, STEEL, { top: false });
   if (s.side) sideFront(s, y, H, k, { bg, fg, e, top, sb, sc2, open: openFront, h, sg });
-  fixtures(s, k, y);
+  planStore(s, { open: openFront, e, a, b, top, bg, fg, serif: h % 5 < 2 });
 }
 function puppies(F, p, q, y) {            // window kennels: shredded paper, a few dogs, glass between them
   panel(F, p, q, y, y + 1.5, 1.34, '#bcd9d4'); const n = Math.max(1, Math.round((q - p) / 1.5)), st = (q - p) / n;
@@ -126,12 +92,12 @@ function gate(s, y, H) {                 // a storefront whose 2003 tenant is un
   for (let i = 0; i < 20; i++) panel(F, .5, w - .5, y + i * .15, y + i * .15 + .15, .12 + (i % 2) * .03, i % 2 ? '#a9a49c' : '#c3beb5'); panel(F, .4, w - .4, y, y + 3, .2, '#6f6961'); panel(F, .5, w - .5, y + 2.72, y + 3, -.02, '#8d867c'); flat(F, 0, w, -.05, .4, y + 3, '#8d867c'); for (const u of [.5, w - .5]) side(F, u, y, y + 3, 0, .4, '#8d867c'); flat(F, .4, w - .4, -.05, .4, y + .01, '#8d867c');
 }
 function foodCounter(s, y, k) {
-  const { F, w, lv } = s, q = pick([['#a33b2a', '#f3e2c4'], ['#c98a2e', '#5a2f1b'], ['#3f6b57', '#f1ead6'], ['#8c4a62', '#f6e4d8']]), look = lv && COUNTER_LOOK[s.n], cols = look || q;
+  const { F, w, lv } = s, q = pick([['#a33b2a', '#f3e2c4'], ['#c98a2e', '#5a2f1b'], ['#3f6b57', '#f1ead6'], ['#8c4a62', '#f6e4d8']]), look = COUNTER_LOOK[s.n], cols = look || q;
   if (look) { panel(F, .12, w - .12, y + 1.75, y + 3.1, 2.72, '#2a2826'); menuBoards(s, y, 2.68); for (const u of w > 5.5 ? [.36, .74] : [.46]) post(F, w * u, 1.35, lv, 1, look[5]); } else panel(F, .12, w - .12, y + 1.75, y + 3.1, 2.7, '#ffffff', 'merch', cellUV('menu', 0, 1, .5, 1), 1.25); panel(F, .12, w - .12, y, y + 1.75, 2.7, '#ffffff', 'merch', cellUV('menu', 0, 1, 0, .48), .9);
   for (const u of [.12, w - .12]) side(F, u, y, y + 3.3, .3, 2.7, k.wall); panel(F, 0, w, y + 3.05, y + 3.4, 2.65, cols[1]);
   box(F, .5, w - .5, y, y + 1.05, .1, .75, cols[0], { topCol: '#e8e1d4' }); if (look) { panel(F, .5, w - .5, y, y + .14, .085, '#2b2624'); for (const h of [.26, .92]) panel(F, .5, w - .5, y + h, y + h + .035, .085, cols[1]); const n = Math.round((w - 1) / .42), q = (w - 1) / n, m = y + .605; for (let i = 0; i < n; i++) { const u = .5 + q * (i + .5), b = i % 2 ? .085 : .15; quad('flat', V(F, u - b, m, .08), V(F, u, m - b, .08), V(F, u + b, m, .08), V(F, u, m + b, .08), cols[1], undefined, .95); } } else for (let u = .5; u < w - .6; u += .5) if ((u * 2 | 0) % 2) panel(F, u, u + .5, y + .15, y + .85, .09, cols[1]);
-  for (const u of [w * .25, w * .62]) { box(F, u - .22, u + .22, y + 1.05, y + 1.38, .3, .62, '#55585c'); box(F, u + .5, u + .95, y + 1.05, y + 1.2, .15, .6, pick(['#8a4b2a', '#c9b37a'])); }
-  box(F, w * .8 - .4, w * .8 + .4, y + 1.05, y + 1.75, .25, .7, '#c7cacb'); block(lv, F.poly(0, w, 0, s.D)); s.counter = 1;
+  if (!SPEC[s.n]) for (const u of [w * .25, w * .62]) { box(F, u - .22, u + .22, y + 1.05, y + 1.38, .3, .62, '#55585c'); box(F, u + .5, u + .95, y + 1.05, y + 1.2, .15, .6, pick(['#8a4b2a', '#c9b37a'])); }
+  if (!SPEC[s.n]) box(F, w * .8 - .4, w * .8 + .4, y + 1.05, y + 1.75, .25, .7, '#c7cacb'); block(lv, F.poly(0, w, 0, s.D)); s.counter = 1;
 }
 function cinema(s, y) {
   const { F, w, D, lv } = s, B = (a, b, c, d) => block(lv, F.poly(a, b, c, d));

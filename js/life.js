@@ -59,7 +59,7 @@ const SKIN = ['#e8b996', '#d49a72', '#c08259', '#a56a45', '#8a5535', '#f0cdb0'],
 class People {
   constructor(scene, nWalk) {
     const seats = []; for (const t of TABLES) if (rnd() < .5) for (const s of t.seats) if (rnd() < .72) seats.push([s[0], s[1], t.lv || 1, Math.atan2(-Math.cos(s[2]), -Math.sin(s[2]))]);
-    for (const b of BENCHES) if (rnd() < .45) { const F = [Math.sin(b[3]), Math.cos(b[3])], o = rnd() < .5 ? .4 : -.4; seats.push([b[0] - F[1] * o, b[1] + F[0] * o, b[2] === 2 ? 2 : b[2] - sunk(b[2], b[0], b[1]) / H1, b[3] + Math.PI]); } seats.push([...OF.P(0, 4.63), 1.055, Math.atan2(-OF.nx, -OF.nz)]); nWalk += POSTS.length;
+    for (const b of BENCHES) if (rnd() < .45) { const F = [Math.sin(b[3]), Math.cos(b[3])], o = rnd() < .5 ? .4 : -.4; seats.push([b[0] - F[1] * o, b[1] + F[0] * o, b[2] === 2 ? 2 : b[2] - sunk(b[2], b[0], b[1]) / H1, b[3] + Math.PI]); } seats.push([...OF.P(0, 4.63), 1.055, Math.atan2(-OF.nx, -OF.nz)]); const nPost = Math.min(POSTS.length, 44), first = nWalk; nWalk += nPost;      // everyone who stands still at work shares these places: the nearest get them
     this.seats = seats; this.nw = nWalk; const N = nWalk + seats.length, lat = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 9);
     const torso = lat([[0, .86], [.15, .88], [.165, 1], [.15, 1.12], [.19, 1.34], [.17, 1.44], [.07, 1.5], [.055, 1.56], [0, 1.56]]); torso.scale(1, 1, .72);
     const hs = new THREE.SphereGeometry(.108, 10, 8), ey = new THREE.SphereGeometry(.011, 4, 3), ns = new THREE.SphereGeometry(.108, 5, 4), head = mergeGeo([[hs, mat4(0, 1.66, .01, 0, 0, 0, .92, 1.2, 1)], [ey, mat4(-.036, 1.675, .11), [.1, .08, .08]], [ey, mat4(.036, 1.675, .11), [.1, .08, .08]], [ns, mat4(0, 1.645, .118, 0, 0, 0, .12, .17, .16)]]); const hair = mergeGeo([[new THREE.SphereGeometry(.122, 10, 6, 0, 6.283, 0, 1.75), mat4(0, 1.685, -.018, -.28, 0, 0, .96, 1.12, 1.04)], [new THREE.SphereGeometry(.1, 7, 5), mat4(0, 1.6, -.07, 0, 0, 0, 1, 1.15, .6)]]);
@@ -70,11 +70,20 @@ class People {
     for (let i = 0; i < N; i++) {
       const top = K(pick(TOPS)), pant = K(pick(PANTS)), skin = K(pick(SKIN)); this.m.torso.setColorAt(i, top); this.m.head.setColorAt(i, skin); this.m.hair.setColorAt(i, K(pick(HAIR))); for (const o of [0, 1]) { this.m.arm.setColorAt(i * 2 + o, rnd() < 2 && i % 3 ? top : skin); this.m.hand.setColorAt(i * 2 + o, skin); } this.m.bag.setColorAt(i, K(pick(['#f3efe6', '#c9a27a', '#7c1f2b', '#28466b', '#e9d9a8', '#d98088'])));
       const s = { h: .9 + rnd() * .16, bag: rnd() < .42, ph: rnd() * 6, long: rnd() < .5 };
-      if (i >= nWalk - POSTS.length && i < nWalk) { const [x, z, lv, a, look] = POSTS[i - nWalk + POSTS.length], dress = { black: ['#2a2a2e', '#1f2024'], white: ['#f1efe9', '#2a2a2e'], spritz: ['#2a2a2e', '#1f2024'], train: ['#33475f', '#26344a'], dance: ['#d9c36a', '#4b6482'] }[look] || (look[0] === '#' ? [look, '#2a2a2e'] : 0); if (dress) { this.m.torso.setColorAt(i, K(dress[0])); for (const o of [0, 1]) this.m.arm.setColorAt(i * 2 + o, K(dress[0])); } for (let k = 0; k < 2; k++) this.m.leg.setColorAt(i * 2 + k, dress ? K(dress[1]) : pant); Object.assign(s, { post: 1, lv, x, z, a, h: look === 'play' || look === 'dance' ? .74 + rnd() * .24 : .93 + rnd() * .1, bag: false, arms: { play: [-.95, -.95], dance: [-.4, -1.1], spritz: [-1.35, .05], black: [-.35, -.35], white: [-.35, -.35], plain: [-.3, -.3] }[look] || [0, 0] }); this.p.push(s); }
-      else if (i < nWalk) { for (let k = 0; k < 2; k++) this.m.leg.setColorAt(i * 2 + k, pant); s.lv = i % 5 === 4 ? 2 : rnd() < .5 ? 0 : 1; const q = this.spot(s.lv); s.x = q[0]; s.z = q[1]; s.a = rnd() * 6; s.v = .85 + rnd() * .5; s.wait = rnd() * 2; this.p.push(s); }
+      if (i >= first && i < nWalk) continue;
+      if (i < nWalk) { for (let k = 0; k < 2; k++) this.m.leg.setColorAt(i * 2 + k, pant); s.lv = i % 5 === 4 ? 2 : rnd() < .5 ? 0 : 1; const q = this.spot(s.lv); s.x = q[0]; s.z = q[1]; s.a = rnd() * 6; s.v = .85 + rnd() * .5; s.wait = rnd() * 2; this.p.push(s); }
       else { const j = i - nWalk; for (let k = 0; k < 4; k++) this.m.leg.setColorAt(nWalk * 2 + j * 4 + k, pant); this.sit(i, j, seats[j], s); }
     }
+    const DR = { black: ['#2a2a2e', '#1f2024'], white: ['#f1efe9', '#2a2a2e'], spritz: ['#2a2a2e', '#1f2024'], train: ['#33475f', '#26344a'], dance: ['#d9c36a', '#4b6482'] }; this.first = first; this.slots = Array(nPost).fill(null); this.tick = 0;
+    this.posts = POSTS.map(([x, z, lv, a, look], n) => { const d = DR[look] || (look[0] === '#' ? [look, '#2a2a2e'] : 0), skin = pick(SKIN); return { x, z, lv, a, slot: -1, top: d ? d[0] : pick(TOPS), arm: d || n % 3 ? 0 : 1, pant: d ? d[1] : pick(PANTS), skin, hair: pick(HAIR), long: rnd() < .5, h: look === 'play' || look === 'dance' ? .74 + rnd() * .24 : .93 + rnd() * .1, arms: { play: [-.95, -.95], dance: [-.4, -1.1], spritz: [-1.35, .05], black: [-.35, -.35], white: [-.35, -.35], plain: [-.3, -.3] }[look] || [0, 0] }; }); this.cast(37, 36, 1);
     this.step(0, 0);
+  }
+  cast(px, pz, lv) {                     // give the places to the workers nearest you
+    const M = this.m, K = c => new THREE.Color(c); for (const p of this.posts) p.d = Math.hypot(p.x - px, p.z - pz) + (p.lv === lv ? 0 : 22); const near = [...this.posts].sort((a, b) => a.d - b.d).slice(0, this.slots.length), keep = new Set(near); let dirty = 0;
+    this.slots.forEach((p, i) => { if (p && !keep.has(p)) { p.slot = -1; this.slots[i] = null; } }); let free = 0; for (const p of near) { if (p.slot >= 0) continue; while (this.slots[free]) free++; this.slots[free] = p; p.slot = free; const i = this.first + free, y = floorY(p.lv, p.x, p.z) + (p.arms[1] === -1.1 ? .16 : 0); dirty = 1;
+      M.torso.setColorAt(i, K(p.top)); M.head.setColorAt(i, K(p.skin)); M.hair.setColorAt(i, K(p.hair)); for (const o of [0, 1]) { M.arm.setColorAt(i * 2 + o, K(p.arm ? p.skin : p.top)); M.hand.setColorAt(i * 2 + o, K(p.skin)); M.leg.setColorAt(i * 2 + o, K(p.pant)); }
+      this.put(i, p.x, y, p.z, p.a, p.h, 0, p.long, false, p.arms); const B = mat4(p.x, y, p.z, 0, p.a, 0, p.h, p.h, p.h), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0))); }
+    if (dirty) for (const m of Object.values(M)) { m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; }
   }
   spot(lv) { const a = lv < 2 && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
   put(i, x, y, z, a, h, sw, long, bag, arms) {
@@ -91,9 +100,9 @@ class People {
     s.path = findPath(s.lv, s.x, s.z, q[0], q[1]); s.i = 0; if (s.path && s.ride) s.path.push(q); if (!s.path) { s.wait = 1; s.ride = null; }
   }
   step(dt, t, px, pz, plv) {
-    let budget = 2; const M = this.m;
+    let budget = 2; const M = this.m; if (px !== undefined && this.tick++ % 20 === 0) this.cast(px, pz, plv);
     this.p.forEach((s, i) => {
-      if (s.post) { if (s.set) return; s.set = 1; const y = floorY(s.lv, s.x, s.z) + (s.arms && s.arms[1] === -1.1 ? .16 : 0); this.put(i, s.x, y, s.z, s.a, s.h, 0, s.long, false, s.arms); const B = mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0))); return; }
+if (!s) return;
       let y = floorY(s.lv, s.x, s.z), sw = 0; s.y = s.lv !== s.yl || !dt || Math.abs(y - (s.y ?? y)) > 1 ? y : s.y + (y - s.y) * Math.min(1, dt * 9); s.yl = s.lv; if (s.lv < 2) y = s.y;
       if (s.riding) { const r = s.ride; r.h += (r.up ? 1 : -1) * dt * 1.05; const p = escAt(r.e, r.up, r.h); s.x = p[0]; s.z = p[2]; y = p[1]; s.a = Math.atan2(r.e.fx * (r.up ? 1 : -1), r.e.fz * (r.up ? 1 : -1)); if (r.up ? r.h > 12.7 : r.h < -.7) { s.lv = r.up ? 1 : 0; s.riding = false; s.ride = null; s.path = null; s.wait = 0; } }
       else if (s.wait > 0) s.wait -= dt;

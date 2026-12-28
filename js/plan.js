@@ -139,7 +139,7 @@ along(0, [3, -17.5], [3, -50.5], 18, [['Pretzel Time', 'snack', 5, 1, 9], ['The 
 // corner court, under the food court
 { const [x, z] = KC, a = 17, t = a * T8; along(0, [x - a, z - t], [x - t, z - a], 8, [['', '', 1.5], ['EB Games', 'games', 12, 1]]); along(0, [x + a, z - t], [x + a, z + t], 15.5, [['Spencer Gifts', 'edgy', 14, 1]]); along(0, [x + a, z + t], [x + t, z + a], 10, [['Lasting Impressions', 'gifts', 14]]); along(0, [x + t, z + a], [x - t, z + a], 14, [['Waldenbooks', 'books', 14]]); }
 // west wing
-along(0, [-4, 17], [-49.5, 17], 18, [['Aeropostale', 'apparel', 13, 1], ['Things Remembered', 'gifts', 7], ['KB Toys', 'toys', 10, 1], ["Gordon's Jewelers", 'jewel', 7.5], ['GNC', 'health', 8, 1]]);
+along(0, [-4, 17], [-49.5, 17], 18, [['Aeropostale', 'apparel', 13, 1], ['Things Remembered', 'gifts', 7], ['KB Toys', 'toys', 10, 1], ["Gordon's Jewelers", 'jewel', 7.5, 0, 11.4], ['GNC', 'health', 8, 1]]);
 along(0, [-54, 17], [-74, 36], 6, [['', '', .8], ['Shoe Doctor', 'shoes', 12.5, 1], ['Hollywood Nails', 'salon', 13, 1]]);
 along(0, [-89, 36], [-107, 17], 6, [['', '', .8], ['Sunglass Hut', 'optic', 11, 1], ['Perfumania', 'beauty', 13]]);
 along(0, [-111.5, 17], [-147, 17], 20, [['5-7-9', 'apparel', 13], ['The Greenery', 'rest', 22, 1]]);

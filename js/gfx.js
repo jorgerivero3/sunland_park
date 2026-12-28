@@ -184,8 +184,9 @@ function textSign(t, bg, fg, { w = 512, h = 80, font = SANS, weight = 600, size 
 class Buf { constructor(k) { this.k = k; this.n = 0; this.a = new Float32Array(1024 * k); } push(...v) { if (this.n + v.length > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } this.a.set(v, this.n); this.n += v.length; } done() { return this.a.slice(0, this.n); } }
 const chunks = new Map(); let lvl = 0, glow = 0;      // glow: 0 = lit by the bake, >0 = fixed brightness
 const KX = 55;
-let roofing = 0;                                  // roof pieces stay visible from the parking lot
+let roofing = 0, dry = 0, into = null;                                  // roof pieces stay visible from the parking lot
 function chunk(mat, x, z) {
+  if (into) { let c = into.get(mat); if (!c) into.set(mat, c = { mat, p: new Buf(3), u: new Buf(2), c: new Buf(3) }); return c; }      // the contents of one store, built while you play (dry: only marking what blocks the way)
   const q = lvl === 2 ? 130 : KX, k = mat + '|' + Math.floor((x - OX) / q) + '|' + Math.floor((z - OZ) / q) + (lvl === 2 ? '|out' : roofing ? '|roof' : mat === 'flat' || mat === 'merch' ? '|' + lvl : '');
   let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3) }); return c;
 }
@@ -196,6 +197,7 @@ function vert(c, p, u, v, col, f) {
   c.p.push(p[0], p[1], p[2]); c.u.push(u, v);
 }
 function quad(mat, a, b, c, d, col = '#ffffff', uv = [0, 0, 1, 0, 1, 1, 0, 1], f = 1, ao = 1) {
+  if (dry) return;
   col = C(col); const k = chunk(mat, a[0], a[2]), g = f * ao;    // ao darkens the two lower corners
   vert(k, a, uv[0], uv[1], col, g); vert(k, b, uv[2], uv[3], col, g); vert(k, c, uv[4], uv[5], col, f);
   vert(k, a, uv[0], uv[1], col, g); vert(k, c, uv[4], uv[5], col, f); vert(k, d, uv[6], uv[7], col, f);
@@ -204,24 +206,29 @@ const V = (F, u, y, d) => { const p = F.P(u, d); return [p[0], y, p[1]]; };
 const face = n => .8 + .12 * Math.abs(n);
 // upright panel at depth d; tile = metres per texture repeat
 function panel(F, u0, u1, y0, y1, d, col, mat = 'flat', uv, f, ao = 1) {
+  if (dry) return;
   if (typeof uv === 'number') uv = [u0 / uv, y0 / uv, u1 / uv, y0 / uv, u1 / uv, y1 / uv, u0 / uv, y1 / uv];
   quad(mat, V(F, u0, y0, d), V(F, u1, y0, d), V(F, u1, y1, d), V(F, u0, y1, d), col, uv, f ?? face(F.nz), ao);
 }
 function side(F, u, y0, y1, d0, d1, col, mat = 'flat', uv, f, ao = 1) {
+  if (dry) return;
   if (typeof uv === 'number') uv = [d0 / uv, y0 / uv, d1 / uv, y0 / uv, d1 / uv, y1 / uv, d0 / uv, y1 / uv];
   quad(mat, V(F, u, y0, d0), V(F, u, y0, d1), V(F, u, y1, d1), V(F, u, y1, d0), col, uv, f ?? face(F.nx), ao);
 }
 function flat(F, u0, u1, d0, d1, y, col, mat = 'flat', uv, f = 1) {
+  if (dry) return;
   if (typeof uv === 'number') uv = [u0 / uv, d0 / uv, u1 / uv, d0 / uv, u1 / uv, d1 / uv, u0 / uv, d1 / uv];
   quad(mat, V(F, u0, y, d0), V(F, u1, y, d0), V(F, u1, y, d1), V(F, u0, y, d1), col, uv, f);
 }
 function box(F, u0, u1, y0, y1, d0, d1, col, { mat = 'flat', uv, top = true, bot = false, ao = .72, topCol } = {}) {
+  if (dry) return;
   panel(F, u0, u1, y0, y1, d0, col, mat, uv, undefined, ao); panel(F, u0, u1, y0, y1, d1, col, mat, uv, undefined, ao);
   side(F, u0, y0, y1, d0, d1, col, mat, uv, undefined, ao); side(F, u1, y0, y1, d0, d1, col, mat, uv, undefined, ao);
   if (top) flat(F, u0, u1, d0, d1, y1, topCol || col, topCol ? 'flat' : mat, uv, 1.08); if (bot) flat(F, u0, u1, d0, d1, y0, col, mat, uv, .6);
 }
 const wbox = (x0, x1, y0, y1, z0, z1, col, o) => box(WF, x0, x1, y0, y1, -z1, -z0, col, o);
 function cyl(x, z, y0, y1, r0, r1, n, col, { mat = 'flat', cols, cap = true, uv, ao = .72, f = 1 } = {}) {
+  if (dry) return;
   for (let i = 0; i < n; i++) {
     const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), k = cols ? cols[i % cols.length] : col;
     quad(mat, [x + ca * r0, y0, z + sa * r0], [x + cb * r0, y0, z + sb * r0], [x + cb * r1, y1, z + sb * r1], [x + ca * r1, y1, z + sa * r1], k, uv ? [i / n * uv, y0, (i + 1) / n * uv, y0, (i + 1) / n * uv, y1, i / n * uv, y1] : undefined, f * (.82 + .16 * Math.cos(a - .8)), ao);
@@ -237,6 +244,7 @@ function ringBand(c, a0, y0, a1, y1, col, mat = 'flat', uv, f = 1, n = 8) {    /
   }
 }
 function beam(a, b, w, col, f = .95) {      // square bar between two points
+  if (dry) return;
   const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), up = Math.abs(d.y) > d.length() * .95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
   const s = new THREE.Vector3().crossVectors(d, up).normalize().multiplyScalar(w / 2), t = new THREE.Vector3().crossVectors(d, s).normalize().multiplyScalar(w / 2);
   const k = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => [s.x * i + t.x * j, s.y * i + t.y * j, s.z * i + t.z * j]);
