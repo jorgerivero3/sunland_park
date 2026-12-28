@@ -157,10 +157,12 @@ along(1, [21, -30.5], [21, -13.5], 17, [['American Eagle', 'apparel', 16.8, 1]])
 along(1, [5, -22.5], [5, -30.5], 15, [['Mr. Hats', 'hats', 8]]);
 // food court
 along(1, [-9, -5.5], [5, -13], 8.6, [['', '', .4], ['Hot Topic', 'edgy', 15, 1]]);
-along(1, [35, -7.5], [35, 23.5], 12, [['', '', 7.8], ['Subway', 'counter', 5.6, 1, 5.5], ['Wonderscoops', 'counter', 4.2, 0, 5.5], ['Chick-fil-A', 'counter', 7, 1, 5.5], ['Hot Dog on a Stick', 'counter', 6.4, 1, 5.5]]);
+along(1, [35, -7.5], [35, 23.5], 12, [['', '', 6.8], ['Subway', 'counter', 5.1, 1, 5.5], ['Wonderscoops', 'counter', 3.7, 0, 5.5], ['Chick-fil-A seating', 'rest', 4.4, 0, 11.5], ['Chick-fil-A', 'counter', 4.6, 1, 5.5], ['Hot Dog on a Stick', 'counter', 6.4, 1, 5.5]]);
 along(1, [31, 29.5], [-4, 29.5], 5.5, [['Vitamin World', 'health', 7.6, 1, 9], ['Villa Pizza', 'counter', 5.4, 1], ['Steakpedos', 'counter', 4.6], ['Flaming Wok', 'counter', 4.8, 1], ['', '', 2.6]]);
 // Gymboree has the whole slanted wall in this corner, and the room behind it runs on past the corner to the Subway counter
-{ const F = Frame(21, -13, 5.5 / 15.042, -14 / 15.042); add('Gymboree', 'kids', 1, F, 15.042, 6, { d: 1, poly: [[21, -13], [35, -7.5], [35, .3], [47, .3], [47, -13.55], [21.3, -13.55]], build: s => gymboree(s), mid: 10.8, side: { F: Frame(35, -7.5, 1, 0), w: 7.8, t: 0 } }); }
+{ const F = Frame(21, -13, 5.5 / 15.042, -14 / 15.042); add('Gymboree', 'kids', 1, F, 15.042, 6, { d: 1, poly: [[21, -13], [35, -7.5], [35, -.7], [47, -.7], [47, -13.55], [21.3, -13.55]], build: s => gymboree(s), mid: 10.8, side: { F: Frame(35, -7.5, 1, 0), w: 6.8, t: 0 } }); }
+// Chick-fil-A's own tables: an opening the size of a stall that goes back into a room. Which side of the counter it was on is a guess
+Object.assign(STORES.find(s => s.n === 'Chick-fil-A seating'), { build: s => diningRoom(s), back: -2.5 });
 // these two turn the corner into the entrance hall. t: tangent of half the turn, for joining the faces
 { const at = n => STORES.find(s => s.n === n), hd = at('Hot Dog on a Stick'), G = Frame(35, 23.5, 5.5 / 9.708, -8 / 9.708); hd.side = { F: G, w: 5, t: Math.tan(Math.acos(5.5 / 9.708) / 2) }; hd.build = s => cornerStand(s); hd.poly = [hd.F.P(0, 0), [35, 23.5], G.P(5, 0), G.P(5, 3), hd.F.P(0, 5.5)]; at('Vitamin World').side = { F: Frame(31, 36.5, -1, 0), w: 7, t: 1 }; }
 add('AMC Sunland Park 6', 'cinema', 1, Frame(43, 31, 1, 0), 14, 26, { d: 1 });
