@@ -51,7 +51,7 @@ function dayMat(m) { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uDay
 
 // ---- outdoor surfaces: li = lights itself, a window (and when it is lit), -, letters that light up. Each face is lit by the way it points -------
 const OUT_V = 'attribute vec3 color;attribute vec4 li;varying vec3 vP,vC;varying vec2 vU;varying vec4 vL;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vC=color;vU=uv;vL=li;gl_Position=projectionMatrix*viewMatrix*w;}';
-const POOLFN = 'uniform sampler2D uPool;uniform vec4 uPB;uniform float uNight;vec3 poolAt(vec3 p,vec3 n){vec4 q=texture2D(uPool,(p.xz+n.xz*1.4-uPB.xy)/uPB.zw);float h=p.y-q.a*8.;return q.rgb*q.rgb*2.4*uNight*(n.y>.5?1.:n.y<-.5?.25:.28+.5*smoothstep(9.5,1.5,h));}\n';
+const POOLFN = 'uniform sampler2D uPool;uniform vec4 uPB;uniform float uNight;vec3 poolAt(vec3 p,vec3 n){vec4 q=texture2D(uPool,(p.xz+n.xz*1.4-uPB.xy)/uPB.zw);float h=p.y-q.a*8.;return q.rgb*q.rgb*2.4*uNight*(n.y>.5?1.:n.y<-.5?.25:.28+.5*(1.-smoothstep(1.5,9.5,h)));}\n';
 const OUT_F = 'varying vec3 vP,vC;varying vec2 vU;varying vec4 vL;uniform vec3 uSun,uS,uA,uG;uniform float uWin;\n#ifdef MAP\nuniform sampler2D map;\n#endif\n' + POOLFN + `void main(){vec4 t=vec4(1.);
 #ifdef MAP
 t=texture2D(map,vU);
@@ -66,7 +66,7 @@ if(vL.w>.5){
 #ifdef CUT
 c=mix(c,vC*5.+vec3(.05,.16,.13),uNight);
 #else
-float k=smoothstep(.5,.2,dot(t.rgb,vec3(.3,.5,.2)));c=mix(a*max(L,vec3(.12)),vec3(1.,.93,.8)*1.12,k*uNight);
+float k=1.-smoothstep(.2,.5,dot(t.rgb,vec3(.3,.5,.2)));c=mix(a*max(L,vec3(.12)),vec3(1.,.93,.8)*1.12,k*uNight);
 #endif
 }
 gl_FragColor=vec4(c,t.a);

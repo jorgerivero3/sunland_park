@@ -118,11 +118,11 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec2 dh=normalize(d.xz+1e-5);float az=dot(dh,normalize(uSun.xz+1e-5)),w=az*.5+.5;
 vec3 c=mix(uHor,uMid,smoothstep(0.,.32,y));c=mix(c,uZen,smoothstep(.25,1.,y));
-c+=uGlow*(w*w*w*exp(-y*6.)+.22*w*exp(-y*15.));c+=uBelt*smoothstep(.2,-.9,az)*smoothstep(.0,.08,y)*smoothstep(.34,.1,y);
+c+=uGlow*(w*w*w*exp(-y*6.)+.22*w*exp(-y*15.));c+=uBelt*(1.-smoothstep(-.9,.2,az))*smoothstep(.0,.08,y)*(1.-smoothstep(.1,.34,y));
 c+=uCity*exp(-y*6.5)*(.3+.7*pow(max(0.,dot(dh,vec2(.42,.9075))),1.4));
-if(uStar>.01){vec3 p=uRot*d*95.,i=floor(p);float k=h3(i);if(k>.955){vec3 f=p-i-.5-(vec3(h3(i+1.3),h3(i+2.7),h3(i+4.1))-.5)*.6;float b=pow(h3(i+7.),5.),r=max(.05+.06*b,length(fwidth(p))*.75);c+=mix(vec3(1.,.84,.66),vec3(.74,.86,1.),h3(i+3.))*smoothstep(r,0.,length(f))*(.3+b*1.9)*uStar*smoothstep(.01,.3,y)*(.8+.2*sin(uT*(2.+k*40.)+k*99.));}}
-float s=max(dot(d,uSun),0.),sa=length(d-uSun);c+=uDisc*(pow(s,9.)*.2+pow(s,420.)*2.1+smoothstep(.026,.02,sa)*2.4);
-float ma=length(d-uMoon);if(ma<.6){vec3 r=normalize(cross(vec3(0.,1.,0.),uMoon)),q=cross(uMoon,r);vec2 mp=vec2(dot(d,r),dot(d,q))/.0195;float disc=smoothstep(1.03,.95,length(mp)),mare=n(mp*1.7+4.)*.6+n(mp*3.9+9.)*.4;c=mix(c,vec3(1.,.95,.84)*(1.15-.55*smoothstep(.42,.72,mare)),disc*uMoonK);c+=vec3(.5,.56,.68)*(exp(-ma*22.)*.16+exp(-ma*5.)*.022)*uMoonK*uStar;}
+if(uStar>.01){vec3 p=uRot*d*95.,i=floor(p);float k=h3(i);if(k>.955){vec3 f=p-i-.5-(vec3(h3(i+1.3),h3(i+2.7),h3(i+4.1))-.5)*.6;float b=pow(h3(i+7.),5.),r=max(.05+.06*b,length(fwidth(p))*.75);c+=mix(vec3(1.,.84,.66),vec3(.74,.86,1.),h3(i+3.))*(1.-smoothstep(0.,r,length(f)))*(.3+b*1.9)*uStar*smoothstep(.01,.3,y)*(.8+.2*sin(uT*(2.+k*40.)+k*99.));}}
+float s=max(dot(d,uSun),0.),sa=length(d-uSun);c+=uDisc*(pow(s,9.)*.2+pow(s,420.)*2.1+(1.-smoothstep(.02,.026,sa))*2.4);
+float ma=length(d-uMoon);if(ma<.6){vec3 r=normalize(cross(vec3(0.,1.,0.),uMoon)),q=cross(uMoon,r);vec2 mp=vec2(dot(d,r),dot(d,q))/.0195;float disc=1.-smoothstep(.95,1.03,length(mp)),mare=n(mp*1.7+4.)*.6+n(mp*3.9+9.)*.4;c=mix(c,vec3(1.,.95,.84)*(1.15-.55*smoothstep(.42,.72,mare)),disc*uMoonK);c+=vec3(.5,.56,.68)*(exp(-ma*22.)*.16+exp(-ma*5.)*.022)*uMoonK*uStar;}
 vec2 q=d.xz/(d.y+.16)*1.5+vec2(uT*.0045,uT*.0014);float k=n(q)*.5+n(q*2.3)*.3+n(q*5.1)*.2;vec3 cl=mix(uCd,uCl,clamp(w*w*1.15,0.,1.))+vec3(.1,.115,.15)*exp(-ma*3.2)*uMoonK*uStar;c=mix(c,cl,smoothstep(.56,.86,k)*.62*smoothstep(.02,.2,d.y));
 if(d.y<0.)c=mix(uHor*.95+uGlow*.2*w*w*w,uHz*vec3(.74,.72,.7),smoothstep(0.,.12,-d.y));gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>

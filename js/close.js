@@ -39,9 +39,9 @@ function stepGates(dt, snap) {
     const k0 = g.k; if (snap) g.k = want; else if (g.k !== want) g.k = want ? Math.min(1, g.k + dt * (g.k > .9 ? .3 : .52)) : Math.max(0, g.k - dt * .5);
     if (!g.sill) latch(g, want === 1 && g.k > .22); if (g.k === k0 && !snap) continue; if (g.ghost) continue; moved = true;
     const y = g.lv * H1 + g.y1, H = (g.y1 - g.y0) * g.k, i = g.i * 6; for (const q of [1, 2, 4]) P.array[(i + q) * 3 + 1] = y - H; for (const q of [0, 3, 5]) U.array[(i + q) * 2 + 1] = H;
-    if (!snap && started) { const c = g.F.P((g.u0 + g.u1) / 2, 0), n = Math.max(0, 1 - Math.hypot(c[0] - PL.x, c[1] - PL.z, (g.lv - PL.lv) * 9) / 26); rattle = Math.max(rattle, n); if (g.k === 1) Sound.puff(150, 1.1, .22, .3 * n * n); }
+    if (!snap && started) { const c = g.F.P((g.u0 + g.u1) / 2, 0), n = Math.max(0, 1 - Math.hypot(c[0] - PL.x, c[1] - PL.z, (g.lv - PL.lv) * 9) / 26); rattle = Math.max(rattle, n); if (g.k === 1) Sound.puff(150, 1.1, .24, .55 * n * n); }
   }
-  if (moved) P.needsUpdate = U.needsUpdate = true; if (rattle > 0 && (CLOSE.tick = (CLOSE.tick || 0) - dt) < 0) { CLOSE.tick = .055 + Math.random() * .03; Sound.puff(2100 + Math.random() * 1700, 2.2, .045, .05 * rattle * rattle); }
+  if (moved) P.needsUpdate = U.needsUpdate = true; if (rattle > 0 && (CLOSE.tick = (CLOSE.tick || 0) - dt) < 0) { CLOSE.tick = .055 + Math.random() * .03; Sound.puff(2100 + Math.random() * 1700, 2.2, .045, .12 * rattle * rattle); }
 }
 function gateWord(dt) {                     // you walk up to a closed store
   let g = null; if (PL.lv < 2 ? !storesOpen() || LIT.shut.value > .02 : 1) { const fx = -Math.sin(PL.yaw), fz = -Math.cos(PL.yaw); for (const q of GATES) if ((q.shut || q.sill && q.k > .9) && (q.lv === PL.lv || q.out && PL.lv === 2)) { const dx = PL.x - q.F.ox, dz = PL.z - q.F.oz, u = dx * q.F.ux + dz * q.F.uz, d = dx * q.F.nx + dz * q.F.nz - q.d, s = d > 0 ? -1 : 1; if (u > q.u0 - .3 && u < q.u1 + .3 && Math.abs(d) < 1.15 && (fx * q.F.nx + fz * q.F.nz) * s > .5) { g = q; break; } } }
