@@ -10,8 +10,8 @@ const asksWhat = s => s.cat === 'gate' ? 'What was here?' : s.d ? 'Is this right
 let BIGSPOTS = null; const bigSpots = () => BIGSPOTS = BIGSPOTS || ANCHORS.flatMap(a => [0, 1].flatMap(lv => a.fronts.map(f => ({ n: bigName(a), F: Frame(...f), w: a.w || 15, D: 1, lv, d: 1 }))));
 function spotNear() {                          // the store you are in, or else the front you are facing
   if (PL.lv > 1) return null; const n = zoneAt(PL.lv, PL.x, PL.z), hx = -Math.sin(PL.yaw), hz = -Math.cos(PL.yaw); let best = null, m = 99;
-  for (const s of STORES) if (s.lv === PL.lv && s.n === n && s.cat !== 'gate') return s;
-  for (const s of [...STORES, ...bigSpots()]) { if (s.lv !== PL.lv) continue; const F = s.F, dx = PL.x - F.ox, dz = PL.z - F.oz, u = dx * F.ux + dz * F.uz, d = -(dx * F.nx + dz * F.nz); if (u < -.2 || u > s.w + .2 || d < -.6 || d > 6 || hx * F.nx + hz * F.nz < .6) continue; const k = d + Math.abs(u - s.w / 2) * .5; if (k < m) { m = k; best = s; } } return best;
+  for (const s of STORES) if (s.lv === PL.lv && s.n === n && s.cat !== 'gate' && !(s.pod && s.in < 1)) return s;      // the ice cream stand is too shallow to be in: there you face the store behind it
+  for (const s of [...STORES, ...bigSpots()]) { if (s.lv !== PL.lv) continue; const F = s.F, dx = PL.x - F.ox, dz = PL.z - F.oz, u = dx * F.ux + dz * F.uz, d = -(dx * F.nx + dz * F.nz); if (u < -.2 || u > s.w + .2 || d < (s.pod ? 0 : -.6) || d > 6 || hx * F.nx + hz * F.nz < .6) continue; const k = d + Math.abs(u - s.w / 2) * .5; if (k < m) { m = k; best = s; } } return best;
 }
 function stepRecall(dt) {                      // only once you stop, so the button doesn't chase you down the hall
   const b = $('ask'), idle = RECALL.url && !PL.car && !PL.seat && !PL.ride && !PL.toy && !PL.train && !DOING.on && !DOING.busy && !WITH.auto && !WITH.lead && !$('sheet').classList.contains('on') && Math.hypot(PL.vx, PL.vz) < .25;
