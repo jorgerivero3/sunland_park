@@ -8,7 +8,7 @@ function xbox(F, u0, u1, y0, y1, d0, d1, col, mat, uv) {
   for (const [u, g] of [[u0, -1], [u1, 1]]) quad(mat || 'flat', V(F, u, y0, d0), V(F, u, y0, d1), V(F, u, y1, d1), V(F, u, y1, d0), C(col), cu);
   quad('flat', V(F, u0, y1, d0), V(F, u1, y1, d0), V(F, u1, y1, d1), V(F, u0, y1, d1), C(col)); quad('flat', V(F, u0, y0, d0), V(F, u1, y0, d0), V(F, u1, y0, d1), V(F, u0, y0, d1), C(col)); glow = 0;
 }
-const SKIN_W = { Sears: ['#ffffff', 'tile'], JCPenney: ['#d2ae8d', 'flat'], "Mervyn's": ['#e2cdae', 'flat'], Dillard: ['#dcb79c', 'flat'], AMC: ['#ffffff', 'tile'] };
+const SKIN_W = { Sears: [SEARSWALL, 'flat'], JCPenney: ['#d2ae8d', 'flat'], "Mervyn's": ['#e2cdae', 'flat'], Dillard: ['#dcb79c', 'flat'], AMC: ['#ffffff', 'tile'] };
 function shellWalls() {
   lvl = 2; const n = OUTLINE.length;
   for (let i = 0; i < n; i++) {
@@ -21,13 +21,14 @@ function shellWalls() {
     for (const [s, e, D] of holes) { wall(u, s, base, h); wall(s, e, D.lv * H1 + (D.lv ? UC - H1 : LC), h); u = e; portal(F, s, e, D, who, h); } wall(u, E, base, h);
     // plinth, reveals and cornice, stopped at the doors
     const strip = (y0, y1, out, c, m, v) => { let u = -.4 - out; for (const [s, e] of [...holes.map(h => [h[0] - 1.4, h[1] + 1.4]), [E + out, 0]]) { if (s > u) xbox(F, u, s, y0, y1, d - out, d + .05, c, m, v); u = e; } };
-    xbox(F, -.4 - .3, E + .3, h - .55, h, d - .3, d + .3, mat === 'tile' ? '#e6cdb6' : '#efe0cb'); if (L > 9) { strip(base, Math.max(gy(0), gy(L)) + .9, .12, '#d9b09a', 'tile', 3); if (h > 14 && h !== 15.4 && who !== 'AMC') xbox(F, -.4, E, h - 3.4, h - 3.1, d - .08, d, '#a9694f'); }
-    if (L > 34 && mat === 'flat') for (let k = 1; k < L / 12 - .5; k++) { const v = k * L / Math.round(L / 12); if (!holes.some(([s, e]) => v > s - 7.4 && v < e + 7.4)) xbox(F, v - .55, v + .55, base, h - .55, d - .45, d, '#f2d9c8', 'tile', 3); }
+    xbox(F, -.4 - .3, E + .3, h - .55, h, d - .3, d + .3, who === 'Sears' ? '#cbb999' : mat === 'tile' ? '#e6cdb6' : '#efe0cb'); if (L > 9 && who !== 'Sears') { strip(base, Math.max(gy(0), gy(L)) + .9, .12, '#d9b09a', 'tile', 3); if (h > 14 && h !== 15.4 && who !== 'AMC') xbox(F, -.4, E, h - 3.4, h - 3.1, d - .08, d, '#a9694f'); }
+    if (L > 34 && mat === 'flat' && who !== 'Sears') for (let k = 1; k < L / 12 - .5; k++) { const v = k * L / Math.round(L / 12); if (!holes.some(([s, e]) => v > s - 7.4 && v < e + 7.4)) xbox(F, v - .55, v + .55, base, h - .55, d - .45, d, '#f2d9c8', 'tile', 3); }
   }
 }
 const _xs = {}; const board = (t, bg, fg, o) => _xs[t + bg] || (_xs[t + bg] = textSign(t, bg, fg, { w: 1024, h: 150, size: .82, ...o }));
 function portal(F, s, e, D, who, h) {        // what frames each set of doors
   const y = D.lv * H1, m = (s + e) / 2, name = { Dillard: "Dillard's", AMC: '' }[who] ?? who, top = y + (D.lv ? UC - H1 : LC);
+  if (who === 'Sears') return;      // js/sears.js
   if (D.main && D.lv) { foodFront(F, s, e); return; }
   if (D.main) {
     const W = (e - s) / 2 + 5.5, T = Math.max(h, y + 9.4) + 1.6; for (const g of [-1, 1]) { const a = m + g * ((e - s) / 2 + .3), b = m + g * W; xbox(F, Math.min(a, b), Math.max(a, b), y - .6, T, -2.6, 0, '#ffffff', 'tile', 5); }
@@ -139,7 +140,7 @@ function outdoors(scene) {
   // islands: lamps, palms, yucca
   isles.forEach(([c], i) => { const y = ground(...c); if (i % 5 === 0 && !posts.includes(c)) { palm(c[0], c[1], y - .3, 1.55); block(2, rect(c[0] - .5, c[0] + .5, c[1] - .5, c[1] + .5)); } else if (i % 2 && !posts.includes(c)) yucca(c[0], c[1], y); }); lotLamps(posts);
   for (const [x, z] of posts) { const y = ground(x, z); cyl(x, z, y, y + .8, .3, .3, 10, '#cfc6b6'); cyl(x, z, y + .8, y + 9.5, .09, .07, 6, '#6b6660', { cap: false }); wbox(x - 1.5, x + 1.5, y + 9.4, y + 9.52, z - .05, z + .05, '#6b6660'); for (const g of [-1, 1]) wbox(x + g * 1.5 - .4, x + g * 1.5 + .4, y + 9.25, y + 9.45, z - .22, z + .22, '#59554f', { bot: true }); block(2, rect(x - .5, x + .5, z - .5, z + .5)); }
-  forecourts(scene); lvl = 2;
+  forecourts(scene); searsOutside(); lvl = 2;
   // the walk along the building: planters, benches, bins beside the doors
   for (const D of DOORS) { const F = D.F, a = -3.4, b = D.w + 3.4; for (const u of [a, b]) for (const d of [6.4]) { const [x, z] = F.P(u, d), y = ground(x, z); if (!canStand(2, x, z)) continue; cyl(x, z, y - .2, y + .62, .95, 1.05, 12, '#e2cdb8'); cyl(x, z, y + .6, y + .63, .95, .95, 12, '#5c4331'); shrub(x, z, y + .5, .8); if (D.main && !(D.lv === 0 && u === b)) palm(x, z, y, 1.7); block(2, rect(x - 1.1, x + 1.1, z - 1.1, z + 1.1)); } if (D.w > 5) { const [x, z] = F.P(D.w + 6.5, 3); if (canStand(2, x, z)) bench(x, z, 2, Math.atan2(-F.nx, -F.nz)); const [p, q] = F.P(-5.6, 2.6); if (canStand(2, p, q)) { urnBin(p, q, 2); } } }
   lvl = 2; for (let i = 0; i < SITE.length; i++) { const a = SITE[i], b = SITE[(i + 1) % SITE.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let u = 6; u < L - 4; u += 9.5) { const x = a[0] + (b[0] - a[0]) * u / L, z = a[1] + (b[1] - a[1]) * u / L, m = [x + (-60 - x) * -.035, z + (-50 - z) * -.035], y = ground(...m); if (m[0] > 60 && m[1] < -196) continue; if (rnd() < .3) palm(m[0], m[1], y - .3, 1.8); else if (rnd() < .6) yucca(m[0], m[1], y); else shrub(m[0], m[1], y, 1.1); } }

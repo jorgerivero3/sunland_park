@@ -52,20 +52,35 @@ function tentFixtures(c, a, y0, hy, lamps) {      // same measures as tent()
     if (lamps) { const p = on(.85), q = [p[0] + x * .1, p[1] - .52, p[2] + z * .1]; beam(p, [p[0], p[1] - .2, p[2]], .05, CAN); spot([p[0], p[1] - .16, p[2]], q, .1); }
   }
 }
-function searsFixtures(a) {              // dark bars, and under them by turns a rail with spotlights and a row of tubes
-  const x0 = -216, x1 = -162, z = 10, E = UC + 1.3, T = UC + 3; lvl = 1; roofing = 1;
-  for (const g of [-1, 1]) { for (let x = x0; x <= x1; x += 1.125) beam([x, E - .05, z + g * 3], [x, T - .05, z], .09, SEARSBAR, 1); for (const [o, y, w] of [[2.95, E, .15], [1.5, (E + T) / 2 - .05, .08]]) for (let x = x0; x < x1; x += 6) beam([x, y, z + g * o], [x + 6, y, z + g * o], w, SEARSBAR, 1); }
-  for (let x = x0; x < x1; x += 6) beam([x, T - .1, z], [x + 6, T - .1, z], .16, SEARSBAR, 1);
-  roofing = 0; shop = a.sid;             // these go off with the store
+function searsSkylight() {               // the long one over the escalators: deep white sides, dark bars, a glass gable at the far end
+  const [x0, x1, z] = SEARSKY, E = UC + SEARSUP[0], T = UC + SEARSUP[1], G = (a, b, c, d) => quad('glaze', a, b, c, d, '#ffffff', [0, 0, 2, 0, 2, 1, 0, 1]); lvl = 1; roofing = 1;
+  glow = 1.3; for (const g of [-1, 1]) for (let x = x0; x < x1; x += 5) G([x, E, z + g * 3], [x + 5, E, z + g * 3], [x + 5, T, z], [x, T, z]); G([x0, UC + .5, z - 3], [x0, UC + .5, z + 3], [x0, E, z + 3], [x0, E, z - 3]); G([x0, E, z - 3], [x0, E, z + 3], [x0, T, z], [x0, T, z]); glow = 0;
+  quad('flat', [x0, UC, z - 3], [x0, UC, z + 3], [x0, UC + .5, z + 3], [x0, UC + .5, z - 3], CREAM2); quad('flat', [x1, UC, z - 3], [x1, UC, z + 3], [x1, E, z + 3], [x1, E, z - 3], CREAM2); quad('flat', [x1, E, z - 3], [x1, E, z + 3], [x1, T, z], [x1, T, z], CREAM2);
+  roofing = 0; shop = ANCHORS.find(a => a.n === 'Sears').sid; for (const g of [-1, 1]) for (let x = x0; x < x1; x += 5) quad('flat', [x, UC, z + g * 3], [x + 5, UC, z + g * 3], [x + 5, E, z + g * 3], [x, E, z + g * 3], '#f7f3ea', undefined, g > 0 ? 1.1 : 1); shop = -1;
+}
+function searsFixtures(a) {              // under the bars, by turns a rail with spotlights and a row of tubes
+  const [x0, x1, z] = SEARSKY, E = UC + SEARSUP[0], T = UC + SEARSUP[1]; lvl = 1; roofing = 1; const n = Math.round((x1 - x0) / 1.125);
+  for (const g of [-1, 1]) { for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n; beam([x, E - .05, z + g * 3], [x, T - .05, z], .09, SEARSBAR, 1); if (k % 2 === 0) beam([x, E - .32, z + g * 2.93], [x, E - .05, z + g * 2.7], .05, SEARSBAR, 1); } for (const [o, y, w] of [[2.95, E, .17], [1.5, (E + T) / 2 - .05, .08]]) for (let x = x0; x < x1; x += 6) beam([x, y, z + g * o], [x + 6, y, z + g * o], w, SEARSBAR, 1); }
+  for (let x = x0; x < x1; x += 6) beam([x, T - .1, z], [x + 6, T - .1, z], .18, SEARSBAR, 1);
+  for (let o = -3; o <= 3; o += 1) beam([x0 + .06, UC + .5, z + o], [x0 + .06, T - Math.abs(o) / 3 * (T - E), z + o], .08, SEARSBAR, 1); for (const y of [UC + .5, UC + 1.3, E]) beam([x0 + .06, y, z - 3], [x0 + .06, y, z + 3], .1, SEARSBAR, 1);
+  roofing = 0; shop = a.sid;             // from here on, everything goes off with the store
+  for (const g of [-1, 1]) {
+    const Z = (p, q) => [Math.min(z + g * p, z + g * q), Math.max(z + g * p, z + g * q)];
+    for (let x = x0; x < x1; x += 6) { wbox(x, x + 6, UC - .34, UC + .02, ...Z(3, 3.5), CREAM, { bot: true, ao: 1 }); wbox(x, x + 6, UC - .34, UC, ...Z(4.7, 5.1), CREAM, { bot: true, ao: 1 }); }      // the ceiling comes down in two beams on either side
+    for (let x = x0 + 1.6, k = 0; x < x1 - 1; x += 2.4, k++) { if (k % 4 === 3) { wbox(x - .5, x + .5, UC - .03, UC - .01, ...Z(3.95, 4.2), '#8f897e', { bot: true }); for (const q of [-.28, 0, .28]) wbox(x + q - .1, x + q + .1, UC - .04, UC - .02, ...Z(4, 4.15), PIT, { bot: true }); } else spot([x, UC - .01, z + g * 4.1], [x + .04, UC - .2, z + g * 4.03], .1); }
+    for (let x = x0 + 9; x < x1; x += 15) { cylRing(x, UC + 1.35, z + g * 2.985, .13, g); }
+  }
   for (let x = x0 + 3, k = 0; x < x1 - 1; x += 4, k++) {
     const y = UC + .12; if (k % 2) { wbox(x - .16, x + .16, y, y + .14, z - 3, z + 3, '#e9e5db', { bot: true }); glow = 1.35; for (let q = -2.8; q < 2.7; q += 1.4) flat(WF, x - .11, x + .11, -z + q + .04, -z + q + 1.36, y - .012, '#ffe9b0'); glow = 0; }
     else { wbox(x - .05, x + .05, y, y + .12, z - 3, z + 3, '#e9e5db', { bot: true }); for (const q of [-2.1, 0, 2.1]) { beam([x, y, z + q], [x, y - .1, z + q], .04, CAN); spot([x + .05, y - .1, z + q], [x - .14, y - .3, z + q * 1.04], .085); } }
   }
   shop = -1;
 }
+function cylRing(x, y, z, r, g) { for (const [k, c, o] of [[1, '#a9a59b', .004], [.62, PIT, .012]]) for (const h of [-1, 1]) quad('flat', [x - r * k, y, z - g * o], [x - r * k * .5, y + h * r * k * .87, z - g * o], [x + r * k * .5, y + h * r * k * .87, z - g * o], [x + r * k, y, z - g * o], c); }      // a small round grille on the white sides
+function bandLamps(c, a, n) { for (let i = 0; i < 8 * n; i++) { const an = Math.floor(i / n) / 8 * 6.2832, o = ((i % n + .5) / n - .5) * 2 * a * T8, x = Math.cos(an), z = Math.sin(an), P = (r, y) => [c[0] + x * r - z * o, y, c[1] + z * r + x * o]; spot(P(a, UC + 1.36), P(a - .24, UC + 1.28), .07); } }      // small ones on the band under a tent
 function roofFixtures() {
   lvl = 1; roofing = 1; SKYLIGHTS.forEach(ridgeFixtures); domeFixtures(CC); tentFixtures(DC, 15, UC + 1.9, 1.4, true);
-  for (let i = 0; i < 16; i++) { const m = i >> 1, an = m / 8 * 6.2832, o = (i % 2 ? 1 : -1) * 15.1 * T8 * .5, x = Math.cos(an), z = Math.sin(an), P = (r, y) => [DC[0] + x * r - z * o, y, DC[1] + z * r + x * o]; spot(P(15.1, UC + 1.36), P(14.86, UC + 1.28), .07); }      // small ones on the band under the big tent
+  tentFixtures(SC, 8.3, UC + 1.9, 1, true); bandLamps(DC, 15.1, 2); bandLamps(SC, 8.4, 1);
   for (const c of FOOD.oc) tentFixtures(c, FOOD.a - .3, UC + FOOD.up + 1.45, -.45); roofing = 0;
   searsFixtures(ANCHORS.find(a => a.n === 'Sears'));
 }
