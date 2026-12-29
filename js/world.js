@@ -156,10 +156,10 @@ function tent(c, a, y0, y1, hy = 1.4, white) {           // stretched-fabric roo
   lvl = 1; const N = 32, st = 6, prof = t => y0 + (y1 - y0) * Math.pow(t, 1.45); glow = 1; cloth = 1; const oc = (an, r) => { const q = ((an + .3927) % .7854 + .7854) % .7854 - .3927; return r * (1 + (1 / Math.cos(q) - 1) * Math.min(1, r / a)); };
   for (let i = 0; i < N; i++) for (let k = 0; k < st; k++) {
     const p = (ii, kk) => { const an = ii / N * 6.2832, t = kk / st, r = oc(an, a * (1 - t) + .15); return [c[0] + Math.cos(an) * r, prof(t), c[1] + Math.sin(an) * r]; };
-    const v = (white ? 1.75 + .5 * k / st : 1.05 + .6 * k / st) * (i % 4 === 0 && !white ? .93 : 1) * (.94 + .1 * Math.cos(i / N * 6.28 - 2)); quad('flat', p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1), [v, v * .97, v * (white ? .93 : .89)], undefined, 1); if (white && i % 2 === 0 && k < st - 1) { const A = p(i, k), B = p(i, k + 1); beam([A[0], A[1] - .02, A[2]], [B[0], B[1] - .02, B[2]], .035, '#d5d1c8', 1); }
+    const v = (white ? 1.75 + .5 * k / st : 1.05 + .6 * k / st) * (i % 4 === 0 && !white ? .93 : 1) * (.94 + .1 * Math.cos(i / N * 6.28 - 2)); quad('flat', p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1), [v, v * .97, v * (white ? .93 : .89)], undefined, 1); if ((white ? i % 2 === 0 : i % 2) && k < st - 1) { const A = p(i, k), B = p(i, k + 1); beam([A[0], A[1] - .02, A[2]], [B[0], B[1] - .02, B[2]], .035, '#d5d1c8', 1); }
   }
   glow = 0; cloth = 0; const hub = [c[0], y0 + hy, c[1]]; for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, r = a / Math.cos(.3927); beam([c[0] + Math.cos(an) * r, y0 + .05, c[1] + Math.sin(an) * r], hub, .13, '#cfc8bd', 1); const pt = t => [c[0] + Math.cos(an) * oc(an, a * (1 - t) + .1), prof(t) - .12, c[1] + Math.sin(an) * oc(an, a * (1 - t) + .1)]; for (let k = 0; k < 5; k++) beam(pt(k / 5), pt((k + 1) / 5), .15, '#ddd5c8', 1.1); }
-  beam(hub, [c[0], y1, c[1]], .22, '#cfc8bd', 1); for (let i = 0; i < 6; i++) { const an = i * 1.047; box(WF, hub[0] + Math.cos(an) * .7 - .09, hub[0] + Math.cos(an) * .7 + .09, hub[1] - .22, hub[1], -hub[2] - Math.sin(an) * .7 - .09, -hub[2] - Math.sin(an) * .7 + .09, '#e8e2d6', { bot: true }); }
+  beam(hub, [c[0], y1, c[1]], .22, '#cfc8bd', 1);
 }
 function dome(c) {                      // ribs, glazing, timber panels, glazed lantern
   lvl = 1; const seg = [[11.4, UC + 1.9, 7.6, UC + 5, 'glaze', 1.3], [7.6, UC + 5, 3.9, UC + 7.1, 'flat', 0], [3.9, UC + 7.1, .3, UC + 8.3, 'glaze', 1.35]];
@@ -270,7 +270,7 @@ function buildWorld() {
   for (const lv of [0, 1]) { lvl = lv; const m = 'marble' + lv; for (const [p, , h] of PUB[lv]) { const s = PITS.filter(q => q.lv === lv && inPoly(q.p[4][0], q.p[4][1], p)); surface(p, s.length ? s.map(q => q.hole) : lv ? h.map(i => VOIDS[i].p) : [], lv * H1, STONE, m); } for (const h of HALLS) surface(h.p, [], lv * H1, STONE, m); }
   lvl = 0; for (const [p, , h] of PUB[0]) surface(p, h.map(i => VOIDS[i].p), LC, '#efe2d1', 'flat', .98); for (const h of HALLS) surface(h.p, [], LC, '#efe2d1', 'flat', .98);
   lvl = 1; const [r0, r1, r2, r3, r4, hC, hD, hF] = CEIL_HOLES; PUB[1].forEach(([p], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [r0], []][i], UC, CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC, CREAM, 'flat', .9);
-  roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); dome(CC); tent(DC, 15, UC + 1.9, UC + 11.5); roofing = 0; foodRoof(); lamps(); coffers();
+  roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); dome(CC); tent(DC, 15, UC + 1.9, UC + 11.5); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
   VOIDS.forEach(v => railing(v.p, v.gaps || v.esc, undefined, v.low)); sunkenFloors();
   STORES.forEach(store); ANCHORS.forEach(anchorStore); walls(); DOORS.forEach(doors);
   
