@@ -69,9 +69,11 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 ## Files
 
 - `index.html`: page, styles and menu
+- `share.jpg`, `apple-touch-icon.png`: the picture people see when a link to the mall is shared (the main entrance at dusk, taken in the game), and the icon on a phone's home screen. The tags are at the top of `index.html`; if the site moves, change the picture's address there
 - `js/plan.js`: floor plan, stores, doors and parking lots
 - `js/gfx.js`: textures, lighting and drawing helpers
 - `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
+- `js/roof.js`: what hangs in the skylights: glazing bars, lattice, spotlights and the hubs of the tents
 - `js/goods.js`, `js/shops.js`, `js/fit.js`, `js/feature.js`: what every store sells, how it is laid out, and the loader that builds a store when you get near it. The stock, signs and prices are made up
 - `js/pods.js`: the glass shops hanging over the two big courts, Mr. Hats among them
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original

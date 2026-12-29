@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cleanName } from './_names.js';
 
 export const CAP = 30;                         // players in one mall
-const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8, WELLS = 3, LOOKS = 1 << 18, GEARS = 2 ** 46;
+const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8, WELLS = 3, LOOKS = 1 << 18, GEARS = 2 ** 47;
 const LOW = [-34000, -1000, -49000, 0, -629, 0, 0], HIGH = [33500, 3000, 20000, 3, 629, 6, 399999], DAY = 1440000, SPOTS = 12000;   // cm: x y z, floor, turn x100, pose, and which car, machine or person
 export const CLOSE = { bad: 4000, moved: 4001, away: 4002, full: 4003, busy: 4004 };
 

@@ -22,10 +22,10 @@ test('players see each other arrive, move, wave and leave', async () => {
   a.ws.close(); await wait(60); assert.equal(b.seen.size, 0); b.ws.close(); await wait(60); assert.equal(S.mall.rooms.size, 0); assert.equal(S.mall.ips.size, 0); S.stop();
 });
 test('a new look reaches the others', async () => {
-  const S = await serve(), a = await player(S.url, { n: 'Ana', c: 1 }), b = await player(S.url, { n: 'Beto' }); await wait(50); const look = 262143, gear = 2 ** 46 - 1;
+  const S = await serve(), a = await player(S.url, { n: 'Ana', c: 1 }), b = await player(S.url, { n: 'Beto' }); await wait(50); const look = 262143, gear = 2 ** 47 - 1;
   for (const m of [{ c: 6, l: look, g: gear }, { c: 8, l: 5 }, { c: 1, l: 262144 }, { c: -1, l: 5 }, { l: 5 }, { c: 1, l: '5' }, { c: 2, l: 7 }]) a.send({ t: 'c', ...m }); await wait(60);
   assert.deepEqual(b.got.filter(m => m.t === 'c').map(m => m.p.slice(0, 4)), [[a.me.id, 'Ana', 6, look]]); assert.equal(a.got.filter(m => m.t === 'c').length, 0); const c = await player(S.url); assert.deepEqual(c.seen.get(a.me.id).slice(2, 4), [6, look], 'whoever comes later sees it too');
-  assert.equal(b.got.filter(m => m.t === 'c')[0].p[5], gear, 'and what they have on from the stores'); assert.equal(c.seen.get(a.me.id)[5], gear); await wait(330); a.send({ t: 'c', c: 6, l: look, g: 2 ** 46 }); await wait(40); assert.equal(b.got.filter(m => m.t === 'c').at(-1).p[5], 0, 'a number that means nothing is nothing'); S.stop();
+  assert.equal(b.got.filter(m => m.t === 'c')[0].p[5], gear, 'and what they have on from the stores'); assert.equal(c.seen.get(a.me.id)[5], gear); await wait(330); a.send({ t: 'c', c: 6, l: look, g: 2 ** 47 }); await wait(40); assert.equal(b.got.filter(m => m.t === 'c').at(-1).p[5], 0, 'a number that means nothing is nothing'); S.stop();
 });
 const lines = b64 => { const b = Buffer.from(b64 || '', 'base64'), L = []; for (let i = 0; i < b.length; i += 4) { const v = b.readUInt32LE(i), q = [((v >>> 20) - 2400) / 10, ((v >>> 8 & 4095) - 2050) / 10, v >> 1 & 1]; v & 1 ? L.at(-1).push(q) : L.push([q]); } return L; }, ride = async (p, pts, y = 0, lv = 0) => { for (const [x, z] of pts) { p.go([x, y, z, lv, 0, 5, 3]); await wait(12); } };
 test('the shine a floor machine leaves is there for whoever comes later, until noon', async () => {
