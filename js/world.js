@@ -228,6 +228,9 @@ function anchorStore(a) {
     surface(a.p, lv ? [voidP] : [], y + .004, a.tone, 'floor2'); surface(a.p, lv ? (sears ? [rect(SEARSKY[0], SEARSKY[1], 7, 13)] : []) : [voidP], y + (lv ? UC - H1 : LC), '#ede6da', 'flat', .85);
     const inside = (x, z, m = 0) => { let c = false; const p = a.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; if (!c || !m) return c; return inside(x - m, z) && inside(x + m, z) && inside(x, z - m) && inside(x, z + m); };
     for (const [v, ax] of a.aisles) { const l0 = ax === 'z' ? bx[2] : bx[0], l1 = ax === 'z' ? bx[3] : bx[1]; for (let t = l0; t < l1; t += 2) { const t2 = Math.min(l1, t + 2), m = (t + t2) / 2, p = ax === 'z' ? [v, m] : [m, v]; if (!inside(...p, 2.6) || (sears && lv && ax === 'x' && p[0] > -215 && p[0] < -163)) continue; if (ax === 'z') flat(WF, v - 1.8, v + 1.8, -t2, -t, y + .012, '#ffffff', 'marbleflat', 6); else flat(WF, t, t2, -v - 1.8, -v + 1.8, y + .013, '#ffffff', 'marbleflat', 6); } }
+    if (!lv) for (const D of mine) if (D.tip) {      // marble from doors in a corner over to the path
+      const [, z] = D.F.P(0, 0), g = -D.F.nz, r = (x0, x1, a, b) => { const p = z + g * a, q = z + g * b; flat(WF, x0, x1, -Math.max(p, q), -Math.min(p, q), y + .016, '#ffffff', 'marbleflat', 6); }; r(-180, -174, 0, 8); r(-181.8, -180, .9, 8);
+    }
     // walls
     const n = a.p.length; for (let i = 0; i < n; i++) {
       const p = a.p[i], q = a.p[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]); let nx = (q[1] - p[1]) / L, nz = -(q[0] - p[0]) / L; const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (inside(mx + nx, mz + nz)) { nx = -nx; nz = -nz; }

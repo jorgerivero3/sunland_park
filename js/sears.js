@@ -1,16 +1,17 @@
 // The outside of Sears, from photographs taken in the lot in 2018. The store is a square standing on its corner. A corner of dark glass rises at
-// each point, under a pitched glass roof that falls back toward the middle, with a plain frame and a tall dark opening next to it for the doors.
-const SEARSWALL = '#d8c7ab', SEARSGLASS = '#26323d', SEARSROOF = '#3f5161', SEARSMULL = '#5a6772', SEARSTIPS = [[-177, -54, 0, 1, 40], [-234, 3, 1, 0, 52], [-177, 60, 0, -1, 40]];      // the point, which way is in, how far the glass roof runs
+// each point, under a pitched glass roof that falls back toward the middle, with a plain frame and a tall dark opening next to it.
+const SEARSWALL = '#d8c7ab', SEARSGLASS = '#26323d', SEARSROOF = '#3f5161', SEARSMULL = '#5a6772', SEARSTIPS = [[-177, -54, 0, 1, 40, 1], [-234, 3, 1, 0, 52, 0], [-177, 60, 0, -1, 40, 1]];      // the point, which way is in, how far the glass roof runs, whether the doors are under it
 const PROW = { w: 4, top: 19.8, low: 14.7, pitch: .45, pier: 7.4, door: 6 };
 const outQuad = (a, b, c, d, col, lit = 0) => { glow = 1; pane = lit; quad('flat', a, b, c, d, col); glow = pane = 0; };
-function searsProw([x, z, ix, iz, L]) {
-  const { w, top, low, pitch } = PROW, k = (top - low) / L, P = (t, o, y) => [x + ix * t - iz * o, y, z + iz * t + ix * o], ridge = t => top - k * t, roof = (t, o) => ridge(t) - pitch * Math.abs(o), g0 = ground(x - ix, z - iz) - .5, out = 1.15;
+function searsProw([x, z, ix, iz, L, door]) {
+  const { w, top, low, pitch } = PROW, k = (top - low) / L, P = (t, o, y) => [x + ix * t - iz * o, y, z + iz * t + ix * o], ridge = t => top - k * t, roof = (t, o) => ridge(t) - pitch * Math.abs(o), g0 = ground(x - ix, z - iz) - .5, out = 1.15, OPEN = 3, HEAD = 3.9, foot = s => door && s < OPEN - .01 ? HEAD : g0;      // with doors, the glass stops overhead and you walk in under the point
   for (const g of [-1, 1]) {
     // upright glass on both sides of the point. s: along the point's own axis, which is also how far off it the wall has got
     const wall = (s, y, d = 0) => P(s - out - d, g * s, y), n = 4, H = s => roof(s - out, s) - .05;
-    for (let i = 0; i < n; i++) { const a = w * i / n, b = w * (i + 1) / n; outQuad(wall(a, g0), wall(b, g0), wall(b, H(b)), wall(a, H(a)), SEARSGLASS, 100); }
-    for (let i = 0; i <= n; i++) { const s = w * i / n; beam(wall(s, g0, .04), wall(s, H(s), .04), i ? .09 : .2, SEARSMULL, 1); }
-    for (let y = 1.5; y < top - 1; y += 1.5) { const e = Math.min(w, (top + k * out - .05 - y) / (k + pitch)); if (e > .2) beam(wall(0, g0 + y, .04), wall(e, g0 + y, .04), .07, SEARSMULL, 1); }
+    for (let i = 0; i < n; i++) { const a = w * i / n, b = w * (i + 1) / n; outQuad(wall(a, foot(a)), wall(b, foot(a)), wall(b, H(b)), wall(a, H(a)), SEARSGLASS, 100); }
+    for (let i = 0; i <= n; i++) { const s = w * i / n; beam(wall(s, foot(s), .04), wall(s, H(s), .04), i ? .09 : .2, SEARSMULL, 1); }
+    for (let y = 1.5; y < top - 1; y += 1.5) { const e = Math.min(w, (top + k * out - .05 - y) / (k + pitch)), s0 = g0 + y < foot(0) ? OPEN : 0; if (e > .2) beam(wall(s0, g0 + y, .04), wall(e, g0 + y, .04), .07, SEARSMULL, 1); }
+    if (door) { beam(wall(0, HEAD, .04), wall(OPEN, HEAD, .04), .26, SEARSMULL, 1); outQuad(P(-out, 0, HEAD), P(w - out, g * w, HEAD), P(w + .5, g * w, HEAD), P(w + .5, 0, HEAD), '#cbb999'); lvl = 2; glow = 1.2; for (const [t, o] of [[1.6, 1], [3, 1], [3, 2.6]]) { const c = P(t, g * o, HEAD - .02); quad('flat', ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [c[0] + a * .17, c[1], c[2] + b * .17]), '#fff2d6'); } glow = 0; }
     beam(wall(0, H(0), .02), wall(w, H(w), .02), .2, SEARSMULL, 1);
     outQuad(P(w - out, g * w, 12), P(w + .6, g * w, 12), P(w + .6, g * w, roof(w, w)), P(w - out, g * w, roof(w, w)), SEARSWALL);
     // the pitched roof: a triangle over the point, then a long strip, on a plain curb
@@ -20,7 +21,8 @@ function searsProw([x, z, ix, iz, L]) {
   }
   beam(P(-out, 0, ridge(-out) + .02), P(L, 0, ridge(L) + .02), .18, SEARSMULL, 1);
   outQuad(P(L, -w, 11), P(L, w, 11), P(L, w, roof(L, w)), P(L, -w, roof(L, w)), SEARSWALL); outQuad(P(L, -w, roof(L, w)), P(L, w, roof(L, w)), P(L, 0, ridge(L)), P(L, 0, ridge(L)), SEARSWALL);
-  block(2, [[P(-1.6, 0, 0)], [P(w - 1, w + .6, 0)], [P(w + 1, w, 0)], [P(w + 1, -w, 0)], [P(w - 1, -w - .6, 0)]].map(([p]) => [p[0], p[2]]));
+  if (door) for (const g of [-1, 1]) block(2, [P(OPEN - out - .2, g * OPEN, 0), P(OPEN - out + .3, g * (OPEN - .1), 0), P(w + 1, g * (w - .6), 0), P(w + 1, g * (w + 1), 0), P(w - out - .2, g * (w + .4), 0)].map(p => [p[0], p[2]]));
+  else block(2, [[P(-1.6, 0, 0)], [P(w - 1, w + .6, 0)], [P(w + 1, w, 0)], [P(w + 1, -w, 0)], [P(w - 1, -w - .6, 0)]].map(([p]) => [p[0], p[2]]));
 }
 function searsPortal(F, u, dir, door) {     // u: where the point is along the wall. dir: which way the wall runs from it
   const at = (a, b) => [Math.min(u + dir * a, u + dir * b), Math.max(u + dir * a, u + dir * b)], bx = (a, b, y0, y1, d0, col = SEARSWALL) => xbox(F, ...at(a, b), y0, y1, d0, -.3, col), a = PROW.pier, b = a + PROW.door, g = ground(...F.P(u + dir * a, -1)), y0 = door ? LC + .1 : g - .4, y1 = 12.1;
@@ -35,13 +37,14 @@ function searsLetters() {                   // slanted capitals with a pale line
 }
 function searsOutside() {
   lvl = 2; SEARSTIPS.forEach(searsProw); const [N, W, S] = SEARSTIPS, sign = searsLetters();
-  for (const [A, B, nx, nz, doorA, doorB] of [[N, W, R, R, 1, 1], [W, S, R, -R, 0, 1]]) {      // the two long walls that face the lots, from left to right as you face them
+  for (const [A, B, nx, nz, doorA, doorB] of [[N, W, R, R, 0, 1], [W, S, R, -R, 0, 0]]) {      // the two long walls that face the lots, from left to right as you face them
     const F = Frame(A[0], A[1], nx, nz), L = Math.hypot(B[0] - A[0], B[1] - A[1]), e = PROW.pier + PROW.door + 1.6; searsPortal(F, 0, 1, doorA); searsPortal(F, L, -1, doorB); lvl = 2;
     for (let i = 0; i < 5; i++) xbox(F, e, L - e, 9.9 + i * .29, 10.05 + i * .29, -.56, -.38, '#c4b08d');
     const w = 10.4, h = w / sign.a, m = L * .51, y = 11.75; glow = neon = 1; panel(F, m - w / 2, m + w / 2, y, y + h, -.47, '#ffffff', 'sign', sign.uv, 1); glow = neon = 0; SIGNAGE.push([F, m, y + h / 2, w, h, [1, .93, .8], .8]);
     const u = f => 14 + f * (L - 28), gy = v => ground(...F.P(v, -1.5));      // f: from the left, as you face the wall
     for (const [a, b] of [[.36, .47], [.5, .62]]) { const p = u(a), q = u(b), g = gy(p); for (let v = p; v < q - .1; v += .8) { xbox(F, v, v + .78, g - .3, g + 1.15 + .12 * Math.sin(v * 5), -2.3 - .08 * Math.sin(v * 3), -1, Math.round(v / .8) % 2 ? '#3d5733' : '#46623a'); } block(2, F.poly(p, q, -2.5, 0)); }
     { const v = u(.74), g = gy(v); xbox(F, v - .62, v + .62, g - .2, g + 2.3, -.5, -.38, '#a99a80'); xbox(F, v - .52, v + .52, g, g + 2.2, -.54, -.4, '#efece4'); xbox(F, v + .34, v + .42, g + 1, g + 1.08, -.62, -.5, '#777b7e'); }
+    { const [p, q] = A === W ? [-2.7, 4.9] : [L - 4.9, L + 2.7], g = gy(A === W ? 1 : L - 1); xbox(F, p, q, g - .5, g + .55, -2.7, -.85, '#a9694f'); for (let v = p + .2; v < q - .5; v += .75) xbox(F, v, v + .73, g + .5, g + 1.05 + .1 * Math.sin(v * 4), -2.5, -1, Math.round(v / .75) % 2 ? '#3d5733' : '#46623a'); block(2, F.poly(p, q, -2.8, 0)); }      // the planter around the west point
     for (const [f, r, t] of [[.03, 1.1, 2.6], [.12, 1.5, 2.9], [.27, .8, 1.9], [.9, 1.4, 2.8]]) { const [x, z] = F.P(u(f), -3.2); if (canStand(2, x, z)) ballTree(x, z, r, t); } lvl = 2;
   }
 }
