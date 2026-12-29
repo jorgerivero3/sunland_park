@@ -15,13 +15,21 @@ Pick a name and a look and walk in: everyone in the same mall sees each other. A
 
 People can do a few things together: go for a walk across the mall, high five (both have to raise a hand), hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group. The menu says what each person is up to, and tapping a name takes you to them.
 
-The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored. Names are checked on the server. The one thing it keeps is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
+The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored, apart from corrections they choose to send (below). Names are checked on the server. The one thing it keeps about play is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
 
 **Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself.
 
 **Check it.** Open `/live-check.html` on the site. Eight pretend players join a mall of their own and report whether they can see each other. `/api/check` runs the same test from Vercel and answers in JSON; with Redis attached, half its players come in through a second server.
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
+
+## Corrections
+
+Stop in front of a store, or in one, and a small button asks whether it is right. A store whose spot is a guess asks "Was this here?" and a closed shutter asks "What was here?". The map offers the same for any store you pick, and the menu has a button for anything else, wherever you are standing. Nothing in the mall changes by itself.
+
+Answers are kept in Redis, with the name the player gave and no address. Each browser has one answer per storefront, so sending again replaces it. Previews keep theirs apart from the live site.
+
+To read them, set `NOTES_KEY` (12 characters or more) in the Vercel project's environment variables, redeploy, and open `/notes.html`. Without it answers are still collected, but nobody can read them. On your own computer: `NOTES_KEY=something-long npm run dev`.
 
 ## In the stores
 
@@ -56,7 +64,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 ## Controls
 
 - Phone: left thumb walks, right thumb looks around, tap the button to use what's in front of you.
-- Computer: W A S D to walk, drag or click to look, E for the button, F to take a bite, Escape to stop, Shift to hurry, M for the map, Q to wave.
+- Computer: W A S D to walk, drag or click to look, E for the button, F to take a bite, R to correct a store, Escape to stop, Shift to hurry, M for the map, Q to wave.
 
 ## Files
 
@@ -88,8 +96,10 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/polish.js`: the floor machines, riding along on one, and the shine they leave
 - `js/walkers.js`: the morning walkers, waving, small talk and high fives
 - `js/stroll.js`: walking across the mall with somebody
+- `js/recall.js`: "Is this right?", the button and the form
+- `notes.html`: the private list of what people sent
 - `js/live.js`: other players, name tags, waving and invite links
-- `api/`: the live server
+- `api/`: the live server, and `api/notes.js` for corrections
 - `js/main.js`: camera, controls, map and menu
 
 ## Accuracy
