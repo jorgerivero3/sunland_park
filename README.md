@@ -42,6 +42,14 @@ Walk into any open store and the button at the bottom offers something that fits
 
 What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
 
+## A quince
+
+Moda Allettante has six quince dresses, tiaras, and a choice of who walks with you: the chambelán de honor, or two or four couples of chambelanes and damas as well. The tuxes take their vests and ties, and the damas their gowns, from the color of the dress. The court waits outside the store and then follows wherever you go inside the mall: in pairs through the halls, one behind the other on an escalator, beside the door of a small store, around you when you sit down. Outdoors, in a car or on the train you go alone, and they join you when you are back. Take the dress off under "Change your look" and they wave goodbye.
+
+You see yourself from behind; the button under the hand (V on a keyboard) switches to your own eyes. Everybody else sees the whole group. A friend in a tuxedo who walks with you takes the place of the chambelán de honor. At most 36 people of all courts are drawn at once, 18 on a phone, the nearest first.
+
+It is all in `js/quince.js` (who they are in `HOMBRES` and `DAMAS`, how many in `COURTS`, where each one walks in `courtPlace`). The dress itself is `gownModel` in `js/gear.js`.
+
 ## After hours
 
 The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
@@ -64,7 +72,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 ## Controls
 
 - Phone: left thumb walks, right thumb looks around, tap the button to use what's in front of you.
-- Computer: W A S D to walk, drag or click to look, E for the button, F to take a bite, R to correct a store, Escape to stop, Shift to hurry, M for the map, Q to wave.
+- Computer: W A S D to walk, drag or click to look, E for the button, F to take a bite, R to correct a store, Escape to stop, Shift to hurry, M for the map, Q to wave, V to switch the view in a quince dress.
 
 ## Files
 
@@ -99,6 +107,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/polish.js`: the floor machines, riding along on one, and the shine they leave
 - `js/walkers.js`: the morning walkers, waving, small talk and high fives
 - `js/stroll.js`: walking across the mall with somebody
+- `js/quince.js`: the quince dress's court of chambelanes and damas
 - `js/recall.js`: "Is this right?", the button and the form
 - `notes.html`: the private list of what people sent
 - `js/live.js`: other players, name tags, waving and invite links

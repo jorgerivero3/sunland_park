@@ -11,7 +11,7 @@ const ago = () => performance.now();
 function myState() {                           // whole centimetres: x y z, floor, facing, pose (0 up, 1 seated, 2 car, 3 train, 4 ride, 5 floor machine, 6 on the back of one), car
   let x = PL.x, y = PL.y, z = PL.z, a = PL.yaw + Math.PI, pose = 0, car = 0;
   if (PL.car) { const c = PL.car; pose = 2; x = c.x; z = c.z; y = ground(x, z); a = c.a; car = c.t * 20 + Math.max(0, CARCOL.indexOf(c.c)); } else if (PL.train === 'ride') { pose = 3; y = TY; a = TRAIN.cars[4].rotation.y; }
-  else if (POL.me) { const m = POL.me; pose = 5; x = m.x; z = m.z; y = m.lv * H1; a = m.a; car = m.k; } else if (POL.back) { const o = LIVE.others.get(POL.back); pose = 6; a = o ? o.a : a; car = tagOf(POL.back); } else if (PL.toy) { pose = 4; y = PL.toy.y0; } else { if (PL.seat) { pose = 1; a = PL.seat[3] + Math.PI; } else if (inStep()) a = WITH.a; car = strollCode(); }
+  else if (POL.me) { const m = POL.me; pose = 5; x = m.x; z = m.z; y = m.lv * H1; a = m.a; car = m.k; } else if (POL.back) { const o = LIVE.others.get(POL.back); pose = 6; a = o ? o.a : a; car = tagOf(POL.back); } else if (PL.toy) { pose = 4; y = PL.toy.y0; } else { if (PL.seat) { pose = 1; a = PL.seat[3] + Math.PI; } else if (inStep() || courtSeen()) a = WITH.a; car = strollCode(); }
   return [x * 100, y * 100, z * 100, PL.lv, (a - Math.floor(a / 6.283185) * 6.283185) * 100, pose, car].map(Math.round);
 }
 function liveStart() { if (!LIVE.url) return; LIVE.on = true; LIVE.tries = 0; LIVE.key = LIVE.key || randomWord(32); dial(); }
