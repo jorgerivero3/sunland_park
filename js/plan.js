@@ -120,7 +120,7 @@ const PUB = [
   ],
   [   // upper
     [rect(3, 23, -149, -92), 'North wing', [7, 9, 10]], [diamond, "Dillard's court", [8]], [rect(5, 21, -36, -13), 'North wing', [6]],
-    [foodPoly, 'Food court', [5]], [foodHall, 'Food court entrance', []], [rect(-47.6, -11, -2, 17), 'West wing', [3, 4]], [centerUp, 'Center court', [2, 11]], [rect(-147, -111, -2, 17), 'West wing', [0, 1]], [rect(20.5, 44, -154, -150), 'Northeast entrance', []],
+    [foodPoly, 'Food court', [5]], [foodHall, 'Food court entrance', []], [rect(-47.6, -11, -2, 17), 'West wing', [3, 4]], [centerUp, 'Center court', [2, 11]], [rect(-147, -111, -2, 17), 'West wing', [0, 1]],
   ],
 ];
 const pub = [new Uint8Array(GW * GH), new Uint8Array(GW * GH)];       // 1 = public corridor or court
@@ -196,7 +196,7 @@ for (const [n, cat, c, a, q] of [['Mr. Hats', 'hats', DC, 11.2, [-1, 1]], ['Cell
 // F faces out of the building. z = the zone you walk into.
 const DOORS = [
   { n: 'Food court entrance', z: 'Food court entrance', F: Frame(43, 46, 0, 1), w: 12, lv: 1, main: 1 }, { n: 'Main entrance', z: 'Main entrance', F: Frame(-118, -22, 0, -1), w: 6, lv: 0, main: 1 },
-  { n: 'Northwest entrance', z: 'Northwest entrance', F: Frame(-30, -150, -1, 0), w: 4, lv: 0 }, { n: 'Northeast entrance', z: 'Northeast entrance', F: Frame(44, -154, 1, 0), w: 4, lv: 1 },
+  { n: 'Northwest entrance', z: 'Northwest entrance', F: Frame(-30, -150, -1, 0), w: 4, lv: 0 },
   { n: 'JCPenney, west doors', z: 'JCPenney', F: Frame(-92, -60, -1, 0), w: 8, lv: 0, s: 'JCPenney' },
   { n: "Mervyn's, west doors", z: "Mervyn's", F: Frame(-115, 64, -1, 0), w: 8, lv: 0, s: "Mervyn's" }, { n: "Mervyn's, east doors", z: "Mervyn's", F: Frame(-47, 56, 1, 0), w: 8, lv: 1, s: "Mervyn's" },
   { n: "Dillard's Women, west doors", z: "Dillard's Women", F: Frame(-46, -174, -1, 0), w: 8, lv: 0, s: "Dillard's" }, { n: "Dillard's Women, east doors", z: "Dillard's Women", F: Frame(70, -182, 1, 0), w: 8, lv: 1, s: "Dillard's" },

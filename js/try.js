@@ -6,7 +6,7 @@ function openPanel(title, say, build, o = {}) {
 }
 function closePanel(taken) { if (!DOING.on) return; DOING.on = false; $('shop').inert = true; document.body.classList.remove('shopping'); if (document.activeElement && $('shop').contains(document.activeElement)) document.activeElement.blur(); const e = DOING.end; DOING.end = null; if (e) e(taken); if (HANDS.it && !HANDS.it.food) dropThing(); }
 const tapWord = t => TOUCH ? t : t.replace(/^Tap/, 'Click'), sayShop = t => { $('shopsay').textContent = t; $('shopsay').hidden = !t; }, el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
-function stopFun() { if (DOING.busy) { const b = DOING.busy; DOING.busy = null; b.stop(); } closePanel(); if (ME.on) closeLook(); if (HANDS.it && !HANDS.it.food) dropThing(); }      // you left, by map or by door
+function stopFun() { WITH.auto = false; WITH.P = null; if (WITH.lead) partWays(); if (DOING.busy) { const b = DOING.busy; DOING.busy = null; b.stop(); } closePanel(); if (ME.on) closeLook(); if (HANDS.it && !HANDS.it.food) dropThing(); }      // you left, by map or by door
 function stepShop(dt) {
   if (DOING.on || DOING.k) { DOING.k = Math.max(0, Math.min(1, DOING.k + (DOING.on ? dt / .35 : -dt / .3))); if (!DOING.k) cam.clearViewOffset(); } if (DOING.on && DOING.at) { const [x, y, z] = DOING.at, dx = x - PL.x, dz = z - PL.z, yaw = Math.atan2(-dx, -dz), q = Math.min(1, dt * 6); PL.yaw += Math.atan2(Math.sin(yaw - PL.yaw), Math.cos(yaw - PL.yaw)) * q; PL.pitch += (Math.atan2(y - PL.y - 1.68, Math.hypot(dx, dz)) - PL.pitch) * q; }
   if (DOING.busy && DOING.busy.step) DOING.busy.step(dt); if (DOING.on && DOING.step) DOING.step(dt); stepHands(dt);
