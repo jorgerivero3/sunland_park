@@ -225,7 +225,7 @@ function anchorStore(a) {
     });
     shop = a.sid; open(lv, a.p.map(p => [p[0] + Math.sign((bx[0] + bx[1]) / 2 - p[0]) * .5, p[1] + Math.sign((bx[2] + bx[3]) / 2 - p[1]) * .5]), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n);
     // floor: carpet with tiled aisles; ceiling with light strips
-    surface(a.p, lv ? [voidP] : [], y + .004, a.tone, 'floor2'); surface(a.p, lv ? (sears ? [rect(-216, -162, 7, 13)] : []) : [voidP], y + (lv ? UC - H1 : LC), '#ede6da', 'flat', .85);
+    surface(a.p, lv ? [voidP] : [], y + .004, a.tone, 'floor2'); surface(a.p, lv ? (sears ? [rect(SEARSKY[0], SEARSKY[1], 7, 13)] : []) : [voidP], y + (lv ? UC - H1 : LC), '#ede6da', 'flat', .85);
     const inside = (x, z, m = 0) => { let c = false; const p = a.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; if (!c || !m) return c; return inside(x - m, z) && inside(x + m, z) && inside(x, z - m) && inside(x, z + m); };
     for (const [v, ax] of a.aisles) { const l0 = ax === 'z' ? bx[2] : bx[0], l1 = ax === 'z' ? bx[3] : bx[1]; for (let t = l0; t < l1; t += 2) { const t2 = Math.min(l1, t + 2), m = (t + t2) / 2, p = ax === 'z' ? [v, m] : [m, v]; if (!inside(...p, 2.6) || (sears && lv && ax === 'x' && p[0] > -215 && p[0] < -163)) continue; if (ax === 'z') flat(WF, v - 1.8, v + 1.8, -t2, -t, y + .012, '#ffffff', 'marbleflat', 6); else flat(WF, t, t2, -v - 1.8, -v + 1.8, y + .013, '#ffffff', 'marbleflat', 6); } }
     // walls
@@ -239,10 +239,10 @@ function anchorStore(a) {
     furnish(a, lv, y, H, bx, inside, (x, z, hu, hd) => a.fronts.some(([fx, fz, nx, nz]) => { const c = Frame(fx, fz, nx, nz).P(w / 2, 2); return Math.hypot(Math.max(0, Math.abs(x - c[0]) - hu), Math.max(0, Math.abs(z - c[1]) - hd)) < 5.2; }) || (sears && Math.abs(z - sz) - hd < 5.4 && (lv || x < -158)) || (x + hu > voidP[0][0] - 2.6 && x - hu < voidP[1][0] + 3.4 && z + hd > voidP[0][1] - 1.5 && z - hd < voidP[2][1] + 1.5) || mine.some(d => { const c = d.F.P(d.w / 2, -3); return Math.hypot(Math.max(0, Math.abs(x - c[0]) - hu), Math.max(0, Math.abs(z - c[1]) - hd)) < 5; }));
     glow = 1.25; for (let x = bx[0] + 4; x < bx[1] - 2; x += 5) for (let z = bx[2] + 4; z < bx[3] - 2; z += 5) if (inside(x, z, 1) && !(sears && Math.abs(z - sz) < 5) && (lv || !inPoly(x + .6, z, voidP) && !inPoly(x - .6, z, voidP))) flat(WF, x - .6, x + .6, -z - .3, -z + .3, y + (lv ? UC - H1 : LC) - .01, '#fff6e4'); glow = 0;
   }
-  shop = -1; block(1, voidP); railing(voidP, [a.esc[0] + 12, a.esc[1]]); if (sears) { lvl = 1; roofing = 1; glow = 1.3; for (const g of [-1, 1]) for (let x = -216; x < -162; x += 4.5) quad('glaze', [x, UC + 1.3, sz + g * 3], [x + 4.5, UC + 1.3, sz + g * 3], [x + 4.5, UC + 3, sz], [x, UC + 3, sz], '#ffffff', [0, 0, 2, 0, 2, 1, 0, 1]); glow = 0; for (const g of [7, 13]) panel(Frame(-216, g, 0, -1), 0, 54, UC, UC + 1.3, 0, CREAM); for (const x of [-216, -162]) quad('flat', [x, UC, 7], [x, UC, 13], [x, UC + 3, 13], [x, UC + 3, 7], CREAM2);  roofing = 0; }
+  shop = -1; block(1, voidP); railing(voidP, [a.esc[0] + 12, a.esc[1]]); if (sears) searsSkylight();
 }
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-const CEIL_HOLES = [...SKYLIGHTS.map(([a, b, c, ax]) => ax === 'x' ? rect(a, b, c - 6.4, c + 6.4) : rect(c - 6.4, c + 6.4, a, b)), oct(CC[0], CC[1], 12.8), oct(DC[0], DC[1], 16.4), FOOD.T[0]];
+const CEIL_HOLES = [...SKYLIGHTS.map(([a, b, c, ax]) => ax === 'x' ? rect(a, b, c - 6.4, c + 6.4) : rect(c - 6.4, c + 6.4, a, b)), oct(CC[0], CC[1], 12.8), oct(DC[0], DC[1], 16.4), FOOD.T[0], oct(SC[0], SC[1], 9)];
 function lamps() {                        // recessed lights wherever there is flat ceiling over public floor
   for (const lv of [0, 1]) for (let x = -146; x < 44; x += 3.3) for (let z = -154; z < 46; z += 3.3) { const ok = (a, b) => { const i = gi(x + a, z + b); return i >= 0 && pub[lv][i]; }; if (!ok(.8, .8) || !ok(-.8, -.8) || !ok(.8, -.8) || !ok(-.8, .8)) continue; if ((lv ? CEIL_HOLES : VOIDS.map(v => v.p)).some(p => inPoly(x, z, p) || inPoly(x + .6, z, p) || inPoly(x - .6, z, p) || inPoly(x, z + .6, p) || inPoly(x, z - .6, p))) continue; if (lv && z > 30 && x > 30) continue; lvl = lv; glow = 1.4; cylDisc(x, z, (lv ? UC : LC) - .015, .13); glow = 0; }
 }
@@ -269,8 +269,8 @@ function buildWorld() {
   const upper = p => VOIDS.filter(v => v.p.every(q => inPoly(q[0], q[1], p))).map(v => v.p);
   for (const lv of [0, 1]) { lvl = lv; const m = 'marble' + lv; for (const [p, , h] of PUB[lv]) { const s = PITS.filter(q => q.lv === lv && inPoly(q.p[4][0], q.p[4][1], p)); surface(p, s.length ? s.map(q => q.hole) : lv ? h.map(i => VOIDS[i].p) : [], lv * H1, STONE, m); } for (const h of HALLS) surface(h.p, [], lv * H1, STONE, m); }
   lvl = 0; for (const [p, , h] of PUB[0]) surface(p, h.map(i => VOIDS[i].p), LC, '#efe2d1', 'flat', .98); for (const h of HALLS) surface(h.p, [], LC, '#efe2d1', 'flat', .98);
-  lvl = 1; const [r0, r1, r2, r3, r4, hC, hD, hF] = CEIL_HOLES; PUB[1].forEach(([p], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [r0], []][i], UC, CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC, CREAM, 'flat', .9);
-  roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); dome(CC); tent(DC, 15, UC + 1.9, UC + 11.5); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
+  lvl = 1; const [r1, r2, r3, r4, hC, hD, hF, hS] = CEIL_HOLES; PUB[1].forEach(([p], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [hS], []][i], UC, CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC, CREAM, 'flat', .9);
+  roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); courtCeiling(SC, 9, 8.4); dome(CC); tent(DC, 15, UC + 1.9, UC + 11.5); tent(SC, 8.3, UC + 1.9, UC + 7.6, 1); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
   VOIDS.forEach(v => railing(v.p, v.gaps || v.esc, undefined, v.low)); sunkenFloors();
   STORES.forEach(store); ANCHORS.forEach(anchorStore); walls(); DOORS.forEach(doors);
   

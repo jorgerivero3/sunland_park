@@ -62,7 +62,7 @@ function Frame(ox, oz, nx, nz) {
 const WF = Frame(0, 0, 0, -1);        // world frame: u = x, d = -z
 
 // ---- public space ---------------------------------------------------------------------------
-const CC = [-72, 16], DC = [13, -64], FC = [12, 8], KC = [10, 6];      // center court, Dillard's court, food court, corner court below it
+const CC = [-72, 16], DC = [13, -64], SC = [-129.5, 7.5], FC = [12, 8], KC = [10, 6];      // center court, Dillard's court, the court outside Sears, food court, corner court below it
 // Order and angles follow the directory; the halls are as broad as people who walked them remember.
 const diamond = [[3, -92], [23, -92], [40, -71.5], [40, -56.5], [21, -36], [5, -36], [-16, -56.5], [-16, -71.5]];
 const foodPoly = [[5, -13], [21, -13], [35, -7.5], [35, 23.5], [31, 29.5], [-4, 29.5], [-11, 25], [-11, -2], [-9, -5.5]];
@@ -201,7 +201,8 @@ const DOORS = [
   { n: "Mervyn's, west doors", z: "Mervyn's", F: Frame(-115, 64, -1, 0), w: 8, lv: 0, s: "Mervyn's" }, { n: "Mervyn's, east doors", z: "Mervyn's", F: Frame(-47, 56, 1, 0), w: 8, lv: 1, s: "Mervyn's" },
   { n: "Dillard's Women, west doors", z: "Dillard's Women", F: Frame(-46, -174, -1, 0), w: 8, lv: 0, s: "Dillard's" }, { n: "Dillard's Women, east doors", z: "Dillard's Women", F: Frame(70, -182, 1, 0), w: 8, lv: 1, s: "Dillard's" },
   { n: "Dillard's Men, east doors", z: "Dillard's Men", F: Frame(95, -68, 1, 0), w: 8, lv: 1, s: "Dillard's" },
-  { n: 'Sears, north doors', z: 'Sears', F: Frame(-208.33, -22.67, -R, -R), w: 8, lv: 0, s: 'Sears' }, { n: 'Sears, south doors', z: 'Sears', F: Frame(-202.67, 34.33, -R, R), w: 8, lv: 0, s: 'Sears' },
+  { n: 'Sears, north doors', z: 'Sears', F: Frame(-186.475, -44.525, -R, -R), w: 6, lv: 0, s: 'Sears' }, { n: 'Sears, south doors', z: 'Sears', F: Frame(-182.233, 54.767, -R, R), w: 6, lv: 0, s: 'Sears' },
+  { n: 'Sears, west doors', z: 'Sears', F: Frame(-228.767, -2.233, -R, -R), w: 6, lv: 0, s: 'Sears' },      // beside the glass corners, as in the photographs
 ].map(d => ({ ...d, o: d.w > 5 ? 3.6 : 2.4 }));
 // esc = where the up escalator starts; it climbs 12 m to the east
 const ANCHORS = [

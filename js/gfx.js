@@ -14,7 +14,8 @@ function blur(a, r) {                  // one box pass each way; call three time
   for (let x = 0; x < GW; x++) { let s = 0; for (let y = -r; y < GH; y++) { if (y + r < GH) s += _tmp[(y + r) * GW + x]; if (y - r - 1 >= 0) s -= _tmp[(y - r - 1) * GW + x]; if (y >= 0) a[y * GW + x] = s * k; } }
 }
 const paint = (a, pts, v) => fillPoly(pts, i => { a[i] = v; });
-const SKYLIGHTS = [[-145.5, -112.5, 7.5, 'x'], [-46, -13, 7.5, 'x'], [-147.5, -94, 13, 'z'], [-34.5, -14.5, 13, 'z'], [-109.5, -87, 7.5, 'x']];   // ridge skylights: from, to, centre, axis
+const SKYLIGHTS = [[-46, -13, 7.5, 'x'], [-147.5, -94, 13, 'z'], [-34.5, -14.5, 13, 'z'], [-109.5, -87, 7.5, 'x']];   // ridge skylights: from, to, centre, axis
+const SEARSKY = [-222, -162, 10, 'x'], SEARSUP = [2.1, 3.55];      // the one inside Sears, and how far its eaves and ridge are above the ceiling
 
 // the part of a store that goes dark with it. The first step inside a front is still lit by the hall
 function dimPolys(s) { if (s.p) return [s.p]; if (s.pod) { const n = s.poly.length, c = s.poly.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); return [s.poly.map(p => [c[0] + (p[0] - c[0]) * .84, c[1] + (p[1] - c[1]) * .84])]; } if (s.side && s.cat === 'counter') return [s.F.poly(0, s.w, .9, s.D), s.side.F.poly(0, s.side.w, .9, 3)]; return [s.poly || s.F.poly(0, s.w, .9, s.D)]; }
@@ -31,7 +32,7 @@ function bakeLight() {
   const strip = (s, w) => s[3] === 'x' ? rect(s[0], s[1], s[2] - w, s[2] + w) : rect(s[2] - w, s[2] + w, s[0], s[1]);
   for (const s of SKYLIGHTS) paint(SKY[1], strip(s, 4.2), 1);
   paint(SKY[1], oct(CC[0], CC[1], 12), 1.1); paint(SKY[1], oct(DC[0], DC[1], 15), 1.1);
-  for (const c of FOOD.oc) paint(SKY[1], oct(c[0], c[1], FOOD.a - .6), 1.12); paint(SKY[1], rect(-216, -162, 7, 13), .8);
+  for (const c of FOOD.oc) paint(SKY[1], oct(c[0], c[1], FOOD.a - .6), 1.12); paint(SKY[1], rect(SEARSKY[0], SEARSKY[1], 7, 13), .8); paint(SKY[1], oct(SC[0], SC[1], 8.2), 1.1);
   for (const v of VOIDS) paint(SKY[0], v.p, v.esc ? .55 : .8);
   for (const d of DOORS) paint(SKY[d.lv], d.F.poly(0, d.w, -5, 0), 1.15); for (const a of ANCHORS) paint(SKY[0], escHole(a), .35);
   for (let i = 0; i < 3; i++) { blur(SKY[1], 11); blur(SKY[0], 9); }
