@@ -5,7 +5,9 @@ const ESC = [   // bottom point, travel direction going up, 12 m run. one: a sin
 ].map(e => ({ ...e, rx: -e.fz, rz: e.fx, L: 12 }));
 const escY = h => Math.max(0, Math.min(1, (h - 1.25) / 9.5)) * H1;
 const escAt = (e, up, h) => { const o = e.one ? 0 : up ? 1 : -1; return [e.x + e.fx * h + e.rx * o, escY(h), e.z + e.fz * h + e.rz * o]; };
-for (const e of ESC) { const q = (h, o) => [e.x + e.fx * h + e.rx * o, e.z + e.fz * h + e.rz * o]; const w = e.one ? 1 : 1.95, l = e.one ? 5.4 : 12.6; block(0, [q(.5, -w), q(l, -w), q(l, w), q(.5, w)]); }
+const escBlock = e => { const q = (h, o) => [e.x + e.fx * h + e.rx * o, e.z + e.fz * h + e.rz * o]; const w = e.one ? 1 : 1.95, l = e.one || e.store ? 5.4 : 12.6;      // past that there is room to walk underneath
+  block(0, [q(.5, -w), q(l, -w), q(l, w), q(.5, w)]); };
+ESC.filter(e => !e.store).forEach(escBlock);      // the department stores block theirs once their floor is laid out
 const HORSE = [13, -75.4];
 
 function escalatorShell(e) {
@@ -83,7 +85,7 @@ class People {
     this.step(0, 0);
   }
   cast(px, pz, lv) {                     // give the places to the workers nearest you
-    const M = this.m, K = c => new THREE.Color(c); for (const p of this.posts) p.d = Math.hypot(p.x - px, p.z - pz) + (p.lv === lv ? 0 : 22); const near = this.posts.filter(p => this.shift(p) && !inClear(p)).sort((a, b) => a.d - b.d).slice(0, this.slots.length), keep = new Set(near); let dirty = 0;
+    const M = this.m, K = c => new THREE.Color(c); for (const p of this.posts) p.d = Math.hypot(p.x - px, p.z - pz) + (p.lv === lv ? 0 : 22); const near = this.posts.filter(p => this.shift(p) && !p.close && !inClear(p)).sort((a, b) => a.d - b.d).slice(0, this.slots.length), keep = new Set(near); let dirty = 0;
     this.slots.forEach((p, i) => { if (p && !keep.has(p)) { p.slot = -1; this.slots[i] = null; } }); let free = 0; for (const p of near) { if (p.slot >= 0) continue; while (this.slots[free]) free++; this.slots[free] = p; p.slot = free; const i = this.first + free, y = floorY(p.lv, p.x, p.z) + (p.arms[1] === -1.1 ? .16 : 0); dirty = 1;
       M.torso.setColorAt(i, K(p.top)); M.head.setColorAt(i, K(p.skin)); M.hair.setColorAt(i, K(p.hair)); for (const o of [0, 1]) { M.arm.setColorAt(i * 2 + o, K(p.arm ? p.skin : p.top)); M.hand.setColorAt(i * 2 + o, K(p.skin)); M.leg.setColorAt(i * 2 + o, K(p.pant)); }
       this.put(i, p.x, y, p.z, p.a, p.h, 0, p.long, false, p.arms); const B = mat4(p.x, y, p.z, 0, p.a, 0, p.h, p.h, p.h), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0))); }
@@ -110,7 +112,9 @@ class People {
     s.path = findPath(s.lv, s.x, s.z, q[0], q[1]); s.i = 0; if (s.path && s.ride) s.path.push(q); if (!s.path) { s.wait = 1; s.ride = null; }
   }
   step(dt, t, px, pz, plv) {
-    let budget = 2; const M = this.m; if (px !== undefined && this.tick++ % 20 === 0) this.cast(px, pz, plv);
+    let budget = 2; const M = this.m; const near = p => plv === p.lv && Math.hypot(p.x - px, p.z - pz) < .42;      // so close that you'd see the inside of them: out of sight until you step back
+    let recast = false; for (const p of this.slots) if (p && near(p)) recast = p.close = true; for (const p of this.posts) if (p.close && !near(p)) { p.close = false; recast = true; }
+    if (px !== undefined && (this.tick++ % 20 === 0 || recast)) this.cast(px, pz, plv);
     this.p.forEach((s, i) => {
 if (!s || s.off) return;
       let y = floorY(s.lv, s.x, s.z), sw = 0, hi = 0; s.y = s.lv !== s.yl || !dt || Math.abs(y - (s.y ?? y)) > 1 ? y : s.y + (y - s.y) * Math.min(1, dt * 9); s.yl = s.lv; if (s.lv < 2) y = s.y;
@@ -119,7 +123,7 @@ if (!s || s.off) return;
       else if (s.wait > 0) { s.wait -= dt; if (s.coin) atWell(s, dt); }
       else if (!s.path) { if (budget-- > 0) this.retarget(s); }
       else { const g = s.path[s.i]; if (!g) { if (s.ride) { s.riding = true; s.ride.h = s.ride.up ? -.5 : 12.5; } else if (s.door) { s.lv = s.lv === 2 ? s.door.lv : 2; s.door = s.path = null; } else if (s.going && s.lv === 2) this.gone(s, i); else { s.path = null; s.wait = s.coin ? 22 + rnd() * 12 : 2 + rnd() * 9; } if (s.off) return; } else { let dx = g[0] - s.x, dz = g[1] - s.z, d = Math.hypot(dx, dz), v = s.v; if (plv === s.lv) { const qx = px - s.x, qz = pz - s.z, q = Math.hypot(qx, qz); if (q < 1.5 && qx * dx + qz * dz > 0) v *= Math.max(0, (q - .7) / .8); } if (d < .3) s.i++; else { s.x += dx / d * v * dt; s.z += dz / d * v * dt; const w = Math.atan2(dx, dz); let e = w - s.a; e = Math.atan2(Math.sin(e), Math.cos(e)); s.a += e * Math.min(1, dt * 6); s.ph += dt * v * 5.2; sw = Math.sin(s.ph) * .5 * v / s.v; } } }
-      this.put(i, s.x, y + Math.abs(sw) * -.03, s.z, s.a, s.h, sw, s.long, s.bag, hi ? [-hi * (2.65 + Math.sin(t * 12 + i) * .24), -.06] : s.coin && s.coin.t > .3 && s.coin.t < 1.25 ? [-.06, -1.15] : undefined); const B = mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0, sw * (o ? 1 : -1)))); if (CLEAR.on && inClear(s)) this.hide(i, [i * 2, i * 2 + 1]);
+      this.put(i, s.x, y + Math.abs(sw) * -.03, s.z, s.a, s.h, sw, s.long, s.bag, hi ? [-hi * (2.65 + Math.sin(t * 12 + i) * .24), -.06] : s.coin && s.coin.t > .3 && s.coin.t < 1.25 ? [-.06, -1.15] : undefined); const B = mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0, sw * (o ? 1 : -1)))); if (CLEAR.on && inClear(s) || near(s)) this.hide(i, [i * 2, i * 2 + 1]);
     });
     for (const k in M) M[k].instanceMatrix.needsUpdate = true;
   }

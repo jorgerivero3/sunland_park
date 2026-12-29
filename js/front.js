@@ -19,7 +19,7 @@ function waterWall(G, L) {                  // glass cubes lit from behind, wate
   const y = H1, T = y + 7.6, W = '#f6f0e4', tile = ['#ffffff', 'tile', 4]; lvl = 2;
   glow = 1.12; for (let u = .3; u < L - .4; u += 2.6) { const v = Math.min(L - .3, u + 2.6); for (let h = y + .3; h < T - .1; h += 2.44) { const t = Math.min(T, h + 2.44), k = .74 + .3 * (1 - Math.abs((h - y) / 7.6 - .4)) * (1 - .35 * Math.abs((u - .3) / L - .45)); panel(G, u, v, h, t, -.56, '#a3c9b6', 'block', [u / .84, h / .84, v / .84, h / .84, v / .84, t / .84, u / .84, t / .84], k); } } glow = 0;
   for (const u of [.12, L - .3]) xbox(G, u, u + .18, y, T + .15, -.68, -.38, W); xbox(G, .12, L - .12, T, T + .16, -.78, -.38, W);
-  xbox(G, 0, L, y - .6, y + .56, -2.75, -2.4, ...tile); for (const u of [0, L - .35]) xbox(G, u, u + .35, y - .6, y + .56, -2.42, -.4, ...tile); glow = 1; flat(G, .3, L - .3, -2.42, -.4, y + .14, '#4f8f8a'); glow = 0;
+  xbox(G, 0, L, y - .6, y + .56, -2.75, -2.4, ...tile); for (const u of [0, L - .35]) xbox(G, u, u + .35, y - .6, y + .56, -2.42, -.42, ...tile); glow = 1; flat(G, .3, L - .3, -2.42, -.4, y + .14, '#4f8f8a'); glow = 0;
   WATER.push({ pts: G.poly(.35, L - .35, -2.4, -.45), y: y + .4, out: 1 }); WATER.push({ wall: [V(G, .32, y + .38, -.6), V(G, L - .32, y + .38, -.6), V(G, L - .32, T - .02, -.6), V(G, .32, T - .02, -.6)], n: L * .3, out: 1 });
   for (let k = 0; k < 9; k++) { const [x, z] = G.P(L * (k + .5) / 9, -.85); FOUNTAINS.push([x, z, .16, y + .36]); }
   block(2, G.poly(-.1, L + .1, -3, .5));
