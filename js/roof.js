@@ -1,7 +1,6 @@
 // What hangs in and under the skylights, from photographs taken inside in 2018: the bars that hold the glass, white lattice across
 // the ends of the hall skylights, spotlights in the center court roof, the hubs of the tents, and the rails and tubes under Sears's skylight.
 const FRAME = '#ddd9d0', CAN = '#d9d6ce', PIT = '#2b2826', BULB = '#fff0cf', SEARSBAR = '#3d454b';
-const mixP = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 function spot(a, b, r, col = CAN, lit = 1.35) {      // a can from a to b that shines out of the far end
   const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), s = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), t = new THREE.Vector3().crossVectors(d, s), n = 6;
   const P = (p, i, k, o = 0) => { const c = Math.cos(i / n * 6.2832) * k, q = Math.sin(i / n * 6.2832) * k; return [p[0] + s.x * c + t.x * q + d.x * o, p[1] + s.y * c + t.y * q + d.y * o, p[2] + s.z * c + t.z * q + d.z * o]; };
