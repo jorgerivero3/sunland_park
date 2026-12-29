@@ -16,7 +16,7 @@ function searsProw([x, z, ix, iz, L, door]) {
     outQuad(P(w - out, g * w, 12), P(w + .6, g * w, 12), P(w + .6, g * w, roof(w, w)), P(w - out, g * w, roof(w, w)), SEARSWALL);
     // the pitched roof: a triangle over the point, then a long strip, on a plain curb
     outQuad(P(-out, 0, ridge(-out)), P(w - out, g * w, roof(w - out, w)), P(w, g * w, roof(w, w)), P(w, 0, ridge(w)), SEARSROOF, 60);
-    for (let t = w; t < L; t += 8) { const e = Math.min(L, t + 8); outQuad(P(t, 0, ridge(t)), P(e, 0, ridge(e)), P(e, g * w, roof(e, w)), P(t, g * w, roof(t, w)), SEARSROOF, 60); outQuad(P(t, g * w, 11), P(e, g * w, 11), P(e, g * w, roof(e, w)), P(t, g * w, roof(t, w)), SEARSWALL); beam(P(t, g * w, roof(t, w)), P(e, g * w, roof(e, w)), .16, SEARSMULL, 1); beam(P(t, g * w / 2, roof(t, w / 2) + .03), P(e, g * w / 2, roof(e, w / 2) + .03), .07, SEARSMULL, 1); }
+    for (let t = w; t < L; t += 8) { const e = Math.min(L, t + 8); outQuad(P(t, 0, ridge(t)), P(e, 0, ridge(e)), P(e, g * w, roof(e, w)), P(t, g * w, roof(t, w)), SEARSROOF, 60); outQuad(P(t, g * (w - .06), 11), P(e, g * (w - .06), 11), P(e, g * (w - .06), roof(e, w)), P(t, g * (w - .06), roof(t, w)), SEARSWALL); beam(P(t, g * w, roof(t, w)), P(e, g * w, roof(e, w)), .16, SEARSMULL, 1); beam(P(t, g * w / 2, roof(t, w / 2) + .03), P(e, g * w / 2, roof(e, w / 2) + .03), .07, SEARSMULL, 1); }
     for (let t = 0; t <= L; t += 1.6) { const o = Math.min(w, t + out); beam(P(t, 0, ridge(t) + .03), P(t, g * o, roof(t, o) + .03), .08, SEARSMULL, 1); }
   }
   beam(P(-out, 0, ridge(-out) + .02), P(L, 0, ridge(L) + .02), .18, SEARSMULL, 1);

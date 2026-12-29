@@ -21,8 +21,8 @@ function shellWalls() {
     for (const [s, e, D] of holes) { wall(u, s, base, h); wall(s, e, D.lv * H1 + (D.lv ? UC - H1 : LC), h); u = e; portal(F, s, e, D, who, h); } wall(u, E, base, h);
     // plinth, reveals and cornice, stopped at the doors
     const strip = (y0, y1, out, c, m, v) => { let u = -.4 - out; for (const [s, e] of [...holes.map(h => [h[0] - 1.4, h[1] + 1.4]), [E + out, 0]]) { if (s > u) xbox(F, u, s, y0, y1, d - out, d + .05, c, m, v); u = e; } };
-    xbox(F, -.4 - .3, E + .3, h - .55, h, d - .3, d + .3, who === 'Sears' ? '#cbb999' : mat === 'tile' ? '#e6cdb6' : '#efe0cb'); if (L > 9 && who !== 'Sears') { strip(base, Math.max(gy(0), gy(L)) + .9, .12, '#d9b09a', 'tile', 3); if (h > 14 && h !== 15.4 && who !== 'AMC') xbox(F, -.4, E, h - 3.4, h - 3.1, d - .08, d, '#a9694f'); }
-    if (L > 34 && mat === 'flat' && who !== 'Sears') for (let k = 1; k < L / 12 - .5; k++) { const v = k * L / Math.round(L / 12); if (!holes.some(([s, e]) => v > s - 7.4 && v < e + 7.4)) xbox(F, v - .55, v + .55, base, h - .55, d - .45, d, '#f2d9c8', 'tile', 3); }
+    xbox(F, -.4 - .3, E + .3, h - .55, h, d - .3, d + .3, who === 'Sears' ? '#cbb999' : mat === 'tile' ? '#e6cdb6' : '#efe0cb'); if (L > 9 && who !== 'Sears') { strip(base, Math.max(gy(0), gy(L)) + .9, .12, '#d9b09a', 'tile', 3); if (h > 14 && h !== 15.4 && who !== 'AMC') xbox(F, -.4, E, h - 3.4, h - 3.1, d - .08, d - .02, '#a9694f'); }
+    if (L > 34 && mat === 'flat' && who !== 'Sears') for (let k = 1; k < L / 12 - .5; k++) { const v = k * L / Math.round(L / 12); if (!holes.some(([s, e]) => v > s - 7.4 && v < e + 7.4)) xbox(F, v - .55, v + .55, base, h - .55, d - .45, d - .02, '#f2d9c8', 'tile', 3); }
   }
 }
 const _xs = {}; const board = (t, bg, fg, o) => _xs[t + bg] || (_xs[t + bg] = textSign(t, bg, fg, { w: 1024, h: 150, size: .82, ...o }));
@@ -31,19 +31,19 @@ function portal(F, s, e, D, who, h) {        // what frames each set of doors
   if (who === 'Sears') return;      // js/sears.js
   if (D.main && D.lv) { foodFront(F, s, e); return; }
   if (D.main) {
-    const W = (e - s) / 2 + 5.5, T = Math.max(h, y + 9.4) + 1.6; for (const g of [-1, 1]) { const a = m + g * ((e - s) / 2 + .3), b = m + g * W; xbox(F, Math.min(a, b), Math.max(a, b), y - .6, T, -2.6, 0, '#ffffff', 'tile', 5); }
+    const W = (e - s) / 2 + 5.5, T = Math.max(h, y + 9.4) + 1.6; for (const g of [-1, 1]) { const a = m + g * ((e - s) / 2 + .3), b = m + g * W; xbox(F, Math.min(a, b), Math.max(a, b), y - .6, T, -2.6, 0, '#ffffff', 'tile', 5); block(2, F.poly(Math.min(a, b), Math.max(a, b), -2.6, 0)); }
     for (let k = 0; k < 3; k++) xbox(F, s - .4, e + .4, top + .1 + k * 1.15, top + 1.0 + k * 1.15, -2.3 + k * .55, 0, k % 2 ? '#e8cdb4' : '#ffffff', k % 2 ? 'flat' : 'tile', 4); const y1 = top + 3.4; if (T > y1) xbox(F, s - .4, e + .4, y1, T, -.9, 0, '#ffffff', 'tile', 5);
     mallLetters(F, s - 2.9, y + 3.1, 4.1, -2.64); SIGNAGE.push([F, s - 2.9, y + 5, 4.2, 5, [.3, .95, .95], .9, 'mall']);      // star and three lines of teal letters on the pier to the left of the doors, as photographed
   } else if (name) {
     const S = board(name, '#efe0cb', '#2f231d', { font: SERIF, weight: 600 }), w = Math.min(21, 11 + name.length * 1.2, (h - 1.1 - top - .95) * S.a), sy = Math.min(h - 1.1 - w / S.a, y + 6.3); xbox(F, m - w / 2 - .25, m + w / 2 + .25, sy - .2, sy + w / S.a + .2, -.62, -.3, '#efe0cb'); glow = neon = 1; panel(F, m - w / 2, m + w / 2, sy, sy + w / S.a, -.64, '#ffffff', 'sign', S.uv, 1); glow = neon = 0; SIGNAGE.push([F, m, sy + w / S.a / 2, w, w / S.a, [1, .86, .66], .8]);
     xbox(F, s - 1.6, e + 1.6, top + .05, top + .75, -3.6, -.3, '#f2d9c8', 'tile', 3); for (const u of [s - 1.1, e + 1.1]) { xbox(F, u - .4, u + .4, y - .4, top + .05, -3.5, -2.7, '#ffffff', 'tile', 3); block(2, F.poly(u - .4, u + .4, -3.5, -2.7)); } glow = 1.2; for (let u = s; u <= e; u += 2.4) flat(F, u - .25, u + .25, -2.1, -1.6, top + .03, '#fff2d6'); glow = 0;
-  } else { xbox(F, s - 1, e + 1, top, top + .6, -1.6, -.3, '#e8cdb4'); for (const u of [s - .7, e + .7]) xbox(F, u - .3, u + .3, y - .4, top, -1.5, -.3, '#ffffff', 'tile', 3); }
+  } else { xbox(F, s - 1, e + 1, top, top + .6, -1.6, -.3, '#e8cdb4'); for (const u of [s - .7, e + .7]) { xbox(F, u - .3, u + .3, y - .4, top, -1.5, -.3, '#ffffff', 'tile', 3); block(2, F.poly(u - .3, u + .3, -1.5, 0)); } }
 }
 const SIGNAGE = [];                          // lit signs outside: frame, middle, height, width, tall, color of the light they throw, how much
 const inSite = (x, z) => inPoly(x, z, SITE);
 function groundsPlan() {                      // where you can walk outside
   block(2, SITE, 1); const c = [-70, -60], out = OUTLINE.map(p => [p[0], p[1]]); block(2, out); // a small margin so shoulders don't pass through stone
-  const n = out.length; for (let i = 0; i < n; i++) { const a = out[i], b = out[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / L * .8, nz = -(b[0] - a[0]) / L * .8; block(2, [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]); }
+  const n = out.length; for (let i = 0; i < n; i++) { const a = out[i], b = out[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / L * .8, nz = -(b[0] - a[0]) / L * .8; block(2, [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]); block(2, rect(a[0] - .8, a[0] + .8, a[1] - .8, a[1] + .8)); }
   for (const D of DOORS) { const a = D.w / 2 - D.o / 2, b = D.w / 2 + D.o / 2; block(2, D.F.poly(a + .1, b - .1, -1.4, 3), 1); } acrossPlan();
 }
 const CARCOL = ['#e9e9e6', '#c3c6c9', '#1b1c1f', '#7c1a1f', '#bfae86', '#2d4668', '#2f4d3b', '#8f9396', '#5a1f2b', '#d8cfb8', '#39506e', '#a7a9a8'];
@@ -146,7 +146,7 @@ function outdoors(scene) {
   lvl = 2; for (let i = 0; i < SITE.length; i++) { const a = SITE[i], b = SITE[(i + 1) % SITE.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let u = 6; u < L - 4; u += 9.5) { const x = a[0] + (b[0] - a[0]) * u / L, z = a[1] + (b[1] - a[1]) * u / L, m = [x + (-60 - x) * -.035, z + (-50 - z) * -.035], y = ground(...m); if (m[0] > 60 && m[1] < -196) continue; if (rnd() < .3) palm(m[0], m[1], y - .3, 1.8); else if (rnd() < .6) yucca(m[0], m[1], y); else shrub(m[0], m[1], y, 1.1); } }
   BASE2 = walk[2].slice(); for (let i = 0; i < BASE2.length; i++) if (bare[i] && !full[i]) BASE2[i] = 1; SOLID = new Uint8Array(BASE2.length); fillPoly(OUTLINE.map(p => [p[0], p[1]]), i => { SOLID[i] = 1; }, OUT); acrossSolid();
   acrossWorld(); neighbours(); landMesh(scene); crowd(scene); lvl = 2;
-  { const S = board('AMC Sunland Park 6', '#5b1f2a', '#fdf1d8', { weight: 700, size: .7 }), y = 12.6; { const G = Frame(56, 60.62, 0, -1), w = 20; xbox(G, -.2, w + .2, y - .2, y + w / S.a + .2, -.3, .22, '#5b1f2a'); glow = 1.05; panel(G, 0, w, y, y + w / S.a, -.32, '#ffffff', 'sign', S.uv, 1); glow = 0; SIGNAGE.push([G, w / 2, y + w / S.a / 2, w, w / S.a, [1, .5, .42], .7]); } }
+  { const S = board('AMC Sunland Park 6', '#5b1f2a', '#fdf1d8', { weight: 700, size: .7 }), y = 12.6; { const G = Frame(56, 60.62, 0, -1), w = 20; xbox(G, -.2, w + .2, y - .2, y + w / S.a + .2, -.3, .2, '#5b1f2a'); glow = 1.05; panel(G, 0, w, y, y + w / S.a, -.32, '#ffffff', 'sign', S.uv, 1); glow = 0; SIGNAGE.push([G, w / 2, y + w / S.a / 2, w, w / S.a, [1, .5, .42], .7]); } }
   DOORS.forEach(D => { const y = D.lv * H1, H = D.lv ? UC - H1 : LC, g = new THREE.PlaneGeometry(D.w, H), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#8d7258', side: THREE.DoubleSide })), c = D.F.P(D.w / 2, -.7); m.position.set(c[0], y + H / 2, c[1]); m.rotation.y = Math.atan2(D.F.nx, D.F.nz); m.userData.where = 'fill'; m.userData.door = D; scene.add(m); });
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.3), new THREE.MeshBasicMaterial({ color: '#8d7258', side: THREE.DoubleSide })), c = TOYF.P(32.2, .5); m.position.set(c[0], TOYY + 1.65, c[1]); m.rotation.y = Math.atan2(TOYF.nx, TOYF.nz); Object.assign(m.userData, { where: 'fill', toy: 1, door: TDOOR }); scene.add(m); }
   shellWalls(); wallPacks(); roadSign(174.4, 69.5, -.62); roadSign(-213, -205, .75); horizon(scene); groundMesh(scene, isles); placeCars(scene); nightlife(scene);

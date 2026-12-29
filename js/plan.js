@@ -49,6 +49,7 @@ const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const T8 = Math.SQRT2 - 1;
 const oct = (cx, cz, a) => { const t = a * T8; return [[cx - t, cz - a], [cx + t, cz - a], [cx + a, cz - t], [cx + a, cz + t], [cx + t, cz + a], [cx - t, cz + a], [cx - a, cz + t], [cx - a, cz - t]]; };
 const open = (lv, pts, name) => { const id = zid(name); fillPoly(pts, i => { walk[lv][i] = 1; zone[lv][i] = id; }); };
+const LATER = [], later = (lv, pts) => LATER.push([lv, pts]);      // solid too, but marked only when everything is in its place: what stands where depends on what was free before it
 const block = (lv, pts, v = 0) => fillPoly(pts, i => { walk[lv][i] = v; }, GRID[lv]);
 const gi = (x, z) => { const c = Math.floor((x - X0) / CELL), r = Math.floor((z - Z0) / CELL); return c < 0 || r < 0 || c >= GW || r >= GH ? -1 : r * GW + c; };
 const canStand = (lv, x, z) => { if (lv > 1) { const G = GRID[lv], c = Math.floor((x - G.x) / G.c), r = Math.floor((z - G.z) / G.c); return c >= 0 && r >= 0 && c < G.w && r < G.h && walk[lv][r * G.w + c] === 1; } const i = gi(x, z); return i >= 0 && walk[lv][i] === 1; };

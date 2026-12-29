@@ -60,13 +60,13 @@ function searsSkylight() {               // the long one over the escalators: de
 }
 function searsFixtures(a) {              // under the bars, by turns a rail with spotlights and a row of tubes
   const [x0, x1, z] = SEARSKY, E = UC + SEARSUP[0], T = UC + SEARSUP[1]; lvl = 1; roofing = 1; const n = Math.round((x1 - x0) / 1.125);
-  for (const g of [-1, 1]) { for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n; beam([x, E - .05, z + g * 3], [x, T - .05, z], .09, SEARSBAR, 1); if (k % 2 === 0) beam([x, E - .32, z + g * 2.93], [x, E - .05, z + g * 2.7], .05, SEARSBAR, 1); } for (const [o, y, w] of [[2.95, E, .17], [1.5, (E + T) / 2 - .05, .08]]) for (let x = x0; x < x1; x += 6) beam([x, y, z + g * o], [x + 6, y, z + g * o], w, SEARSBAR, 1); }
+  for (const g of [-1, 1]) { for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n; beam([x, E - .08, z + g * 3], [x, T - .08, z], .09, SEARSBAR, 1); if (k % 2 === 0) beam([x, E - .32, z + g * 2.93], [x, E - .05, z + g * 2.7], .05, SEARSBAR, 1); } for (const [o, y, w] of [[2.95, E, .17], [1.5, (E + T) / 2 - .05, .08]]) for (let x = x0; x < x1; x += 6) beam([x, y, z + g * o], [x + 6, y, z + g * o], w, SEARSBAR, 1); }
   for (let x = x0; x < x1; x += 6) beam([x, T - .1, z], [x + 6, T - .1, z], .18, SEARSBAR, 1);
   for (let o = -3; o <= 3; o += 1) beam([x0 + .06, UC + .5, z + o], [x0 + .06, T - Math.abs(o) / 3 * (T - E), z + o], .08, SEARSBAR, 1); for (const y of [UC + .5, UC + 1.3, E]) beam([x0 + .06, y, z - 3], [x0 + .06, y, z + 3], .1, SEARSBAR, 1);
   roofing = 0; shop = a.sid;             // from here on, everything goes off with the store
   for (const g of [-1, 1]) {
     const Z = (p, q) => [Math.min(z + g * p, z + g * q), Math.max(z + g * p, z + g * q)];
-    for (let x = x0; x < x1; x += 6) { wbox(x, x + 6, UC - .34, UC + .02, ...Z(3, 3.5), CREAM, { bot: true, ao: 1 }); wbox(x, x + 6, UC - .34, UC, ...Z(4.7, 5.1), CREAM, { bot: true, ao: 1 }); }      // the ceiling comes down in two beams on either side
+    for (let x = x0; x < x1; x += 6) { wbox(x, x + 6, UC - .34, UC + .02, ...Z(3.01, 3.5), CREAM, { bot: true, ao: 1 }); wbox(x, x + 6, UC - .34, UC, ...Z(4.7, 5.1), CREAM, { bot: true, ao: 1 }); }      // the ceiling comes down in two beams on either side
     for (let x = x0 + 1.6, k = 0; x < x1 - 1; x += 2.4, k++) { if (k % 4 === 3) { wbox(x - .5, x + .5, UC - .03, UC - .01, ...Z(3.95, 4.2), '#8f897e', { bot: true }); for (const q of [-.28, 0, .28]) wbox(x + q - .1, x + q + .1, UC - .04, UC - .02, ...Z(4, 4.15), PIT, { bot: true }); } else spot([x, UC - .01, z + g * 4.1], [x + .04, UC - .2, z + g * 4.03], .1); }
     for (let x = x0 + 9; x < x1; x += 15) { cylRing(x, UC + 1.35, z + g * 2.985, .13, g); }
   }
