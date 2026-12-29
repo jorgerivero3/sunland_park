@@ -201,8 +201,8 @@ const DOORS = [
   { n: "Mervyn's, west doors", z: "Mervyn's", F: Frame(-115, 64, -1, 0), w: 8, lv: 0, s: "Mervyn's" }, { n: "Mervyn's, east doors", z: "Mervyn's", F: Frame(-47, 56, 1, 0), w: 8, lv: 1, s: "Mervyn's" },
   { n: "Dillard's Women, west doors", z: "Dillard's Women", F: Frame(-46, -174, -1, 0), w: 8, lv: 0, s: "Dillard's" }, { n: "Dillard's Women, east doors", z: "Dillard's Women", F: Frame(70, -182, 1, 0), w: 8, lv: 1, s: "Dillard's" },
   { n: "Dillard's Men, east doors", z: "Dillard's Men", F: Frame(95, -68, 1, 0), w: 8, lv: 1, s: "Dillard's" },
-  { n: 'Sears, north doors', z: 'Sears', F: Frame(-186.475, -44.525, -R, -R), w: 6, lv: 0, s: 'Sears' }, { n: 'Sears, south doors', z: 'Sears', F: Frame(-182.233, 54.767, -R, R), w: 6, lv: 0, s: 'Sears' },
-  { n: 'Sears, west doors', z: 'Sears', F: Frame(-228.767, -2.233, -R, -R), w: 6, lv: 0, s: 'Sears' },      // beside the glass corners, as in the photographs
+  { n: 'Sears, north doors', z: 'Sears', F: Frame(-180, -50, 0, -1), w: 6, lv: 0, s: 'Sears', tip: 1 }, { n: 'Sears, south doors', z: 'Sears', F: Frame(-174, 56, 0, 1), w: 6, lv: 0, s: 'Sears', tip: 1 },      // in the points of the glass corners, at the two ends of the marble path
+  { n: 'Sears, west doors', z: 'Sears', F: Frame(-228.767, -2.233, -R, -R), w: 6, lv: 0, s: 'Sears' },      // beside the glass, because the photographs show a planter around that point
 ].map(d => ({ ...d, o: d.w > 5 ? 3.6 : 2.4 }));
 // esc = where the up escalator starts; it climbs 12 m to the east
 const ANCHORS = [
@@ -210,12 +210,12 @@ const ANCHORS = [
   { n: "Mervyn's", p: rect(-115, -47, 42, 78), fronts: [[-74, 42, 0, 1]], tone: '#e4dccb', aisles: [[-81.5, 'z'], [60, 'x']], esc: [-98, 53] },
   { n: "Dillard's", sub: 'Women & Children', p: rect(-46, 70, -200, -155), fronts: [[5.5, -155, 0, -1]], tone: '#d6c3ae', aisles: [[13, 'z'], [-178, 'x']], esc: [-4, -185] },
   { n: "Dillard's", sub: 'Men & Home', p: rect(44, 95, -124, -42), fronts: [[44, -71.5, 1, 0]], tone: '#c9b69f', aisles: [[70, 'z'], [-64, 'x']], esc: [53, -71] },
-  { n: 'Sears', p: [[-152, -29], [-177, -54], [-234, 3], [-177, 60], [-152, 35]], fronts: [[-152, 17, -1, 0]], w: 14, tone: '#ded4c4', aisles: [[-180, 'z'], [10, 'x']], esc: [-176, 10] },
+  { n: 'Sears', p: [[-152, -29], [-173, -50], [-181, -50], [-234, 3], [-181, 56], [-173, 56], [-152, 35]], fronts: [[-152, 17, -1, 0]], w: 14, tone: '#ded4c4', aisles: [[-180, 'z'], [10, 'x']], esc: [-176, 10] },
 ];
 
 // ---- the grounds ----------------------------------------------------------------------------------
 // the building from outside: corner, height of the wall that starts there, and whose wall it is
-const OUTLINE = [[-152, -29, 14.6, 'Sears'], [-177, -54, 14.6, 'Sears'], [-234, 3, 14.6, 'Sears'], [-177, 60, 14.6, 'Sears'], [-152, 35, 13.4], [-152, 40, 13.4], [-115, 40, 14.4, "Mervyn's"], [-115, 78, 14.4, "Mervyn's"], [-47, 78, 14.4, "Mervyn's"], [-47, 43, 13.4], [-14, 43, 15.4], [-14, 62, 15.4], [26, 62, 15.4], [26, 46, 15.4], [43, 46, 17.5, 'AMC'], [43, 60, 17.5, 'AMC'], [85, 60, 17.5, 'AMC'], [85, -15, 17.5, 'AMC'], [44, -15, 13.4], [44, -42, 15.6, 'Dillard'], [95, -42, 15.6, 'Dillard'], [95, -124, 15.6, 'Dillard'], [44, -124, 13.4], [44, -155, 15.6, 'Dillard'], [70, -155, 15.6, 'Dillard'], [70, -200, 15.6, 'Dillard'], [-46, -200, 15.6, 'Dillard'], [-46, -155, 13.4], [-30, -155, 13.4], [-30, -126, 14.8, 'JCPenney'], [-92, -126, 14.8, 'JCPenney'], [-92, -22, 13.4], [-152, -22, 13.4]];
+const OUTLINE = [[-152, -29, 14.6, 'Sears'], [-173, -50, 14.6, 'Sears'], [-181, -50, 14.6, 'Sears'], [-234, 3, 14.6, 'Sears'], [-181, 56, 14.6, 'Sears'], [-173, 56, 14.6, 'Sears'], [-152, 35, 13.4], [-152, 40, 13.4], [-115, 40, 14.4, "Mervyn's"], [-115, 78, 14.4, "Mervyn's"], [-47, 78, 14.4, "Mervyn's"], [-47, 43, 13.4], [-14, 43, 15.4], [-14, 62, 15.4], [26, 62, 15.4], [26, 46, 15.4], [43, 46, 17.5, 'AMC'], [43, 60, 17.5, 'AMC'], [85, 60, 17.5, 'AMC'], [85, -15, 17.5, 'AMC'], [44, -15, 13.4], [44, -42, 15.6, 'Dillard'], [95, -42, 15.6, 'Dillard'], [95, -124, 15.6, 'Dillard'], [44, -124, 13.4], [44, -155, 15.6, 'Dillard'], [70, -155, 15.6, 'Dillard'], [70, -200, 15.6, 'Dillard'], [-46, -200, 15.6, 'Dillard'], [-46, -155, 13.4], [-30, -155, 13.4], [-30, -126, 14.8, 'JCPenney'], [-92, -126, 14.8, 'JCPenney'], [-92, -22, 13.4], [-152, -22, 13.4]];
 const SITE = [[-304, -70], [-252, -152], [-178, -274], [126, -274], [178, -232], [178, 112], [150, 155], [-226, 155], [-306, 92]];
 // lots: outline, direction the rows run (degrees, 0 = east)
 const LOTS = [
