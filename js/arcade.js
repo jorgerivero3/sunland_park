@@ -17,7 +17,7 @@ function arcade() {
   });
   // walls: dark, two neon lines
   const W = (F, u) => { panel(F, 0, u, y, y + rh, 0, '#6454a8', 'flat', undefined, 1); glow = 1.2; for (const [h, c] of [[2.75, NEON[0]], [2.95, NEON[1]]]) panel(F, 0, u, y + h, y + h + .05, -.02, c); glow = 0; };
-  W(Frame(6, 42.5, 0, 1), 19.6); W(Frame(-13.6, 42.5, -1, 0), 15.5); W(Frame(6, 29.5, 1, 0), 13); W(Frame(-11, 25, -2 / 3.28, -2.6 / 3.28), 3.28);
+  W(Frame(6, 42.5, 0, 1), 19.6); W(Frame(-13.6, 42.5, -1, 0), 15.5); W(Frame(6, 29.5, 1, 0), 13); W(Frame(-13.6, 27, -2 / 3.28, -2.6 / 3.28), 3.28);
   glow = 1.25; for (let k = 0; k < 5; k++) { const x = -11.4 + k * 3.9, c = NEON[k % 6]; box(WF, x - .04, x + .04, y + rh - .1, y + rh - .04, -41.5, -30.5, c, { bot: true }); } glow = 0;
   const B = (F, a, b, c, d) => block(1, F.poly(a, b, c, d));
   const cab = (x, z, nx, nz, who) => {         // upright cabinet; you stand on its -n side

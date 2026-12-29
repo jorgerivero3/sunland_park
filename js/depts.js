@@ -55,14 +55,14 @@ function ring(F, y, lv, hu, hd, face, top, tone, th) {      // four counters rou
 const FIX = {
   island(F, y, lv, a, z, i) {       // cosmetics and fragrance counter
     const names = [z[0], 'Makeup', 'Skin Care', 'Fragrance', 'Gift Sets'], nm = z[0].startsWith('Men') ? ["Men's Fragrance", 'Shaving & Skin Care'][i % 2] : names[i % names.length]; ring(F, y, lv, 3.1, 2.05, 'perf', '#f8f2e9', '#efe5d6', 1);
-    box(F, -1.25, 1.25, y, y + 3.1, -.3, .3, '#efe5d6', { top: false }); glow = 1.12; for (const d of [-.306, .306]) panel(F, -1.18, 1.18, y + 1.02, y + 2.3, d, '#ffffff', 'merch', cellUV('perf', .1, .62, 0, .6), 1); for (const d of [-.31, .31]) panel(F, -1.18, 1.18, y + 2.4, y + 3, d, ['#f0c9c6', '#d5e4ea', '#e6dbf0', '#f3e2bd', '#d9e8d3'][i % 5]); glow = 0;
+    box(F, -1.25, 1.25, y, y + 3.1, -.3, .3, '#efe5d6', { top: false }); later(lv, F.poly(-1.25, 1.25, -.3, .3)); glow = 1.12; for (const d of [-.306, .306]) panel(F, -1.18, 1.18, y + 1.02, y + 2.3, d, '#ffffff', 'merch', cellUV('perf', .1, .62, 0, .6), 1); for (const d of [-.31, .31]) panel(F, -1.18, 1.18, y + 2.4, y + 3, d, ['#f0c9c6', '#d5e4ea', '#e6dbf0', '#f3e2bd', '#d9e8d3'][i % 5]); glow = 0;
     for (const g of [-1, 1]) { for (const u of [-2.2, -.9, .7, 2.1]) { flat(F, u - .34, u + .34, g * 1.78 - .15, g * 1.78 + .15, y + 1.008, '#c3ced1'); for (let k = 0; k < 5; k++) bottle(F, u - .26 + k * .13, g * 1.78 + (k % 2 - .5) * .1, y + 1.01); } for (const u of [-1.55, 1.4]) { box(F, u - .13, u + .13, y + 1.1, y + 1.42, g * 1.72 - .012, g * 1.72 + .012, '#c9a14e'); for (const s of [-1, 1]) panel(F, u - .11, u + .11, y + 1.12, y + 1.4, g * 1.72 + s * .014, '#e6eef0'); box(F, u - .02, u + .02, y + 1, y + 1.1, g * 1.72 - .02, g * 1.72 + .02, '#c9a14e'); } for (const u of [-1.6, 1.5]) stool(F, u, g * 2.42, y, lv); }
     canopy(F, y, 3.2, 2.15, a, nm); post(F, -1.9 + (i % 2) * .5, -.95, lv, 1, i % 3 ? 'black' : 'white'); if (i % 2 === 0) post(F, 1.7, .95, lv, -1, 'black');
   },
   jewels(F, y, lv, a, z, i) {
     ring(F, y, lv, 2.8, 1.7, 'jewel', '#5b3726', '#7a4e33', .86); glow = 1.08; for (const [u0, u1, d0, d1, v] of [[-2.74, 2.74, -1.64, -1.18, 0], [-2.74, 2.74, 1.18, 1.64, .3], [-2.74, -2.28, -1.1, 1.1, .1]]) { if (d1 - d0 < 1) for (let k = 0; k < 2; k++) flat(F, u0 + (u1 - u0) * k / 2, u0 + (u1 - u0) * (k + 1) / 2, d0, d1, y + .868, '#ffffff', 'merch', cellUV('jewel', v, v + .6, .05, .45)); else flat(F, u0, u1, d0, d1, y + .868, '#ffffff', 'merch', cellUV('jewel', v, v + .2, 0, 1)); } glow = 0;
     for (const [u0, u1, d0, d1] of [[-2.8, 2.8, -1.7, -1.12], [-2.8, 2.8, 1.12, 1.7]]) box(F, u0, u1, y + .87, y + 1.04, d0, d1, '#dfeaea', { mat: 'glass' });
-    box(F, -.9, .9, y, y + .9, -.25, .25, '#5b3726'); for (const u of [-.6, 0, .6]) { const [x, q] = F.P(u, 0); cyl(x, q, y + .9, y + 1.22, .13, .05, 7, '#2a2430'); cyl(x, q, y + 1.03, y + 1.06, .105, .1, 7, '#d9b75f', { cap: false }); }
+    box(F, -.9, .9, y, y + .9, -.25, .25, '#5b3726'); later(lv, F.poly(-.9, .9, -.25, .25)); for (const u of [-.6, 0, .6]) { const [x, q] = F.P(u, 0); cyl(x, q, y + .9, y + 1.22, .13, .05, 7, '#2a2430'); cyl(x, q, y + 1.03, y + 1.06, .105, .1, 7, '#d9b75f', { cap: false }); }
     for (const u of [-2.6, 2.6]) for (const d of [-1.5, 1.5]) box(F, u - .03, u + .03, y + .87, y + 3.1, d - .03, d + .03, '#c9b27a', { top: false }); canopy(F, y, 2.9, 1.8, a, z[0]); post(F, .9, -.75, lv, 1, 'black');
   },
   gift(F, y, lv, a) {               // the "free gift with purchase" table
@@ -142,6 +142,6 @@ function furnish(a, lv, y, H, bx, inside, keepOff) {
 const aisleX = a => a.aisles.find(q => q[1] === 'z')[0], aisleZ = a => a.aisles.find(q => q[1] === 'x')[0];
 // wall bay for a department, and its name in the middle of each stretch of wall
 function wallBays(a, lv, F, bays, y) {
-  let g = null; const flush = () => { if (g && g.e - g.s > 5.5) { const s = plate(a, g.d[0]), m = (g.s + g.e) / 2; box(F, m - 1.7, m + 1.7, y + 2.78, y + 3.38, -.02, .1, LOOKS[a.n][0]); glow = 1; panel(F, m - 1.6, m + 1.6, y + 2.83, y + 3.33, -.026, '#ffffff', 'sign', s.uv, 1); glow = 0; } g = null; };
+  let g = null; const flush = () => { if (g && g.e - g.s > 5.5) { const s = plate(a, g.d[0]), m = (g.s + g.e) / 2; box(F, m - 1.7, m + 1.7, y + 2.78, y + 3.38, -.02, .09, LOOKS[a.n][0]); glow = 1; panel(F, m - 1.6, m + 1.6, y + 2.83, y + 3.33, -.035, '#ffffff', 'sign', s.uv, 1); glow = 0; } g = null; };
   bays.forEach(([u0, u1, wide], k) => { const [x, z] = F.P((u0 + u1) / 2, -2.5), d = deptAt(a, lv, x, z); if (g && (g.d !== d || Math.abs(g.e - u0) > .1)) flush(); if (wide) { const W = KIND[d[1]].wall, c = W[k % W.length]; if (c === 'tv' || c === 'perf') glow = .95; panel(F, u0, u1, y, y + 2.6, .1, '#ffffff', 'merch', cellUV(c), 1); glow = 0; } if (!g) g = { d, s: u0, e: u1 }; else g.e = u1; }); flush();
 }

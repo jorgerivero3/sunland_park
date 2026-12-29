@@ -56,7 +56,7 @@ function storeIn(s) {
   if (band) { counterBand(s, y, H); for (const u of [0, w - e]) box(F, u, u + e, y, y + top, -.08, .3, '#ffe2cb', { mat: 'tile', uv: 1.6, top: false }); }
   else { panel(F, 0, w, y + sb, y + H + .04, 0, brick ? '#ffffff' : STONE, brick ? 'brick' : 'tile', brick ? 1.6 : 2); glow = .92; box(F, 0, w, y + top, y + sb, -.07, .3, bg, { bot: true, ao: 1 }); glow = 0;
   for (const u of [0, w - e]) box(F, u, u + e, y, y + top, -.05, .3, brick ? '#ffffff' : s.skin || h % 2 ? bg : STONE, { mat: brick ? 'brick' : s.skin || h % 2 ? 'flat' : 'tile', uv: brick ? 1.6 : 2, top: false });
-  if (s.skin && s.skin[2] === 'frame') { for (const u of [e, w - e]) box(F, u - .07, u + .07, y, y + top, -.1, .3, fg, { top: false }); box(F, e - .07, w - e + .07, y + top - .1, y + top, -.1, .3, fg, { bot: true }); box(F, 0, w, y + sb - .06, y + sb, -.1, 0, fg); }
+  if (s.skin && s.skin[2] === 'frame') { for (const u of [e, w - e]) box(F, u - .07, u + .07, y, y + top, -.1, .28, fg, { top: false }); box(F, e - .07, w - e + .07, y + top - .1, y + top, -.105, .28, fg, { bot: true }); box(F, 0, w, y + sb - .06, y + sb, -.1, 0, fg); }
   }
   const sg = !band && textSign(s.n, bg, fg, { font: h % 5 < 2 ? SERIF : SANS, weight: h % 5 === 3 ? 400 : 600, h: 84, size: .74 }), sw = Math.min(w - .5, 6);
   if (!band) glow = .92, panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0;
@@ -66,7 +66,7 @@ function storeIn(s) {
   if (k.fx === 'rest') { for (const u of [.12, w - .12]) { side(F, u, y + 1.1, y + rh, .3, D, '#7f9a76'); side(F, u + (u < 1 ? .02 : -.02), y, y + 1.1, .3, D, '#8a5c3f'); } panel(F, .12, w - .12, y + 1.1, y + rh, D, '#7f9a76'); panel(F, .12, w - .12, y, y + 1.1, D - .02, '#8a5c3f'); for (let u = 2; u < w - 1; u += 3) { box(F, u - .6, u + .6, y + 1.5, y + 2.4, D - .06, D - .01, '#6b4a34'); panel(F, u - .52, u + .52, y + 1.58, y + 2.32, D - .07, pick(['#d8c59a', '#9db3b0', '#c98f6a'])); panel(F, u - .52, u + .52, y + 1.58, y + 1.86, D - .075, pick(['#7d6a4a', '#557a63', '#8f5a48'])); } }
   else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; if (k.fx !== 'cinema') for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
   glow = k.dark ? .8 : 1.15; for (let d = 2; d < D - 1; d += 3.2) for (let u = w / 4; u < w; u += w / 2) flat(F, u - .55, u + .55, d - .16, d + .16, y + rh - .01, k.fx === 'arcade' ? '#7a4fe0' : '#fff7e6'); glow = 0;
-  open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n); if (k.fx !== 'cinema') gateAt(s.n, lv, F, food ? e : openFront ? e + .4 : a, food ? w - e : openFront ? w - e - .4 : b, top, { sid: s.sid, ...(food ? { d: .1, y0: 1.06, sill: 1 } : openFront ? { d: .12 } : { d: .1 }) });
+  open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n); for (const q of [[0, .75, .45, D], [w - .75, w, .45, D], [0, w, D - .65, D]]) later(lv, F.poly(...q)); if (k.fx !== 'cinema') gateAt(s.n, lv, F, food ? e : openFront ? e + .4 : a, food ? w - e : openFront ? w - e - .4 : b, top, { sid: s.sid, ...(food ? { d: .1, y0: 1.06, sill: 1 } : openFront ? { d: .12 } : { d: .1 }) });
   if (food) { foodCounter(s, y, k); planStore(s, { open: 1 }); return; }
   if (k.fx === 'cinema') { cinema(s, y); planStore(s, { open: 1, bg, fg }); return; }
   // glass and window display
@@ -90,7 +90,7 @@ function puppy(F, y) {
 }
 function gate(s, y, H) {                 // a storefront whose 2003 tenant is unknown: shutter down, lights off
   const { F, w } = s; panel(F, 0, w, y + 3, y + H, 0, STONE, 'tile', 2); for (const u of [0, w - .5]) box(F, u, u + .5, y, y + 3, -.05, .3, STONE, { mat: 'tile', uv: 2, top: false });
-  for (let i = 0; i < 20; i++) panel(F, .5, w - .5, y + i * .15, y + i * .15 + .15, .12 + (i % 2) * .03, i % 2 ? '#a9a49c' : '#c3beb5'); panel(F, .4, w - .4, y, y + 3, .2, '#6f6961'); panel(F, .5, w - .5, y + 2.72, y + 3, -.02, '#8d867c'); flat(F, 0, w, -.05, .4, y + 3, '#8d867c'); for (const u of [.5, w - .5]) side(F, u, y, y + 3, 0, .4, '#8d867c'); flat(F, .4, w - .4, -.05, .4, y + .01, '#8d867c');
+  for (let i = 0; i < 20; i++) panel(F, .5, w - .5, y + i * .15, y + i * .15 + .15, .12 + (i % 2) * .03, i % 2 ? '#a9a49c' : '#c3beb5'); panel(F, .4, w - .4, y, y + 3, .2, '#6f6961'); panel(F, .5, w - .5, y + 2.72, y + 3, -.02, '#8d867c'); flat(F, 0, w, -.05, .4, y + 3, '#8d867c'); for (const u of [.51, w - .51]) side(F, u, y, y + 3, 0, .4, '#8d867c'); flat(F, .4, w - .4, -.05, .4, y + .01, '#8d867c');
 }
 function foodCounter(s, y, k) {
   const { F, w, lv } = s, q = pick([['#a33b2a', '#f3e2c4'], ['#c98a2e', '#5a2f1b'], ['#3f6b57', '#f1ead6'], ['#8c4a62', '#f6e4d8']]), look = COUNTER_LOOK[s.n], cols = look || q;
@@ -191,11 +191,11 @@ function hangDisc(x, z, lv, nx, nz, A, B) {      // the lit pink-and-white round
 }
 function doors(D) {                       // a wall of glass with the middle doors standing open
   const { F, w, lv, o } = D, y = lv * H1, H = lv ? UC - H1 : LC, a = w / 2 - o / 2, b = w / 2 + o / 2; lvl = lv;
-  box(F, 0, w, y + 2.55, y + 2.78, -.12, .14, STEEL, { bot: true }); panel(F, 0, w, y + 2.78, y + H, 0, '#d6e6ea', 'glass'); for (const u of [0, w]) side(F, u, y, y + H, -.05, .55, '#c98464'); flat(F, 0, w, -.05, .55, y + H - .01, '#e8dac6');
+  box(F, 0, w, y + 2.55, y + 2.78, -.12, .14, STEEL, { bot: true }); panel(F, 0, w, y + 2.78, y + H, -.03, '#d6e6ea', 'glass'); for (const u of [.012, w - .012]) side(F, u, y, y + H, -.05, .55, '#c98464'); flat(F, 0, w, -.05, .55, y + H - .01, '#e8dac6');
   const post = u => box(F, u - .045, u + .045, y, y + H, -.06, .08, STEEL, { top: false });
   for (const [p, q] of [[0, a], [b, w]]) { const n = Math.max(1, Math.round((q - p) / 1.15)); for (let k = 0; k <= n; k++) post(p + (q - p) * k / n); panel(F, p, q, y, y + 2.55, .02, '#d6e6ea', 'glass'); for (let k = 0; k < n; k++) box(F, p + (q - p) * (k + .2) / n, p + (q - p) * (k + .8) / n, y + 1, y + 1.05, -.1, -.05, '#8d9092'); block(lv, F.poly(p, q, -.25, .3)); }
   for (const [u, g] of [[a, -1], [b, 1]]) { side(F, u + g * .02, y, y + 2.55, .08, 1.15, '#d6e6ea', 'glass'); box(F, u - .03, u + .03, y, y + 2.5, 1.1, 1.17, STEEL, { top: false }); box(F, u - .03, u + .03, y + 2.45, y + 2.52, .08, 1.15, STEEL); }     // leaves swung out
-  flat(F, a, b, -1.6, 1.2, y + .016, '#5f554c'); glow = 1.2; const ex = doors.ex || (doors.ex = textSign('EXIT', '#1d3b2c', '#c8ffd9', { w: 128, h: 56 })); panel(F, w / 2 - .4, w / 2 + .4, y + 2.95, y + 3.3, -.08, '#ffffff', 'sign', ex.uv, 1); glow = 0; panel(F, w / 2 - .42, w / 2 + .42, y + 2.93, y + 3.32, -.05, '#2c3a33');
+  flat(F, a, b, -1.6, 1.2, y + .034, '#5f554c'); glow = 1.2; const ex = doors.ex || (doors.ex = textSign('EXIT', '#1d3b2c', '#c8ffd9', { w: 128, h: 56 })); panel(F, w / 2 - .4, w / 2 + .4, y + 2.95, y + 3.3, -.08, '#ffffff', 'sign', ex.uv, 1); glow = 0; panel(F, w / 2 - .42, w / 2 + .42, y + 2.93, y + 3.32, -.05, '#2c3a33');
   open(lv, F.poly(a + .06, b - .06, -1.6, 1.1), D.z);
 }
 function kiosk(x, z, lv, name, c) {
@@ -209,7 +209,7 @@ function fountain(c, ax) {               // glass-block bridge between two pools
   glow = 1.05; q('block', R4(-8.6, 8.6, -1.6, 1.6), .025, '#ffffff', [0, 0, 8.6, 0, 8.6, 1.6, 0, 1.6]); glow = 0;
   for (const g of [-1, 1]) {
     const b = (x, y) => g > 0 ? [x, y] : [-y, -x], rim = (a0, a1, b0, b1, h = .48) => { const [p, r] = b(b0, b1); bx(a0, a1, p, r, 0, h, STONE, { mat: 'pinkcheck', uv: 1.6 }); block(0, R4(a0, a1, p, r)); };
-    rim(-7.4, 7.4, 1.7, 1.95, .36); rim(-7.4, 7.4, 4.6, 4.9); rim(-7.4, -7.1, 1.7, 4.9); rim(7.1, 7.4, 1.7, 4.9); const [p, r] = b(1.95, 4.6); q('flat', R4(-7.1, 7.1, p, r), .06, '#5b9a92', undefined, 1); WATER.push({ pts: R4(-7.1, 7.1, p, r), y: .3 }); block(0, R4(-7.1, 7.1, p, r));
+    rim(-7.4, 7.4, 1.7, 1.95, .36); rim(-7.4, 7.4, 4.6, 4.9); rim(-7.41, -7.1, 1.69, 4.91, .486); rim(7.1, 7.41, 1.69, 4.91, .486); const [p, r] = b(1.95, 4.6); q('flat', R4(-7.1, 7.1, p, r), .06, '#5b9a92', undefined, 1); WATER.push({ pts: R4(-7.1, 7.1, p, r), y: .3 }); block(0, R4(-7.1, 7.1, p, r));
     for (const a of [-4.6, 0, 4.6]) FOUNTAINS.push([...P(a, g * 3.25), a === 0 ? 1.7 : 1.15]);
     rim(-5, 5, 4.9, 7.1); const [s, t] = b(5.15, 6.85); q('flat', R4(-4.75, 4.75, s, t), .5, '#5c4331'); for (let a = -4; a <= 4; a += 1.35) shrub(...P(a, g * 6), .46, .75);
     glow = 1; for (let k = 0; k < 46; k++) { const w = P(-6.8 + rnd() * 13.6, g * (2.1 + rnd() * 2.3)); quad('flat', [w[0] - .035, .075, w[1] - .02], [w[0] + .035, .075, w[1] - .02], [w[0] + .035, .075, w[1] + .02], [w[0] - .035, .075, w[1] + .02], pick(['#c98a55', '#d9d9d6', '#b5733f'])); } glow = 0;
@@ -220,16 +220,16 @@ function anchorStore(a) {
   for (const lv of [0, 1]) {
     shop = -1; lvl = lv; const y = lv * H1, H = lv ? UC - H1 : LC, w = a.w || 15; a.fronts.forEach(([x, z, nx, nz], fi) => {
       const F = Frame(x, z, nx, nz); a.F = a.F || F;
-      flat(F, 0, w, -.12, .25, y + .014, '#a5806a'); panel(F, 0, w, y + 3.1, y + H, 0, lv ? '#e8dac6' : STONE, lv ? 'flat' : 'tile', lv ? undefined : 2); for (const [u0, u1] of [[0, 2.2], [w - 2.2, w]]) box(F, u0, u1, y, y + 3.1, -.12, .5, STONE, { mat: 'tile', uv: 2, top: false }); for (const u of [w / 3 + .35, w * 2 / 3 - .35]) box(F, u - .3, u + .3, y, y + 3.1, -.08, .5, STONE, { mat: 'tile', uv: 2, top: false });
-      const s = a.sg || (a.sg = textSign(a.n, '#f3e8d9', '#33231c', { w: 1024, h: 168, font: SERIF, weight: 600, size: a.sub ? .7 : .84, sub: a.sub })), sw = 6.9; box(F, w / 2 - sw / 2 - .1, w / 2 + sw / 2 + .1, y + 3.12, y + 4.15 - (lv ? .06 : 0), -.1, 0, '#f3e8d9'); glow = 1; panel(F, w / 2 - 3.1, w / 2 + 3.1, y + 3.13, y + 3.13 + 6.2 / s.a, -.12, '#ffffff', 'sign', s.uv, 1); glow = 0; open(lv, F.poly(2.3, w - 2.3, -.4, 1.2), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n); for (const u of [w / 3 + .35, w * 2 / 3 - .35]) block(lv, F.poly(u - .3, u + .3, -.1, .5));
+      flat(F, 0, w, -.12, .25, y + .03, '#a5806a'); panel(F, 0, w, y + 3.1, y + H, 0, lv ? '#e8dac6' : STONE, lv ? 'flat' : 'tile', lv ? undefined : 2); for (const [u0, u1] of [[0, 2.2], [w - 2.2, w]]) box(F, u0, u1, y, y + 3.1, -.12, .5, STONE, { mat: 'tile', uv: 2, top: false }); for (const u of [w / 3 + .35, w * 2 / 3 - .35]) box(F, u - .3, u + .3, y, y + 3.1, -.08, .5, STONE, { mat: 'tile', uv: 2, top: false });
+      const s = a.sg || (a.sg = textSign(a.n, '#f3e8d9', '#33231c', { w: 1024, h: 168, font: SERIF, weight: 600, size: a.sub ? .7 : .84, sub: a.sub })), sw = 6.9; box(F, w / 2 - sw / 2 - .1, w / 2 + sw / 2 + .1, y + 3.12, y + 4.15 - (lv ? .06 : 0), -.1, -.02, '#f3e8d9'); glow = 1; panel(F, w / 2 - 3.1, w / 2 + 3.1, y + 3.13, y + 3.13 + 6.2 / s.a, -.12, '#ffffff', 'sign', s.uv, 1); glow = 0; open(lv, F.poly(2.3, w - 2.3, -.4, 1.2), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n); for (const u of [w / 3 + .35, w * 2 / 3 - .35]) block(lv, F.poly(u - .3, u + .3, -.1, .5));
     });
     shop = a.sid; open(lv, a.p.map(p => [p[0] + Math.sign((bx[0] + bx[1]) / 2 - p[0]) * .5, p[1] + Math.sign((bx[2] + bx[3]) / 2 - p[1]) * .5]), a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n);
     // floor: carpet with tiled aisles; ceiling with light strips
-    surface(a.p, lv ? [voidP] : [], y + .004, a.tone, 'floor2'); surface(a.p, lv ? (sears ? [rect(SEARSKY[0], SEARSKY[1], 7, 13)] : []) : [voidP], y + (lv ? UC - H1 : LC), '#ede6da', 'flat', .85);
+    surface(a.p, lv ? [voidP] : [], y - .012, a.tone, 'floor2'); surface(a.p, lv ? (sears ? [rect(SEARSKY[0], SEARSKY[1], 7, 13)] : []) : [voidP], y + (lv ? UC - H1 : LC), '#ede6da', 'flat', .85);
     const inside = (x, z, m = 0) => { let c = false; const p = a.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; if (!c || !m) return c; return inside(x - m, z) && inside(x + m, z) && inside(x, z - m) && inside(x, z + m); };
-    for (const [v, ax] of a.aisles) { const l0 = ax === 'z' ? bx[2] : bx[0], l1 = ax === 'z' ? bx[3] : bx[1]; for (let t = l0; t < l1; t += 2) { const t2 = Math.min(l1, t + 2), m = (t + t2) / 2, p = ax === 'z' ? [v, m] : [m, v]; if (!inside(...p, 2.6) || (sears && lv && ax === 'x' && p[0] > -215 && p[0] < -163)) continue; if (ax === 'z') flat(WF, v - 1.8, v + 1.8, -t2, -t, y + .012, '#ffffff', 'marbleflat', 6); else flat(WF, t, t2, -v - 1.8, -v + 1.8, y + .013, '#ffffff', 'marbleflat', 6); } }
+    for (const [v, ax] of a.aisles) { const l0 = ax === 'z' ? bx[2] : bx[0], l1 = ax === 'z' ? bx[3] : bx[1]; for (let t = l0; t < l1; t += 2) { const t2 = Math.min(l1, t + 2), m = (t + t2) / 2, p = ax === 'z' ? [v, m] : [m, v]; if (!inside(...p, 2.6) || (sears && lv && ax === 'x' && p[0] > -215 && p[0] < -163)) continue; if (ax === 'z') flat(WF, v - 1.8, v + 1.8, -t2, -t, y + .02, '#ffffff', 'marbleflat', 6); else flat(WF, t, t2, -v - 1.8, -v + 1.8, y + .024, '#ffffff', 'marbleflat', 6); } }
     if (!lv) for (const D of mine) if (D.tip) {      // marble from doors in a corner over to the path
-      const [, z] = D.F.P(0, 0), g = -D.F.nz, r = (x0, x1, a, b) => { const p = z + g * a, q = z + g * b; flat(WF, x0, x1, -Math.max(p, q), -Math.min(p, q), y + .016, '#ffffff', 'marbleflat', 6); }; r(-180, -174, 0, 8); r(-181.8, -180, .9, 8);
+      const [, z] = D.F.P(0, 0), g = -D.F.nz, r = (x0, x1, a, b) => { const p = z + g * a, q = z + g * b; flat(WF, x0, x1, -Math.max(p, q), -Math.min(p, q), y + .028, '#ffffff', 'marbleflat', 6); }; r(-180, -174, 0, 8); r(-181.8, -180, .9, 8);
     }
     // walls
     const n = a.p.length; for (let i = 0; i < n; i++) {
@@ -242,7 +242,7 @@ function anchorStore(a) {
     furnish(a, lv, y, H, bx, inside, (x, z, hu, hd) => a.fronts.some(([fx, fz, nx, nz]) => { const c = Frame(fx, fz, nx, nz).P(w / 2, 2); return Math.hypot(Math.max(0, Math.abs(x - c[0]) - hu), Math.max(0, Math.abs(z - c[1]) - hd)) < 5.2; }) || (sears && Math.abs(z - sz) - hd < 5.4 && (lv || x < -158)) || (x + hu > voidP[0][0] - 2.6 && x - hu < voidP[1][0] + 3.4 && z + hd > voidP[0][1] - 1.5 && z - hd < voidP[2][1] + 1.5) || mine.some(d => { const c = d.F.P(d.w / 2, -3); return Math.hypot(Math.max(0, Math.abs(x - c[0]) - hu), Math.max(0, Math.abs(z - c[1]) - hd)) < 5; }));
     glow = 1.25; for (let x = bx[0] + 4; x < bx[1] - 2; x += 5) for (let z = bx[2] + 4; z < bx[3] - 2; z += 5) if (inside(x, z, 1) && !(sears && Math.abs(z - sz) < 5) && (lv || !inPoly(x + .6, z, voidP) && !inPoly(x - .6, z, voidP))) flat(WF, x - .6, x + .6, -z - .3, -z + .3, y + (lv ? UC - H1 : LC) - .01, '#fff6e4'); glow = 0;
   }
-  shop = -1; block(1, voidP); railing(voidP, [a.esc[0] + 12, a.esc[1]]); if (sears) searsSkylight();
+  shop = -1; block(1, voidP); escBlock(ESC.find(e => e.store && e.x === a.esc[0] && e.z === a.esc[1])); railing(voidP, [a.esc[0] + 12, a.esc[1]]); if (sears) searsSkylight();
 }
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const CEIL_HOLES = [...SKYLIGHTS.map(([a, b, c, ax]) => ax === 'x' ? rect(a, b, c - 6.4, c + 6.4) : rect(c - 6.4, c + 6.4, a, b)), oct(CC[0], CC[1], 12.8), oct(DC[0], DC[1], 16.4), FOOD.T[0], oct(SC[0], SC[1], 9)];
@@ -253,6 +253,7 @@ function coffers() {                     // beamed entrance hall
   lvl = 1;
   for (let z = 32; z < 46; z += 3) wbox(31, 43, UC - .55, UC, z - .22, z + .22, CREAM, { bot: true, top: false, ao: 1 }); downlights([[31, 43, 30.5, 46]], UC, 1, 3);
 }
+const BACK_OFF = .008;                  // these run a little past their ends, behind the edges of the storefronts and never in the same plane, where the two would flicker
 function walls() {                       // any edge of the public floor with no storefront, corridor or door gets a tiled wall
   for (const lv of [0, 1]) for (const [p, corr] of [...PUB[lv].map(q => [q[0], q[1].includes('entrance') && lv === 0]), ...HALLS.map(h => [h.p, 1])]) {
     let area = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; }); const sg = area > 0 ? 1 : -1;
@@ -260,7 +261,7 @@ function walls() {                       // any edge of the public floor with no
       const b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L, nx = ez * sg, nz = -ex * sg, F0 = Frame(a[0], a[1], nx, nz), fwd = F0.ux * ex + F0.uz * ez > 0, F = fwd ? F0 : Frame(b[0], b[1], nx, nz), n = Math.ceil(L / .05), st = L / n; let run = null;
       const fronts = [...STORES.filter(s => s.lv === lv).flatMap(s => s.side ? [[s.F, s.w], [s.side.F, s.side.w]] : [[s.F, s.w]]), ...(lv ? [[ARC.fronts[1], ARC.w[1]], ...BACK.fronts] : []), ...DOORS.filter(d => d.lv === lv).map(d => [d.F, d.w]), ...ANCHORS.flatMap(q => q.fronts.map(f => [Frame(...f), q.w || 15]))];
       const need = u => { const [x, z] = F.P(u, 0), o = F.P(u, .4), g = gi(o[0], o[1]); if (g >= 0 && pub[lv][g]) return false; return !fronts.some(([G, w]) => { const dx = x - G.ox, dz = z - G.oz, uu = dx * G.ux + dz * G.uz, dd = dx * G.nx + dz * G.nz; return uu > -.02 && uu < w + .02 && Math.abs(dd) < .45 && G.nx * nx + G.nz * nz > .8; }); };
-      const flush = e => { if (run !== null && e - run > .05) { const y = lv * H1, H = (lv ? UC - H1 : LC) + .05, u0 = Math.max(0, run - .08), u1 = Math.min(L, e + .08); lvl = lv; if (corr) { panel(F, u0, u1, y, y + H, 0, CREAM, 'flat', undefined, undefined, .85); panel(F, u0, u1, y, y + .3, -.03, STONE, 'tile', 2); } else panel(F, u0, u1, y, y + H, 0, STONE, 'tile', 2, undefined, .85); } run = null; };
+      const flush = e => { if (run !== null && e - run > .05) { const y = lv * H1, H = (lv ? UC - H1 : LC) + .05, u0 = Math.max(0, run - .08), u1 = Math.min(L, e + .08); lvl = lv; if (corr) { panel(F, u0, u1, y, y + H, BACK_OFF, CREAM, 'flat', undefined, undefined, .85); panel(F, u0, u1, y, y + .3, -.03, STONE, 'tile', 2); } else panel(F, u0, u1, y, y + H, BACK_OFF, STONE, 'tile', 2, undefined, .85); if (e - run > .5) later(lv, F.poly(run + .1, e - .1, -.06, .12)); } run = null; };
       for (let k = 0; k < n; k++) { if (need((k + .5) * st)) { if (run === null) run = k * st; } else flush(k * st); } flush(L);
     });
   }
@@ -271,8 +272,9 @@ function showWindow(F, u0, u1, lv) {     // lit display window set into a blank 
 function buildWorld() {
   const upper = p => VOIDS.filter(v => v.p.every(q => inPoly(q[0], q[1], p))).map(v => v.p);
   for (const lv of [0, 1]) { lvl = lv; const m = 'marble' + lv; for (const [p, , h] of PUB[lv]) { const s = PITS.filter(q => q.lv === lv && inPoly(q.p[4][0], q.p[4][1], p)); surface(p, s.length ? s.map(q => q.hole) : lv ? h.map(i => VOIDS[i].p) : [], lv * H1, STONE, m); } for (const h of HALLS) surface(h.p, [], lv * H1, STONE, m); }
-  lvl = 0; for (const [p, , h] of PUB[0]) surface(p, h.map(i => VOIDS[i].p), LC, '#efe2d1', 'flat', .98); for (const h of HALLS) surface(h.p, [], LC, '#efe2d1', 'flat', .98);
-  lvl = 1; const [r1, r2, r3, r4, hC, hD, hF, hS] = CEIL_HOLES; PUB[1].forEach(([p], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [hS], []][i], UC, CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC, CREAM, 'flat', .9);
+  lvl = 0; const drop = n => n.includes('wing') ? 0 : .004;      // the pieces of ceiling overlap where a wing meets a court, so the courts hang a hair lower
+  for (const [p, n, h] of PUB[0]) surface(p, h.map(i => VOIDS[i].p), LC - drop(n), '#efe2d1', 'flat', .98); for (const h of HALLS) surface(h.p, [], LC - .008, '#efe2d1', 'flat', .98);
+  lvl = 1; const [r1, r2, r3, r4, hC, hD, hF, hS] = CEIL_HOLES; PUB[1].forEach(([p, n], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [hS], []][i], UC - drop(n), CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC - .008, CREAM, 'flat', .9);
   roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); courtCeiling(SC, 9, 8.4); dome(CC); tent(DC, 15, UC + 1.9, UC + 11.5); tent(SC, 8.3, UC + 1.9, UC + 7.6, 1); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
   VOIDS.forEach(v => railing(v.p, v.gaps || v.esc, undefined, v.low)); sunkenFloors();
   STORES.forEach(store); ANCHORS.forEach(anchorStore); walls(); DOORS.forEach(doors);
