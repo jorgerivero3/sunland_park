@@ -104,7 +104,7 @@ One real minute is one hour in the mall, so a whole day takes 24 minutes. The ho
 
 ## Updates
 
-Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version` every 20 seconds which commit is live. When it changes, they refresh at a quiet moment (not while driving, riding, typing or reading the menu, and never later than three minutes) and put the player back in the same spot.
+Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version` every 20 seconds which commit is live. When it changes, they refresh at a quiet moment (not while driving, riding, typing or reading the menu, and never later than three minutes, or half an hour while the short film plays) and put the player back in the same spot.
 
 ## Controls
 
@@ -123,6 +123,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/pods.js`: the glass shops hanging over the two big courts, Mr. Hats among them
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
+- `js/short.js`: The Sidewalk Artist (2023), the short on Screen 6, by David Velez and Brandon Rivera. It belongs to them and nothing of it is kept here: it plays in their own Vimeo player laid over the theater's screen. Take a seat there and press the button; each person watches their own. To take it out, set `SHORT.id` to 0
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `sounds/coin-bag.mp3`: what a coin lands on in those funnels. Cut from [bag of coins](https://freesound.org/people/abramovichalex/sounds/439221/) by abramovichalex on Freesound, public domain (CC0)
 - `js/cash.js`: the cash machines, which blow up like in a cartoon and pour money all over the floor. Everyone in the mall sees it happen
