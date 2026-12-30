@@ -670,10 +670,10 @@ New Year’s Eve in Center court = Año Nuevo en Center court
 the ball drops at midnight = la esfera baja a medianoche
 the ball is coming down now = la esfera ya viene bajando
 it’s 2004! = ¡ya es 2004!
-Two minutes to midnight. The ball comes down in Center court = Faltan dos minutos para la medianoche. La esfera baja en Center court
-The ball is coming down in Center court. Less than a minute to go = La esfera ya viene bajando en Center court. Falta menos de un minuto
+Two minutes to midnight. The ball comes down in Center court and the food court = Faltan dos minutos para la medianoche. La esfera baja en Center court y en el food court
+The ball is coming down in Center court and the food court. Less than a minute to go = La esfera ya viene bajando en Center court y en el food court. Falta menos de un minuto
 Clink glasses with somebody at the New Year’s party = Brinda con alguien en la fiesta de Año Nuevo
-Count down to midnight in Center court = Haz la cuenta regresiva en Center court
+Count down to midnight in Center court or the food court = Haz la cuenta regresiva en Center court o en el food court
 # eating and sharing
 What will you have? = ¿Qué te sirvo?
 Here you go = Aquí tienes
