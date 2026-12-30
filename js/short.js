@@ -1,14 +1,14 @@
 // What plays on Screen 1: The Sidewalk Artist (2023), by David Velez and Brandon Rivera, about a man who leaves his mark in wet concrete.
 // It is their film. Nothing of it is kept here: it plays in their own Vimeo player, and only for whoever is in that theater. If they take it down or turn embedding off, it stops playing here too.
 // It is one showing, around the clock: the mall's shared time says which moment is on, so everybody in the room sees the same one, and from the end it goes straight back to the beginning.
-const SHORT = { id: 877473729, i: 0, from: 37, n: 'The Sidewalk Artist', by: 'David Velez and Brandon Rivera', home: 'https://player.vimeo.com', len: 0, box: null, on: false, at: 0, w: 0, h: 0, hole: null };      // from: the second of the video where the film itself begins; len: how long the film is, once the player has said, kept for the next visit; box: the player; on: its picture is up
+const SHORT = { id: 877473729, i: 0, from: 37, n: 'The Sidewalk Artist', by: 'David Velez and Brandon Rivera', home: 'https://player.vimeo.com', q: 360, len: 0, box: null, on: false, at: 0, w: 0, h: 0, hole: null };      // from: the second of the video where the film itself begins; q: how many lines of picture to ask for, since left to itself the player may pick 4K; len: how long the film is, once the player has said, kept for the next visit; box: the player; on: its picture is up
 const shortOn = r => SHORT.on && (!r || r.i === SHORT.i), shortIn = () => started && !!CINEMA.at && CINEMA.at.i === SHORT.i, shortSat = () => !!PL.seat && !!PL.seat.cine && PL.seat.cine.i === SHORT.i;
 const shortNow = () => SHORT.from + (SHORT.len ? (Date.now() + DAY.off) / 1000 % SHORT.len : 0);      // the moment that is on
 const askShort = (f, method, value) => f.contentWindow && f.contentWindow.postMessage(value === undefined ? { method } : { method, value }, SHORT.home);
 function loadShort() {
   SHORT.len = SHORT.len || +keep.get('spm-short') || 0;
   const f = document.createElement('iframe'); f.id = 'short'; f.title = SHORT.n + ', a short film by ' + SHORT.by; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.lead = 1; f.gap = 20000; f.from = shortNow(); f.sought = 0;
-  f.src = SHORT.home + '/video/' + SHORT.id + '?dnt=1&playsinline=1&title=0&byline=0&portrait=0#t=' + Math.floor(f.from) + 's'; f.style.visibility = 'hidden'; const S = CINE[SHORT.i].screen; SHORT.w = Math.max(360, Math.min(960, innerWidth)); SHORT.h = Math.round(SHORT.w * S.h / S.w); f.style.width = SHORT.w + 'px'; f.style.height = SHORT.h + 'px';      // one size for good: the player picks its quality by it, and would load anew at each change
+  f.src = SHORT.home + '/video/' + SHORT.id + '?quality=' + SHORT.q + 'p&dnt=1&playsinline=1&title=0&byline=0&portrait=0#t=' + Math.floor(f.from) + 's'; f.style.visibility = 'hidden'; const S = CINE[SHORT.i].screen; SHORT.w = Math.max(360, Math.min(640, innerWidth)); SHORT.h = Math.round(SHORT.w * S.h / S.w); f.style.width = SHORT.w + 'px'; f.style.height = SHORT.h + 'px';      // one size for good: the player picks its quality by it, and would load anew at each change
   $('view').after(f); return SHORT.box = f;
 }
 function dropShort() { if (SHORT.box) SHORT.box.remove(); SHORT.box = null; SHORT.on = false; }
@@ -21,10 +21,11 @@ function sitShort() {                           // sound is only allowed in answ
 }
 addEventListener('message', e => {              // the player says when it is ready, how long the film is and how far along
   const f = SHORT.box; if (!f || e.origin !== SHORT.home || e.source !== f.contentWindow) return; let d = e.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch (_) { return; } if (!d) return;
-  if (d.event === 'ready' && !f.ready) { f.ready = 1; for (const q of ['timeupdate', 'ended', 'pause', 'seeked', 'volumechange']) askShort(f, 'addEventListener', q); askShort(f, 'getDuration'); }
+  if (d.event === 'ready' && !f.ready) { f.ready = 1; for (const q of ['timeupdate', 'ended', 'pause', 'seeked', 'volumechange']) askShort(f, 'addEventListener', q); askShort(f, 'getDuration'); askShort(f, 'getQualities'); }
+  else if (d.method === 'getQualities' && Array.isArray(d.value)) { const q = d.value.filter(v => v && parseInt(v.id) >= SHORT.q).sort((a, b) => parseInt(a.id) - parseInt(b.id))[0]; if (q && !q.active) askShort(f, 'setQuality', q.id); }      // in case the address was not enough; if the player won't have it, it goes on as it was
   else if (d.method === 'getDuration' && d.value > SHORT.from + 30) keep.set('spm-short', SHORT.len = Math.floor(d.value - .5) - SHORT.from);      // whole seconds, so that everybody counts the same, and never quite to the end, where the player would put up its own closing screen
   else if (d.event === 'timeupdate' && d.data && d.data.seconds >= 0 && f.rolling && SHORT.len) {
-    const now = Date.now(), far = shortNow() - d.data.seconds; if (!f.first) { f.first = now; askShort(f, 'getMuted'); }
+    const now = Date.now(), far = shortNow() - d.data.seconds; if (!f.first) { f.first = now; askShort(f, 'getMuted'); askShort(f, 'getQualities'); }
     if (!f.runs && (Math.abs(far) < 8 || now - f.first > 5000)) { f.runs = 1; if (f.tap) askShort(f, 'getMuted'); }      // up on the wall once it is at the right moment
     // Every jump empties what the player has loaded, so on a slow connection chasing the clock would only make it stop more. A few seconds behind is let be; further behind, it jumps once and then waits longer each time. Only the loop, or coming back to the page, moves it at once
     const since = now - Math.max(f.sought, f.first); if (Math.abs(far) > 30 ? since > 5000 || !f.sought : Math.abs(far) > 7 && since > f.gap) { if (Math.abs(far) <= 30) { f.gap = Math.min(240000, f.gap * 2); f.lead = Math.min(4, f.lead + 1); } seekShort(f); }
