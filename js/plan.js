@@ -206,7 +206,9 @@ const DOORS = [
   { n: "Dillard's Men, east doors", z: "Dillard's Men", F: Frame(95, -68, 1, 0), w: 8, lv: 1, s: "Dillard's" },
   { n: 'Sears, north doors', z: 'Sears', F: Frame(-180, -50, 0, -1), w: 6, lv: 0, s: 'Sears', tip: 1 }, { n: 'Sears, south doors', z: 'Sears', F: Frame(-174, 56, 0, 1), w: 6, lv: 0, s: 'Sears', tip: 1 },      // in the points of the glass corners, at the two ends of the marble path
   { n: 'Sears, west doors', z: 'Sears', F: Frame(-228.767, -2.233, -R, -R), w: 6, lv: 0, s: 'Sears' },      // beside the glass, because the photographs show a planter around that point
-].map(d => ({ ...d, o: d.w > 5 ? 3.6 : 2.4 }));
+].map(d => {      // two rows of doors with a space between them (js/doors.js). v: its sides, u along the front. At the food court it stands clear of the theater's front, with a strip of the hall on either side
+  const v = d.main && d.lv ? [1.9, 10.1] : [0, d.w], W = v[1] - v[0], pairs = W > 5 ? 3 : 1, leaf = pairs > 1 ? Math.min(.92, (W - .6) / 6 - .05) : 1.1; return { ...d, v, pairs, leaf, o: pairs * leaf * 2 + (pairs - 1) * .1 };
+});
 // esc = where the up escalator starts; it climbs 12 m to the east
 const ANCHORS = [
   { n: 'JCPenney', p: rect(-92, -20, -126, -22), fronts: [[-65.5, -22, 0, -1], [-20, -56.5, -1, 0]], tone: '#d9c7b4', aisles: [[-58, 'z'], [-64, 'x']], esc: [-75, -71] },

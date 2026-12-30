@@ -50,7 +50,7 @@ function walkWith(k, quiet) {                   // one of the eight
   W.w = { x: at[0], y: floorY(PL.lv, ...at), z: at[1], lv: PL.lv, a: Math.atan2(PL.x - at[0], PL.z - at[1]), ph: 0, sp: 0, hi: 1.9 }; regulars().hide(MINE); regulars().wear(MINE, lookNum(p.k), 0, gearNum(p.g)); setOff(); W.wait = 4; W.meet = true; if (!quiet) setTimeout(() => tell(CHATTER[k].hi, 3.6), 500);
 }
 function setOff() { const W = WITH; W.auto = true; W.hand = -9; W.P = null; W.goal = W.end = null; W.v = 0; W.a = PL.yaw + Math.PI; W.idle = 9; W.head = null; W.wasYaw = PL.yaw; W.trail = []; W.wait = .4; done('esc-'); }
-function comeInside() { leaveCar(); const D = DOORS.filter(d => !d.s).reduce((a, d) => !a || Math.hypot(d.F.ox - PL.x, d.F.oz - PL.z) < Math.hypot(a.F.ox - PL.x, a.F.oz - PL.z) ? d : a, null); PL.lv = D.lv; [PL.x, PL.z] = D.F.P(D.w / 2, -3); PL.y = floorY(D.lv, PL.x, PL.z); PL.yaw = Math.atan2(D.F.nx, D.F.nz); PL.pitch = 0; PL.vx = PL.vz = 0; }
+function comeInside() { leaveCar(); const D = DOORS.filter(d => !d.s).reduce((a, d) => !a || Math.hypot(d.F.ox - PL.x, d.F.oz - PL.z) < Math.hypot(a.F.ox - PL.x, a.F.oz - PL.z) ? d : a, null); PL.lv = D.lv; [PL.x, PL.z] = D.F.P(D.w / 2, -LOCK.deep - 2); PL.y = floorY(D.lv, PL.x, PL.z); PL.yaw = Math.atan2(D.F.nx, D.F.nz); PL.pitch = 0; PL.vx = PL.vz = 0; }
 function rest() { const W = WITH; W.auto = false; W.P = null; PL.vx = PL.vz = 0; W.offer = 0; if (W.who !== null) tell(CHATTER[W.who].stop, 3.2); }
 function onward() { const W = WITH; W.auto = true; W.hand = -9; W.P = null; W.v = 0; W.wait = .3; W.a = PL.yaw + Math.PI; W.head = null; }
 function sayBye(quiet) {                        // they wave and wander off

@@ -90,7 +90,7 @@ function searsRooms(a) {
         block(lv, [P(-.5, 0, 0), P(W, g * (W + .5), 0), P(W + .4, g * W, 0), P(.6, 0, 0)].map(p => [p[0], p[2]]));
         if (lv) { lvl = 1; quad('flat', at(0, LC), at(W, LC), at(W, H1 + .04), at(0, H1 + .04), '#efe9dc'); }
       }
-      potPalm(-227.6, 3 - 3.1, lv); potPalm(-227.6, 3 + 3.1, lv); bench(-226.2, 3 - 3.6, lv, Math.PI); bench(-226.2, 3 + 3.6, lv, 0);
+      for (const g of lv ? [-1, 1] : [1]) { potPalm(-227.6, 3 + g * 3.1, lv); bench(-226.2, 3 + g * 3.6, lv, g < 0 ? Math.PI : 0); }      // downstairs the way in takes up the north side
     }
   }
   shop = -1;
