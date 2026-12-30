@@ -189,6 +189,8 @@ along(1, [-116, 17], [-147, 17], 20, [['gate', 'gate', 15, 0, 3], ['Unique Sport
 along(1, [-49, -2], [-11.5, -2], 13, [["Jaime's Art Gallery", 'photo', 14, 1], ['gate', 'gate', 12, 0, 3], ['Zales', 'jewel', 11, 1, 9]]);
 along(1, [-147, -2], [-66.5, -2], 18, [["D'Image Photo Studio", 'photo', 14, 1], ['gate', 'gate', 14, 0, 3], ['MasterCuts', 'salon', 12], ['', '', 8.5], ['J&M Sports Cards', 'cards', 14, 1], ['Champs Sports', 'sport', 18, 1]]);
 
+Object.assign(STORES.find(s => s.n === 'Ooh La La'), { skin: ['#c2185b', '#ffe7a3'] });      // Mexican candy, behind a bright pink front
+
 // the glass shops over the courts: which court, its half width, which corner. Mr. Hats was in one of them; which one is a guess. The ice cream was in the one near Claire's
 for (const [n, cat, c, a, q] of [['Mr. Hats', 'hats', DC, 11.2, [-1, 1]], ['Cellular & Pagers', 'games', DC, 11.2, [1, 1]], ['Candles & Gifts', 'gifts', DC, 11.2, [-1, -1]], ['Purses & Belts', 'gifts', DC, 11.2, [1, -1]], ['Ice Cream', 'snack', CC, 11, [1, 1]], ['Perfume Corner', 'beauty', CC, 11, [-1, 1]]]) {
   const m = podMid(c, a, q), nx = -q[0] * R, nz = -q[1] * R, w = 8.8, F = Frame(m[0] + nz * w / 2, m[1] - nx * w / 2, nx, nz); add(n, cat, 1, F, w, w / 2, { pod: 1, in: n === 'Ice Cream' ? .8 : 2.1, d: n === 'Ice Cream' ? 1 : 0, back: -2.3, build: s => pod(s), poly: [0, 1, 2, 3, 4].map(i => F.P(w / 2 - Math.cos(i * Math.PI / 4) * w / 2, Math.sin(i * Math.PI / 4) * w / 2)) });
