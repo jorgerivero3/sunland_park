@@ -20,13 +20,14 @@ function grown(P, d) {                        // a closed outline moved outward,
 }
 const WALKS = (() => {                        // the food court's recess, the corner by the northwest doors and the court east of Mervyn's are paved right across
   const O = OUTLINE.map(p => [p[0], p[1]]), swap = (a, b, mid) => { const i = O.findIndex(p => p[0] === a[0] && p[1] === a[1]), j = O.findIndex(p => p[0] === b[0] && p[1] === b[1]); O.splice(i + 1, j - i - 1, ...mid); }; swap([-181, 56], [-115, 40], [[-173, 56], [-157, 40]]); O[0] = [-145, -22]; O.pop(); swap([26, 62], [43, 60], []); swap([-46, -155], [-30, -126], [[-46, -147], [-30, -147]]); swap([-47, 43], [-14, 62], [[-26.5, 43], [-26.5, 62]]);
-  return [grown(O, WALKW), ...DOORS.filter(D => D.w > 5 && !(D.main && D.lv)).map(D => D.F.poly(-4, D.w + 4, 0, APRON))];
+  return [grown(O, WALKW), ...DOORS.filter(D => D.w > 5 && !(D.main && D.lv)).map(D => D.main ? D.F.poly(-13, D.w + 13, 0, APRON + .9) : D.F.poly(-4, D.w + 4, 0, APRON))];
 })();
 const BEDS = [rect(-27.5, -19.5, 48.5, 56)], DOCKS = [rect(49, 57, -38, -19), rect(49, 57, -151, -128)];      // planting in that court; and the two service courts, kept clear for trucks
 const onWalk = (x, z, but = -1) => WALKS.some((w, i) => i !== but && inPoly(x, z, w));
 const CROSS = DOORS.map(D => {                // from the end of the walk at each set of doors straight over the drive
   const m = D.w / 2; let a = 2; while (onWalk(...D.F.P(m, a)) && a < 40) a += .1; let b = a + 1; const lot = (x, z) => LOTS.some(l => inPoly(x, z, l.p)); while (!lot(...D.F.P(m, b)) && !onWalk(...D.F.P(m, b)) && b < a + 20) b += .1; return { D, F: D.F, m, a, b, lot: lot(...D.F.P(m, b)) };
 });
+const PLAZA = (() => { const c = CROSS.find(c => c.D.main && !c.D.lv); return { ...c, w: 7.6, p: c.F.poly(c.m - 7.6, c.m + 7.6, 0, c.b) }; })();      // the red paving in front of the main entrance, from the doors straight over the drive
 const inCross = (x, z, w = 2.3, pad = .6) => CROSS.some(c => { const u = (x - c.F.ox) * c.F.ux + (z - c.F.oz) * c.F.uz - c.m, d = (x - c.F.ox) * c.F.nx + (z - c.F.oz) * c.F.nz; return Math.abs(u) < w && d > c.a - pad && d < c.b + pad; });
 
 // ---- rows of stalls ------------------------------------------------------------------------------------------------------------------------
@@ -83,20 +84,21 @@ function placard(s) {                         // the wheelchair, white on blue, 
   const ring = Array.from({ length: 11 }, (_, i) => { const a = 2.5 + i / 10 * 4.3; return [-.12 + Math.cos(a) * .52, -.42 + Math.sin(a) * .52]; }); for (let i = 0; i < 10; i++) l(ring[i], ring[i + 1], .08); l([-.2, .72], [-.12, -.2]); l([-.12, -.2], [.42, -.2]); l([.42, -.2], [.62, -.8]); l([-.16, .3], [.32, .3], .08); l([-.3, .98], [-.1, .98], .14);
 }
 function lotMarks({ paint, isles, clear, stops, blue }) {
-  glow = 1; const zone = (x, z) => inCross(x, z, 4.4, 0), near = (l, r) => (x, z) => l.some(p => Math.hypot(p[0] - x, p[1] - z) < r);
+  glow = 1; const zone = (x, z) => inCross(x, z, 4.4, 0) || inPoly(x, z, PLAZA.p), near = (l, r) => (x, z) => l.some(p => Math.hypot(p[0] - x, p[1] - z) < r);
   for (const [p, q] of paint) stroke2(p, q, .11, '#d9d5cc', .012); for (const p of clear) hatch(p, LINEW); for (const p of DOCKS) hatch(p, LINEY, 1.8); for (const s of blue) placard(s);
   // the loop road, the drive round the building, and what joins them
   const mouths = [...SPOKES.map(s => s[1]), ENTRY[0], [83, -261]], roots = SPOKES.map(s => s[0]); dashed([...LOOP, LOOP[0]], 3, 6, .14, LINEY, near(mouths, 7)); { const I = rounded(INNER, 11); dashed([...I, I[0]], 2.4, 5, .12, LINEY, (x, z) => zone(x, z) || near(roots, 7)(x, z)); }
   for (const [a, b] of [...SPOKES, [ENTRY[1], ENTRY[0]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, at = (s, o) => [a[0] + ux * s - uz * o, a[1] + uz * s + ux * o], gate = a === ENTRY[1], from = gate ? 1 : 8, to = L - 7.6; for (const o of [-.13, .13]) stroke2(at(from, o), at(to, o), .1, LINEY); stroke2(at(to, .4), at(to, 3.6), .4, LINEW); if (!gate) stroke2(at(from - .6, -.4), at(from - .6, -3.4), .4, LINEW); }
   for (const [p, q] of stops) stroke2(p, q, .35, LINEW);
   // crossings: bars lying the way the cars go, one after another from curb to curb, with a line where the cars wait
-  for (const { F, m, a, b } of CROSS) { const n = Math.max(3, Math.round((b - a - .3) / 1.15)), s = (b - a) / n; for (let k = 0; k < n; k++) { const d = a + s * (k + .5); quad('line', ...F.poly(m - 1.9, m + 1.9, d - .29, d + .29).map(p => paintY(p, .018)), '#e6e2d8'); } const c = (a + b) / 2; stroke2(F.P(m - 3.2, a + .3), F.P(m - 3.2, c - .3), .35, LINEW); stroke2(F.P(m + 3.2, c + .3), F.P(m + 3.2, b - .1), .35, LINEW); }
+  { const { F, m, b, w } = PLAZA, c = '#8a5c4d'; for (let u = -w; u <= w + .01; u += w / 6) stroke2(F.P(m + u, 1.7), F.P(m + u, b), .05, c); for (let d = 2; d < b; d += w / 6) stroke2(F.P(m - w, d), F.P(m + w, d), .05, c); }
+  for (const { D, F, m, a, b } of CROSS) { if (D === PLAZA.D) continue; const n = Math.max(3, Math.round((b - a - .3) / 1.15)), s = (b - a) / n; for (let k = 0; k < n; k++) { const d = a + s * (k + .5); quad('line', ...F.poly(m - 1.9, m + 1.9, d - .29, d + .29).map(p => paintY(p, .018)), '#e6e2d8'); } const c = (a + b) / 2; stroke2(F.P(m - 3.2, a + .3), F.P(m - 3.2, c - .3), .35, LINEW); stroke2(F.P(m + 3.2, c + .3), F.P(m + 3.2, b - .1), .35, LINEW); }
   // curbs: the walk, dropped at the crossings; the islands; the edge of the site, open where roads come in
-  WALKS.forEach((w, i) => curbRound(w, (x, z) => onWalk(x, z, i) || inPoly(x, z, OUTLINE) || inCross(x, z))); for (const p of BEDS) curbRound(p, () => false); for (const s of isles) curbLine([...s.slice(1), s[1]], .11);
+  WALKS.forEach((w, i) => curbRound(w, (x, z) => onWalk(x, z, i) || inPoly(x, z, OUTLINE) || inCross(x, z) || inPoly(x, z, PLAZA.p))); for (const p of BEDS) curbRound(p, () => false); for (const s of isles) curbLine([...s.slice(1), s[1]], .11);
   const edge = grown(SITE, -1.3); curbRound(edge, (x, z) => inPoly(x, z, ENTRYP(6)) || inPoly(x, z, SIDEWAY) || x > 62 && x < 172 && z < -225); curbLine([[62, -272.7], [74.5, -273]]); curbLine([[92.2, -262], [97.5, -258], [107, -252.6], [122, -249], [146, -245], [160, -240], [168, -235.6], [174, -230.6], [176.7, -225]]); { const [p, q, r, s] = ENTRYP(5.8, 8); curbLine(cut2(p, q)); curbLine(cut2(s, r)); } glow = 0;
 }
 const cut2 = (a, b) => Array.from({ length: 16 }, (_, i) => [a[0] + (b[0] - a[0]) * i / 15, a[1] + (b[1] - a[1]) * i / 15]);
 function paintDrives(g, path, isles) {        // the same plan on the half-metre picture of the ground
   const fill = (p, c) => { path(g, p); g.fillStyle = c; g.fill(); }; fill(ENTRYP(7.6, 7), '#cbb79c'); path(g, SITE); g.fillStyle = '#74706b'; g.fill(); g.strokeStyle = '#cbb79c'; g.lineWidth = 5; g.stroke(); fill(ENTRYP(5.8, -1, 96), '#74706b'); fill(SIDEWAY, '#74706b'); for (const l of LOTS) fill(l.p, '#827d77');
-  for (const w of WALKS) fill(w, '#d3b8a0'); path(g, OUTLINE); g.strokeStyle = 'rgba(150,104,82,.35)'; g.lineWidth = 7; g.stroke(); for (const p of BEDS) fill(p, '#a98f6c'); for (const s of isles) fill(s.slice(1), '#a98f6c');
+  for (const w of WALKS) fill(w, '#d3b8a0'); fill(PLAZA.p, '#96705f'); path(g, OUTLINE); g.strokeStyle = 'rgba(150,104,82,.35)'; g.lineWidth = 7; g.stroke(); for (const p of BEDS) fill(p, '#a98f6c'); for (const s of isles) fill(s.slice(1), '#a98f6c');
 }

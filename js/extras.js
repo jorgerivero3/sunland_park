@@ -75,13 +75,15 @@ function cypress(x, z, y, h) { const c = ['#2f4a2c', '#36542f', '#2a4327']; for 
 function wallFountain(G, L, scene, withHorse, T = 4.4) {     // tiled basin against the wall, water sliding down behind it. G faces the wall
   const c = G.P(L / 2, -1.6), y = ground(...c), tile = ['#ffffff', 'tile', 4]; xbox(G, 0, L, y - .6, y + .62, -3.1, -2.78, ...tile); for (const u of [0, L - .3]) xbox(G, u, u + .3, y - .6, y + .62, -2.8, -.42, ...tile); lvl = 2; glow = 1; flat(G, .3, L - .3, -2.8, -.4, y + .2, '#4f8f8a'); xpanel(G, .7, L - .7, y + .4, y + T, -.44, '#c98a52'); xbox(G, .4, L - .4, y + T, y + T + .35, -.75, -.42, ...tile); glow = 0;
   WATER.push({ pts: G.poly(.3, L - .3, -2.8, -.4), y: y + .46, out: 1 }); WATER.push({ wall: [V(G, .75, y + .45, -.47), V(G, L - .75, y + .45, -.47), V(G, L - .75, y + T, -.47), V(G, .75, y + T, -.47)], n: L * .42, out: 1 });
-  for (const u of withHorse ? [.95, L - .95] : [.16, .33, .5, .67, .84].map(k => L * k)) { const [x, z] = G.P(u, -1.75); FOUNTAINS.push([x, z, withHorse ? .8 : 1.35, y + .44]); }
+  for (const u of withHorse ? [] : [.16, .33, .5, .67, .84].map(k => L * k)) { const [x, z] = G.P(u, -1.75); FOUNTAINS.push([x, z, 1.35, y + .44]); }
   if (withHorse) { xbox(G, L / 2 - 1.45, L / 2 + 1.45, y, y + .82, -2.15, -1.05, ...tile); const h = new THREE.Mesh(horse(), poolMat(new THREE.MeshLambertMaterial({ color: '#f1ece2' }))), p = G.P(L / 2, -1.6); h.position.set(p[0], y + .82, p[1]); h.rotation.y = Math.atan2(G.uz, -G.ux); h.userData.where = 'out'; scene.add(h); forecourts.horse = p; }
   block(2, G.poly(-.1, L + .1, -3.35, .5));
 }
+function postAt(x, z) {                      // a white post with a round top
+  if (!canStand(2, x, z) || !canStand(2, x + .6, z) || !canStand(2, x - .6, z)) return; const y = ground(x, z), c = '#f1ece2'; lvl = 2; cyl(x, z, y - .1, y + .72, .17, .17, 12, c, { cap: false }); cyl(x, z, y + .72, y + .84, .17, .11, 12, c, { cap: false }); cyl(x, z, y + .84, y + .89, .11, .03, 12, c); cyl(x, z, y + .3, y + .33, .178, .178, 12, '#b9a99a', { cap: false }); block(2, rect(x - .2, x + .2, z - .2, z + .2));
+}
 function forecourts(scene) {
-  lvl = 2; wallFountain(Frame(-123.75, -22, 0, 1), 5.8, scene, true); foodApproach();
-  for (const D of DOORS) if (D.main) for (let u = D.w / 2 - 4.95; u < D.w / 2 + 5; u += 3.3) { const [x, z] = D.F.P(u, D.lv ? 18.2 : 6.9); if (!canStand(2, x, z) || !canStand(2, x + .6, z) || !canStand(2, x - .6, z)) continue; const y = ground(x, z), c = '#f1ece2'; lvl = 2; cyl(x, z, y - .1, y + .72, .17, .17, 12, c, { cap: false }); cyl(x, z, y + .72, y + .84, .17, .11, 12, c, { cap: false }); cyl(x, z, y + .84, y + .89, .11, .03, 12, c); cyl(x, z, y + .3, y + .33, .178, .178, 12, '#b9a99a', { cap: false }); block(2, rect(x - .2, x + .2, z - .2, z + .2)); }
-  for (const [x, z, h] of [[-103.6, -24, 7.6], [-102, -24.6, 6]]) cypress(x, z, ground(x, z), h);
+  lvl = 2; wallFountain(Frame(-115 - MF.niche[0], -22, 0, 1), MF.niche[1] - MF.niche[0], scene, true); foodApproach();
+  for (const D of DOORS) if (D.main) { if (!D.lv) { mainApproach(D); continue; } for (let u = D.w / 2 - 4.95; u < D.w / 2 + 5; u += 3.3) postAt(...D.F.P(u, 18.2)); }
   { const G = Frame(-30.4, -144.5, 1, 0), S = textSign('Old Navy', '#fdf8ef', '#1d2f57', { w: 512, h: 84, weight: 800, size: .8 }), w = 10, y = 7.4; xbox(G, -.2, w + .2, y - .2, y + w / S.a + .2, -.3, .1, '#fdf8ef'); glow = lamp = 1; panel(G, 0, w, y, y + w / S.a, -.32, '#ffffff', 'sign', S.uv, 1); glow = lamp = 0; SIGNAGE.push([G, w / 2, y + w / S.a / 2, w, w / S.a, [1, .96, .88], .8]); }
 }
