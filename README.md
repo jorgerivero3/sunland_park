@@ -72,7 +72,7 @@ The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers i
 
 ## The carnival
 
-A traveling carnival stands in the far half of the food court lot, from 3 PM to 11 PM mall time. You can ride the carousel, the Sizzler, the Dragon coaster, the Pharaoh ship, the Zipper and the Ferris wheel, go down the fun slide, throw darts at balloons for a cowboy hat, and buy a corn dog, cotton candy or a lemonade. Stand by a ride and press the button to get in line; you get on when it stops, and can get off whenever you like.
+A traveling carnival stands in the far half of the food court lot, from 3 PM to 11 PM mall time. You can ride the carousel, the Sizzler, the Dragon coaster, the Pharaoh ship, the Zipper and the Ferris wheel, go down the fun slide, throw darts at balloons for a cowboy hat, and buy a corn dog, cotton candy or a lemonade. Stand by a ride and press the button to get in line; you get on when it stops, and can get off whenever you like, which puts you back at the ride's entrance.
 
 What is known: Moore's Greater Shows set up in the mall's lot in May 2017 with a carousel, slides, a roller coaster and the Sizzler, and Frazier Shows came in October 2019. The other rides are ones Frazier Shows brought to Cohen Stadium in 2017. Nothing was found from around 2003, so which rides came then, and which side of the mall they stood on, are guesses. To move the hours, change `FAIR.hours` in `js/carnival.js`.
 
