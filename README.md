@@ -88,6 +88,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
+- `js/massage.js`: the massage chairs in front of The Greenery: sit down, put in a dollar
 - `js/sears.js`: the outside of Sears: the glass corners, the long walls and the sign
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/across.js`: Mesa Hills Drive up close, with traffic that stops for people, and the Toys R Us building and lot across it
