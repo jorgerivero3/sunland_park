@@ -1,8 +1,8 @@
 // A quince dress from Moda Allettante, and the court that walks with it: the chambelán de honor beside you, and couples behind, each chambelán with his dama.
 // Only the dress and the size of the court travel to the others. Every screen walks the court by itself, along the way the dress went.
 const COURTS = [0, 1, 5, 9], QMAX = matchMedia('(pointer:coarse)').matches ? 18 : 36, QC = { fig: null, free: [], all: new Map(), had: false, own: keep.get('spm-court') !== '0' };      // COURTS: nobody, just him, two couples too, four couples too
-const HOMBRES = [{ style: 1, cut: 2, dye: 0, tone: 3, tall: 6 }, { style: 1, cut: 0, dye: 1, tone: 2, tall: 4 }, { style: 1, cut: 1, dye: 0, tone: 4, tall: 5 }, { style: 1, cut: 3, dye: 0, tone: 5, tall: 3 }, { style: 1, cut: 0, dye: 0, tone: 1, tall: 7 }];
-const DAMAS = [{ style: 2, cut: 5, dye: 1, tone: 2, tall: 2 }, { style: 2, cut: 6, dye: 0, tone: 4, tall: 1 }, { style: 2, cut: 3, dye: 0, tone: 3, tall: 3 }, { style: 2, cut: 5, dye: 0, tone: 5, tall: 0 }];
+const HOMBRES = [{ style: 1, cut: 2, dye: 0, tone: 3, tall: 6, build: 0 }, { style: 1, cut: 0, dye: 1, tone: 2, tall: 4, build: 2 }, { style: 1, cut: 1, dye: 0, tone: 4, tall: 5, build: 1 }, { style: 1, cut: 3, dye: 0, tone: 5, tall: 3, build: 5 }, { style: 1, cut: 0, dye: 0, tone: 1, tall: 7, build: 4 }];
+const DAMAS = [{ style: 2, cut: 5, dye: 1, tone: 2, tall: 2, build: 3 }, { style: 2, cut: 6, dye: 0, tone: 4, tall: 1, build: 0 }, { style: 2, cut: 3, dye: 0, tone: 3, tall: 3, build: 5 }, { style: 2, cut: 5, dye: 0, tone: 5, tall: 0, build: 1 }];
 const isDama = n => n > 0 && n % 2 === 0;
 function dressOne(i, n, ink) {                  // n: 0 him, then chambelán, dama, chambelán, dama
   const F = QC.fig; F.hide(i); if (isDama(n)) { F.wear(i, lookNum({ ...DAMAS[n / 2 - 1], pant: 4 }), 0, gearNum({ pat: 15, ink, low: 3, gown: 2, shoe: 5, scol: 1, ears: 4 })); return; }
