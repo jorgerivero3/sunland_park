@@ -147,8 +147,8 @@ along(0, [23, -148], [23, -80], 20, [['Naturalizer', 'shoes', 12], ['FYE', 'musi
 along(0, [3, -82], [3, -148], 21, [['', '', 3], ['gate', 'gate', 15, 0, 3], ['Lane Bryant', 'apparel', 16], ['Old Navy', 'apparel', 32, 1]]);
 along(0, [23, -50.5], [23, -9], 19.5, [['Eye Masters', 'optic', 12, 1], ['Express', 'apparel', 13, 1], ['', '', 4.5], ["Victoria's Secret", 'apparel', 11.5, 1]]);
 along(0, [3, -17.5], [3, -50.5], 18, [['Pretzel Time', 'snack', 5, 1, 9], ['The Limited', 'apparel', 8], ['Bath & Body Works', 'beauty', 12, 1], ['Journeys', 'shoes', 8, 1]]);
-// corner court, under the food court
-{ const [x, z] = KC, a = 17, t = a * T8; along(0, [x - a, z - t], [x - t, z - a], 8, [['', '', 1.5], ['EB Games', 'games', 12, 1]]); along(0, [x + a, z - t], [x + a, z + t], 15.5, [['Spencer Gifts', 'edgy', 14, 1]]); along(0, [x + a, z + t], [x + t, z + a], 10, [['Lasting Impressions', 'gifts', 14]]); along(0, [x + t, z + a], [x - t, z + a], 14, [['Waldenbooks', 'books', 14]]); }
+// corner court, under the food court. The shutter on its east side became Spencer Gifts, but only after 2003; who had it before is not known
+{ const [x, z] = KC, a = 17, t = a * T8; along(0, [x - a, z - t], [x - t, z - a], 8, [['', '', 1.5], ['EB Games', 'games', 12, 1]]); along(0, [x + a, z - t], [x + a, z + t], 15.5, [['gate', 'gate', 14, 0, 3]]); along(0, [x + a, z + t], [x + t, z + a], 10, [['Lasting Impressions', 'gifts', 14]]); along(0, [x + t, z + a], [x - t, z + a], 14, [['Waldenbooks', 'books', 14]]); }
 // west wing
 along(0, [-4, 17], [-49.5, 17], 18, [['Aeropostale', 'apparel', 13, 1], ['Things Remembered', 'gifts', 7], ['KB Toys', 'toys', 10, 1], ["Gordon's Jewelers", 'jewel', 7.5, 0, 11.4], ['GNC', 'health', 8, 1]]);
 along(0, [-54, 17], [-74, 36], 6, [['', '', .8], ['Shoe Doctor', 'shoes', 12.5, 1], ['Hollywood Nails', 'salon', 13, 1]]);
