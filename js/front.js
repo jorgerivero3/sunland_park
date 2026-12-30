@@ -25,9 +25,9 @@ function waterWall(G, L) {                  // glass cubes lit from behind, wate
   block(2, G.poly(-.1, L + .1, -3, .5));
 }
 function ballTree(x, z, r, h) { const y = ground(x, z); lvl = 2; if (h) cyl(x, z, y, y + h, .1, .08, 7, '#6a5138', { cap: false }); for (let i = 0; i < 3; i++) shrub(x, z, y + h - .1 + i * r * .42, r * [.9, 1, .75][i]); block(2, rect(x - r * .7, x + r * .7, z - r * .7, z + r * .7)); }
-function posterCase(F, u, y) { xbox(F, u - .62, u + .62, y + .75, y + 2.75, -.56, -.38, '#4a4d50'); glow = 1.05; const k = posterCase.n = (posterCase.n || 0) + 1; panel(F, u - .5, u + .5, y + .87, y + 2.63, -.58, '#ffffff', 'merch', cellUV('poster', (k % 4) / 4, (k % 4 + 1) / 4, k % 2 / 2, k % 2 / 2 + .5), 1); glow = 0; }
+function posterCase(F, u, y, i) { xbox(F, u - .64, u + .64, y + .74, y + 2.62, -.56, -.38, '#4a4d50'); glow = 1.05; panel(F, u - .57, u + .57, y + .825, y + 2.535, -.58, '#ffffff', 'cine', cinePoster(i), 1); glow = 0; }      // one of the six movies playing inside
 function foodApproach() {
   waterWall(Frame(26, 60.8, -1, 0), 11.2);
   cypress(41.5, 50.2, H1, 5.2); ballTree(41.2, 52.6, .95, 1.5); ballTree(41.6, 55, .8, .1); ballTree(41.4, 57.3, .75, .1);
-  const F = Frame(43, 60, 0, -1); for (const u of [2.6, 5.2, 14, 18.5, 23, 27.5, 32]) posterCase(F, u, H1); xbox(F, 8.4, 10.6, H1 - .2, H1 + 2.4, -.5, -.38, '#c9927c');
+  const F = Frame(43, 60, 0, -1); [2.6, 5.2, 14, 18.5, 23, 27.5, 32].forEach((u, i) => posterCase(F, u, H1, i % 6)); xbox(F, 8.4, 10.6, H1 - .2, H1 + 2.4, -.5, -.38, '#c9927c');
 }
