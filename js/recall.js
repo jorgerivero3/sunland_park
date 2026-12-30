@@ -1,4 +1,4 @@
-// "Is this right?" Stand still in front of a store, or in one, and say whether it is the way you remember it. A closed shutter asks what was there.
+// "Remember something else?" Stand still in front of a store, or in one, and say whether it is the way you remember it. A closed shutter asks what was there.
 // Answers go to /api/notes, where only whoever runs the mall can read them, on /notes.html. Nothing in the mall changes by itself.
 // Without a server address in the page none of this shows.
 const RECALL = { url: document.querySelector('meta[name="notes"]')?.content || '', still: 0, at: null, sent: {} };
@@ -6,7 +6,7 @@ try { RECALL.sent = JSON.parse(keep.get('spm-told') || '{}') || {}; } catch (e) 
 const recallKey = () => { let k = keep.get('spm-teller') || RECALL.key; if (!k) keep.set('spm-teller', k = randomWord(24)); return RECALL.key = k; };
 const bigName = a => a.n + (a.sub ? ', ' + a.sub.toLowerCase() : ''), spotName = s => s.cat === 'gate' ? 'Closed shutter' : s.big && s.sub ? bigName(s) : s.n;
 const spotId = s => { const [x, z] = s.F.P(s.w / 2, 0); return s.lv + ':' + Math.round(x) + ':' + Math.round(z); }, told = s => !!RECALL.sent[spotId(s)];
-const asksWhat = s => s.cat === 'gate' ? 'What was here?' : s.d ? 'Is this right?' : 'Was this here?';
+const asksWhat = s => s.cat === 'gate' ? 'What was here?' : s.d ? 'Remember something else?' : 'Was this here?';
 let BIGSPOTS = null; const bigSpots = () => BIGSPOTS = BIGSPOTS || ANCHORS.flatMap(a => [0, 1].flatMap(lv => a.fronts.map(f => ({ n: bigName(a), F: Frame(...f), w: a.w || 15, D: 1, lv, d: 1 }))));
 function spotNear() {                          // the store you are in, or else the front you are facing
   if (PL.lv > 1) return null; const n = zoneAt(PL.lv, PL.x, PL.z), hx = -Math.sin(PL.yaw), hz = -Math.cos(PL.yaw); let best = null, m = 99;

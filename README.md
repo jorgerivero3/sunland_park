@@ -31,7 +31,7 @@ It is all in `js/spanish.js`. The rest of the game keeps writing English, and th
 
 ## Corrections
 
-Stop in front of a store, or in one, and a small button asks whether it is right. A store whose spot is a guess asks "Was this here?" and a closed shutter asks "What was here?". The map offers the same for any store you pick, and the menu has a button for anything else, wherever you are standing. Nothing in the mall changes by itself.
+Stop in front of a store, or in one, and a small button asks "Remember something else?". A store whose spot is a guess asks "Was this here?" and a closed shutter asks "What was here?". The map offers the same for any store you pick, and the menu has a button for anything else, wherever you are standing. Nothing in the mall changes by itself.
 
 Answers are kept in Redis, with the name the player gave and no address. Each browser has one answer per storefront, so sending again replaces it. Previews keep theirs apart from the live site.
 
@@ -167,7 +167,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/stroll.js`: walking across the mall with somebody
 - `js/pair.js`: the couple in matching shirts, who lose each other at noon
 - `js/quince.js`: the quince dress's court of chambelanes and damas
-- `js/recall.js`: "Is this right?", the button and the form
+- `js/recall.js`: "Remember something else?", the button and the form
 - `notes.html`: the private list of what people sent
 - `js/live.js`: other players, name tags, waving and invite links
 - `api/`: the live server, and `api/notes.js` for corrections
