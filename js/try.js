@@ -71,13 +71,14 @@ const WIGS = hair('', [['Long and blonde', 5, 4], ['Black bob', 4, 0], ['Red cur
 
 // ---- what each store offers: [the words on the button, what happens] ---------------------------------------------------------------------------------------------------
 const rack = (say, ...rows) => [say, s => openRack(s.n, rows)], menu = (say, ...ks) => [say, s => openMenu(s.n, ks)];
+const CLAIRES = rack('Try on accessories', hats([11, 11], [12, 2], [13, 0], [14, 11], [14, 6], [10, 14]), ears(3, 6, 7, 5), necks(7, 9, 10));      // the rest of what Claire's offers is in js/pierce.js
 const FUN = {
   ...Object.fromEntries(Object.entries(RACKS).map(([n, r]) => [n, rack(n === 'Tuxedo Junction' ? 'Try on a tuxedo' : n === 'Jeans West' ? 'Try on jeans' : n === 'Unique Sports' ? 'Try on a jersey' : 'Try something on', r)])),
   ...Object.fromEntries(Object.entries(NECKN).map(([n, r]) => [n, rack('Try on jewelry', ...r)])),
   'Hot Topic': rack('Try something on', fits(['Red band tee', 12, 1, { pant: 4 }], ['Lime band tee', 12, 19, { pant: 4 }], ['Purple band tee and skirt', 12, 7, { low: 2, pant: 4 }], ['Flame shirt', 30, 9, { pant: 4 }], ['Black hoodie', 8, 9, { pant: 4 }], ['Camo tee', 29, 26, { pant: 4 }]), necks(7, 8, 14, 11), dyes),
   Lids: rack('Try on caps', hats([1, 0], [1, 3], [1, 2], [1, 5], [2, 1], [2, 4], [5, 8], [3, 1], [4, 10])), 'Mr. Hats': rack('Try on hats', hats([6, 9], [6, 0], [6, 10], [7, 8], [7, 9], [8, 15], [9, 9], [9, 8], [4, 15])),
   'Sunglass Hut': rack('Try on sunglasses', specs(8, 9, 10, 11, 12, 13, 14, 15)), 'Eye Masters': rack('Try on glasses', specs(2, 1, 5, 4, 6, 3, 7)), LensCrafters: rack('Try on glasses', specs(1, 7, 2, 5, 3, 4, 6, 8)),
-  "Claire's": rack('Try on accessories', hats([11, 11], [12, 2], [13, 0], [14, 11], [14, 6], [10, 14]), ears(3, 6, 7, 5), necks(7, 9, 10)), 'Purses & Belts': rack('Try on bags and belts', bags(1, 2, 3, 5, 4, 6, 7)),
+  'Purses & Belts': rack('Try on bags and belts', bags(1, 2, 3, 5, 4, 6, 7)),
   Naturalizer: rack('Try on shoes', shoes([5, 0], [5, 2], [5, 10], [6, 9], [6, 0], [7, 10])), Journeys: rack('Try on shoes', shoes([2, 0], [2, 1], [2, 4], [3, 2], [3, 0], [3, 1], [3, 12])), 'Shoe Express': rack('Try on shoes', shoes([5, 11], [5, 6], [4, 9], [4, 0], [7, 14], [7, 6])), 'Payless ShoeSource': rack('Try on shoes', shoes([1, 1], [3, 3], [5, 0], [6, 9], [7, 9], [2, 8])),
   'Foot Locker': rack('Try on sneakers', shoes([1, 1], [1, 2], [1, 3], [1, 0], [3, 2], [3, 1], [3, 0])), 'Finish Line': rack('Try on sneakers', shoes([1, 4], [1, 13], [1, 8], [1, 5], [2, 1], [3, 7])),
   'Regis Salon': rack('Get a haircut', CUTROW, dyes), MasterCuts: rack('Get a haircut', CUTROW, dyes), "Sylvia's Beauty Supply": rack('Try on a wig', WIGS),
