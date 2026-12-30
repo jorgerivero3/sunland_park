@@ -88,7 +88,7 @@ function stepWells(dt) {
     const d = Math.hypot(PL.x - w.x, PL.z - w.z) + (PL.lv === w.lv ? 0 : 9), near = d < 45 && (inside || PL.lv === 2); w.wait = Math.max(0, w.wait - dt); if (near) seen = true;
     if (w.kid && near && people.shift(w.kid) && (w.next -= dt) < 0) { const c = w.coins.length < 5 && spinCoin(w, anyCoin(w, 0)); if (c && !w.begun) c.t = 3 + Math.random() * 9; w.begun = true; w.next = 15 + Math.random() * 20; }      // there was one going round before you got here
     for (let i = w.coins.length - 1; i >= 0; i--) {
-      const c = w.coins[i], t0 = c.t; c.t += dt; const h = PL.lv === w.lv ? Math.max(0, 1 - d / 9) : 0; if (h && t0 < -BOWL.ramp && c.t >= -BOWL.ramp) Sound.tink(h); if (t0 < c.T + .26 && c.t >= c.T + .26) { if (h) Sound.clink(h); if (c.mine && d < 5) done('spin'); } if (c.t > c.T + .3) { w.coins.splice(i, 1); continue; } if (!near) continue;
+      const c = w.coins[i], t0 = c.t; c.t += dt; const h = PL.lv === w.lv ? Math.max(0, 1 - d / 9) : 0; if (h && t0 < -BOWL.ramp && c.t >= -BOWL.ramp) Sound.tink(h); if (t0 < c.T + .26 && c.t >= c.T + .26) { if (h) Sound.clink(h, c.size); if (c.mine && d < 5) done('spin'); } if (c.t > c.T + .3) { w.coins.splice(i, 1); continue; } if (!near) continue;
       const o = coinSpot(w, c, c.t); if (h && c.t > 0 && c.t < c.T) loud.push([h * h * (.35 + .65 * c.t / c.T), o.lap, c]); M.setMatrixAt(n, coinMatrix(c, o)); M.setColorAt(n++, c.col);
       const fast = Math.min(1, Math.max(0, (o.lap - 3.2) / 15)); if (!fast || d > 14 || tails >= MOST || c.t > c.T) continue; const b = tails++ * (TAIL + 1) * 2, step = Math.min(.075, 5.6 / o.lap) / TAIL, a = .24 + .62 * fast;
       for (let j = 0; j <= TAIL; j++) { const s = coinSpot(w, c, Math.max(0, c.t - j * step)), q = (b + j * 2) * 3, k = (b + j * 2) * 4, W = c.size * s.fit * 1.9, f = a * (1 - j / TAIL) ** 1.3; pos[q] = s.x + s.n[0] * .002; pos[q + 1] = s.y + s.n[1] * .002; pos[q + 2] = s.z + s.n[2] * .002; pos[q + 3] = s.x + s.n[0] * W; pos[q + 4] = s.y + s.n[1] * W; pos[q + 5] = s.z + s.n[2] * W; for (const e of [0, 4]) { col[k + e] = c.col.r * 1.25; col[k + e + 1] = c.col.g * 1.25; col[k + e + 2] = c.col.b * 1.25; col[k + e + 3] = f; } }
@@ -107,7 +107,21 @@ function atWell(s, dt) {                        // face it, reach over, let go, 
 }
 Object.assign(Sound, {
   tink(g) { this.ping(3150, .1, .03 * g); this.ping(4720, .07, .02 * g); this.puff(5200, 2, .05, .05 * g); },
-  clink(g) { [[0, 5250, .13, .05], [45, 6900, .09, .03], [95, 4300, .15, .035], [170, 5900, .1, .018]].forEach(([t, f, d, v]) => setTimeout(() => this.ping(f * (.96 + Math.random() * .08), d, v * g), t)); this.puff(2600, .9, .07, .1 * g); },
+  clink(g, size = .0106 * COIN_BIG) {           // a coin landing on the pile of coins in the box: a small coin rings higher than a big one
+    const c = this.ctx; if (!c || !this.on) return; const P = this.piles = this.piles || [], n = Math.random() * 3 | 0, s = c.createBufferSource(), a = c.createGain(), r = c.createGain(); s.buffer = P[n] = P[n] || this.pile();
+    s.playbackRate.value = (.0106 * COIN_BIG / size) ** .7 * (.97 + Math.random() * .06); a.gain.value = .34 * g; r.gain.value = .3; s.connect(a); a.connect(this.out); a.connect(r); r.connect(this.rev); s.start();
+  },
+  pile() {                                      // the strike, quicker and quicker bounces, and the coins underneath sliding over each other
+    const c = this.ctx, R = c.sampleRate, b = c.createBuffer(1, R * .9 | 0, R), D = b.getChannelData(0), rnd = (l, h) => l + Math.random() * (h - l);
+    const hit = (t, f, v, ring) => {            // one coin against another: a click, then the uneven overtones of a flat disc, the high ones gone first
+      const i0 = t * R | 0; for (let i = 0, m = R * .003 | 0; i < m && i0 + i < D.length; i++) D[i0 + i] += (Math.random() * 2 - 1) * v * .7 * (1 - i / m) ** 2;
+      for (const [k, q] of [[1, .8], [1.68, 1], [2.31, .6], [2.94, .4]]) { const w = 6.2832 * f * k * rnd(.985, 1.015) / R, tau = ring / k * R; if (w > 2.8) continue; for (let i = 0, m = Math.min(D.length - i0, tau * 6); i < m; i++) D[i0 + i] += Math.sin(w * i) * Math.exp(-i / tau) * v * q * .4; }
+    };
+    let t = 0, gap = rnd(.085, .105), v = 1; const own = rnd(2900, 3300); while (gap > .012) { hit(t, own, v, .05); hit(t + .0007, rnd(2300, 4300), v * .7, .022); t += gap; gap *= .66; v *= .62; }
+    for (let i = 0; i < 11; i++) hit(.03 + .42 * Math.random() ** 1.4, rnd(2300, 4800), rnd(.06, .22), rnd(.008, .02));
+    for (let i = 0, m = R * .09 | 0; i < m; i++) D[i] += Math.sin(6.2832 * 310 * i / R) * Math.exp(-i / (R * .016)) * .22;      // the box itself
+    let top = 0; for (const x of D) top = Math.max(top, Math.abs(x)); for (let i = 0; i < D.length; i++) D[i] *= Math.min(1, (D.length - i) / (R * .05)) / top; return b;
+  },
   spin(list) {                                  // a thin rolling hiss that swells once a lap, and climbs as the laps get shorter
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, V = this.rolls = this.rolls || []; for (const v of V) if (v.of && !list.some(q => q[2] === v.of)) { v.of = null; v.a.gain.setTargetAtTime(0, t, .03); v.d.gain.setTargetAtTime(0, t, .03); v.free = t + .15; }
     if (this.on) for (const [near, lap, coin] of list) {      // each coin keeps its own voice from the ramp to the hole
