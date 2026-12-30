@@ -139,7 +139,7 @@ function roadPos(x, z) {                       // [how far along Mesa Hills Driv
 const ROADCARS = [], INROAD = [];
 function watchRoad(dt) {
   if (!ROADCARS.length) { for (const t of TRAFFIC) if (t.way === WAY.mesa) { t.u = t.v; ROADCARS.push(t); } if (!ROADCARS.length) return; } INROAD.length = 0; const put = (x, z, w, l) => { if (z > -175 || x < 0 || x > 330) return; const r = roadPos(x, z); if (Math.abs(r[1]) < 15.6) INROAD.push([r[0], r[1], w, l]); };
-  if (started && PL.lv === 2) put(PL.x, PL.z, PL.car ? 2.3 : 2.1, PL.car ? 2.8 : 1); if (LIVE.others) for (const o of LIVE.others.values()) if (o.lv === 2) put(o.x, o.z, 2.2, o.car ? 2.8 : 1); for (const c of DRV.moved) if (!c.gone) put(c.x, c.z, 2.1, 2.6); const L = WAY.mesa.L;
+  if (started && PL.lv === 2 && !aloft()) put(PL.x, PL.z, PL.car ? 2.3 : 2.1, PL.car ? 2.8 : 1); if (LIVE.others) for (const o of LIVE.others.values()) if (o.lv === 2 && !inBalloon(o)) put(o.x, o.z, 2.2, o.car ? 2.8 : 1); for (const c of DRV.moved) if (!c.gone) put(c.x, c.z, 2.1, 2.6); const L = WAY.mesa.L;
   for (const t of ROADCARS) { let want = t.v; const look = (s, o, w, l) => { if (Math.abs(o - t.o) > w) return; const g = ((s - t.s) * t.dir % L + L) % L; if (g > 70) return; const gap = g - 2.4 - l - 2; want = Math.min(want, gap <= 0 ? 0 : Math.sqrt(2 * 5.5 * gap)); }; for (const q of INROAD) look(...q); for (const c of ROADCARS) if (c !== t && c.o === t.o) look(c.s, c.o, 1, 2.6); t.u = want < t.u ? Math.max(want, t.u - 9 * dt) : Math.min(want, t.u + 2.6 * dt); if (want === 0) t.u = 0; }
 }
 function besideCars() {                        // on foot you go round a car, not through it

@@ -162,5 +162,5 @@ function skyline(group) {
 }
 const SIGHTS = [['the Organ Mountains', 353, 366], ['the Franklin Mountains', 14, 92], ['Ranger Peak and the TV towers', 95, 113], ['the ASARCO smokestacks', 144, 157], ['Mount Cristo Rey', 175, 191], ['the Sierra de Juárez', 191, 208], ['the Upper Valley and New Mexico', 222, 292], ['Sunland Park Drive', 308, 340]];
 function sight() {                        // the landmark straight ahead, unless the building is in the way
-  const f = [-Math.sin(PL.yaw), -Math.cos(PL.yaw)]; for (let d = 4; d < 330; d += 6) if (inPoly(PL.x + f[0] * d, PL.z + f[1] * d, OUTLINE)) return ''; let b = (-PL.yaw / DEG + 6) % 360; if (b < 0) b += 360; for (const [n, a, c] of SIGHTS) if ((b >= a && b <= c) || (b + 360 >= a && b + 360 <= c)) return n; return '';
+  const f = [-Math.sin(PL.yaw), -Math.cos(PL.yaw)]; if (!aloft()) for (let d = 4; d < 330; d += 6) if (inPoly(PL.x + f[0] * d, PL.z + f[1] * d, OUTLINE)) return ''; let b = (-PL.yaw / DEG + 6) % 360; if (b < 0) b += 360; for (const [n, a, c] of SIGHTS) if ((b >= a && b <= c) || (b + 360 >= a && b + 360 <= c)) return n; return '';
 }

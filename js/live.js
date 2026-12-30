@@ -10,7 +10,7 @@ const ago = () => performance.now();
 // ---- the line to the server ----------------------------------------------------------------------------
 function myState() {                           // whole centimetres: x y z, floor, facing, pose (0 up, 1 seated, 2 car, 3 train, 4 ride, 5 floor machine, 6 on the back of one), car
   let x = PL.x, y = PL.y, z = PL.z, a = PL.yaw + Math.PI, pose = 0, car = 0;
-  if (PL.car) { const c = PL.car; pose = 2; x = c.x; z = c.z; y = ground(x, z); a = c.a; car = c.t * 20 + Math.max(0, CARCOL.indexOf(c.c)); } else if (PL.train === 'ride') { pose = 3; y = TY; a = TRAIN.cars[4].rotation.y; }
+  if (BAL.me) { pose = 4; car = balCode(); } else if (PL.car) { const c = PL.car; pose = 2; x = c.x; z = c.z; y = ground(x, z); a = c.a; car = c.t * 20 + Math.max(0, CARCOL.indexOf(c.c)); } else if (PL.train === 'ride') { pose = 3; y = TY; a = TRAIN.cars[4].rotation.y; }
   else if (POL.me) { const m = POL.me; pose = 5; x = m.x; z = m.z; y = m.lv * H1; a = m.a; car = m.k; } else if (POL.back) { const o = LIVE.others.get(POL.back); pose = 6; a = o ? o.a : a; car = tagOf(POL.back); } else if (PL.toy) { pose = 4; y = PL.toy.y0; } else { if (PL.seat) { pose = 1; a = PL.seat[3] + Math.PI; } else if (inStep() || courtSeen()) a = WITH.a; car = strollCode(); }
   return [x * 100, y * 100, z * 100, PL.lv, (a - Math.floor(a / 6.283185) * 6.283185) * 100, pose, car].map(Math.round);
 }
@@ -70,10 +70,11 @@ function stepLive(dt) {
   for (const o of LIVE.others.values()) {                             // a third of a second behind, so their steps join up smoothly
     while (o.buf.length > 1 && o.buf[1].t <= at) o.buf.shift(); const p = o.buf[0], q = o.buf[1], x0 = o.x, z0 = o.z, i = o.i; let u = q && at > p.t ? (at - p.t) / (q.t - p.t) : 0; if (q && Math.hypot(q.x - p.x, q.z - p.z) > 9) u = u < 1 ? 0 : 1; const w = q && u > .5 ? q : p; o.x = p.x; o.y = p.y; o.z = p.z; o.a = p.a;
     if (q && u) { o.x += (q.x - p.x) * u; o.y += (q.y - p.y) * u; o.z += (q.z - p.z) * u; o.a += Math.atan2(Math.sin(q.a - p.a), Math.cos(q.a - p.a)) * u; } o.lv = w.lv; o.pose = w.pose; o.car = w.car;
-    const step = Math.hypot(o.x - x0, o.z - z0), v = dt && step < 3 ? step / dt : 0; o.sp += (v - o.sp) * Math.min(1, dt * 10); o.wave = Math.max(0, o.wave - dt); o.up = Math.max(0, (o.up || 0) - dt); const hi = o.up ? 1.2083 : o.wave, on = o.pose === 6 && hostOf(o); let top = 2.02; if (o.pose === 5) rideOf(o); else if (o.m) offMachine(o);
+    const step = Math.hypot(o.x - x0, o.z - z0), v = dt && step < 3 ? step / dt : 0; o.sp += (v - o.sp) * Math.min(1, dt * 10); o.wave = Math.max(0, o.wave - dt); o.up = Math.max(0, (o.up || 0) - dt); const hi = o.up ? 1.2083 : o.wave, on = o.pose === 6 && hostOf(o); let top = 2.02; if (inBalloon(o)) rideWith(o, dt); else o.bal = null; if (o.pose === 5) rideOf(o); else if (o.m) offMachine(o);
     if (o.pose === 2) { F.hide(i); const t = Math.min(2, Math.floor(o.car / 20)), pr = LIVE.cars[t], P = carPose(o.x, o.z, o.a), n = pr[0].count, col = new THREE.Color(CARCOL[o.car % 20] || CARCOL[0]); for (const m of pr) { m.setMatrixAt(n, P); m.count = n + 1; m.instanceMatrix.needsUpdate = true; } pr[0].setColorAt(n, col); pr[0].instanceColor.needsUpdate = true; pr[1].setColorAt(n, new THREE.Color('#fff')); pr[1].instanceColor.needsUpdate = true; top = t ? 2.2 : 1.8; }
     else if (o.pose === 5) { F.sit(i, o.x - Math.sin(o.a) * .13, o.lv * H1 + BUFF.seat, o.z - Math.cos(o.a) * .13, o.a, hi); top = 1.95; }
     else if (o.pose === 6) { const h = on || o, [x, z] = on ? onBack(h) : [o.x, o.z]; F.stand(i, x, h.lv * H1 + .25, z, h.a, 0, hi, true); if (on) { o.x = x; o.z = z; o.a = h.a; } top = 2.27; }
+    else if (o.bal) F.stand(i, o.x, o.y, o.z, o.a, 0, hi);
     else if (o.pose) { F.sit(i, o.x, o.y + (o.pose === 3 ? .1 : 0), o.z, o.a, hi); top = 1.6; }
     else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, hi); }
     if (o.wave && o.pose !== 2 && Math.min(o.wave * 4, (2.4 - o.wave) * 5) > .5) top = 2.2;
@@ -84,7 +85,7 @@ function stepLive(dt) {
 
 // ---- the label, the map and the list of who is here -----------------------------------------------------------
 const placeOf = o => o.lv === 2 ? outName(o.x, o.z) : o.lv === 3 ? 'Toys R Us, ' + toySpot(o.x, o.z).replace(/^[A-Z]/, c => c.toLowerCase()) : (ZONES[zone[o.lv][gi(o.x, o.z)]] || 'Sunland Park Mall') + ', ' + (o.lv ? 'upper' : 'lower');
-const doingOf = o => leads(o) ? 'Walking' + (companyOf(o) >= 0 ? ' with ' + WALKERS[companyOf(o)].n : '') : o.pose < 2 && o.car >= 200000 ? 'Walking' + [...LIVE.others.values()].filter(q => follows(o, q.id)).map(q => ' with ' + q.n)[0] || '' : towing(o) >= 0 && apart() ? 'Helping the lost couple' : o.pose === 5 ? 'Polishing' : o.pose === 6 ? 'Riding along' : o.pose === 2 ? 'Driving' : PACK.on && o.lv === 1 && !o.pose && o.sp > .8 && WALKERS.some(w => { const q = PACK.S - w.at[0]; if (q < 0 || q > PACK.len) return false; const [x, z] = lapAt(q); return Math.hypot(x - o.x, z - o.z) < 3.4; }) ? 'Walking laps' : '', whereabouts = o => (doingOf(o) ? doingOf(o) + ', ' : '') + (doingOf(o) ? placeOf(o).replace(/, (upper|lower)$/, '') : placeOf(o));      // what they are up to, and where
+const doingOf = o => leads(o) ? 'Walking' + (companyOf(o) >= 0 ? ' with ' + WALKERS[companyOf(o)].n : '') : o.pose < 2 && o.car >= 200000 ? 'Walking' + [...LIVE.others.values()].filter(q => follows(o, q.id)).map(q => ' with ' + q.n)[0] || '' : towing(o) >= 0 && apart() ? 'Helping the lost couple' : inBalloon(o) ? 'Up in a balloon' : o.pose === 5 ? 'Polishing' : o.pose === 6 ? 'Riding along' : o.pose === 2 ? 'Driving' : PACK.on && o.lv === 1 && !o.pose && o.sp > .8 && WALKERS.some(w => { const q = PACK.S - w.at[0]; if (q < 0 || q > PACK.len) return false; const [x, z] = lapAt(q); return Math.hypot(x - o.x, z - o.z) < 3.4; }) ? 'Walking laps' : '', whereabouts = o => (doingOf(o) ? doingOf(o) + ', ' : '') + (doingOf(o) ? placeOf(o).replace(/, (upper|lower)$/, '') : placeOf(o));      // what they are up to, and where
 function liveLabel() {
   if (!LIVE.url) return; const n = LIVE.others.size, e = $('live'); e.dataset.mode = LIVE.mode; e.textContent = { off: '', join: 'Joining…', lost: 'Reconnecting…', away: 'Walk to rejoin', here: (LIVE.room ? 'Private mall · ' : '') + (n ? n + 1 + ' here' : LIVE.room ? 'just you' : 'Just you here') }[LIVE.mode]; $('bwave').hidden = false; if ($('sheet').classList.contains('on')) { drawPeople(); drawMap(); drawPals(); }
 }
@@ -98,6 +99,7 @@ function drawPeople() {
   $('invite').hidden = !here; $('private').textContent = LIVE.on ? LIVE.room ? 'Go to the public mall' : 'Start a private mall' : 'Join the shared mall'; $('alone2').hidden = !LIVE.on; $('linkbox').hidden = true;
 }
 function goToPerson(o) {
+  if (inBalloon(o)) { goToBalloon(); toast(o.n + ' is up in a balloon. Take the next one'); return; }
   const lv = o.lv, old = PL.lv; PL.lv = lv; let spot = null; for (const r of [1.7, 2.3, 3, 4, 5.5, 7]) { for (let i = 0; i < 16 && !spot; i++) { const a = o.a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .39, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r; if (!roomFor(x, z)) continue; let ok = true; if (!o.pose && r < 5) for (let q = .5; q < r; q += .3) if (!canStand(lv, o.x + Math.sin(a) * q, o.z + Math.cos(a) * q)) ok = false; if (ok) spot = [x, z]; } if (spot) break; } PL.lv = old;
   if (!spot) { toast("Can't get to " + o.n + ' right now'); return; } stopFun(); leaveCar(); PL.ride = PL.seat = PL.train = PL.toy = null; PL.lv = lv; [PL.x, PL.z] = spot; PL.y = floorY(lv, PL.x, PL.z); PL.yaw = Math.atan2(PL.x - o.x, PL.z - o.z); PL.pitch = 0; PL.vx = PL.vz = 0; PL.cool = 1; sheet(false);
 }
