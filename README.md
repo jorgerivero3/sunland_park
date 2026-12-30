@@ -114,6 +114,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
+- `js/cash.js`: the cash machines, which blow up like in a cartoon and pour money all over the floor. Everyone in the mall sees it happen
 - `js/massage.js`: the massage chairs in front of The Greenery: sit down, put in a dollar
 - `js/doors.js`: the two rows of doors at every entrance, and how they open
 - `js/sears.js`: the outside of Sears (the glass corners, the long walls, the sign) and the tall rooms its glass makes inside
