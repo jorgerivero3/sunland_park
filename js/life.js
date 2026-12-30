@@ -30,6 +30,8 @@ function mergeGeo(list) {               // [geometry, matrix, colour?] -> one ge
 }
 const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 
+const leanOver = (B, e) => e ? B.multiply(mat4(0, 0, 0, e)) : B;      // forward, from the feet
+
 function horse() {                      // a plain white stone horse, head turned, one foreleg raised
   const S = new THREE.SphereGeometry(1, 18, 14), Cy = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 12), L = [];
   L.push([S, mat4(0, 1.32, 0, 0, 0, 0, .74, .36, .32)], [S, mat4(.52, 1.38, 0, 0, 0, .3, .34, .38, .3)], [S, mat4(-.55, 1.38, 0, 0, 0, 0, .38, .38, .33)]);
@@ -93,8 +95,8 @@ class People {
     if (dirty) for (const m of Object.values(M)) { m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; }
   }
   spot(lv, s) { const a = lv === 2 && s && s.there ? TOYPTS : lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
-  put(i, x, y, z, a, h, sw, long, bag, arms) {
-    const M = this.m, B = mat4(x, y, z, 0, a, 0, h, h, h), T = new THREE.Matrix4(); M.torso.setMatrixAt(i, B); M.head.setMatrixAt(i, B); M.hair.setMatrixAt(i, long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B);
+  put(i, x, y, z, a, h, sw, long, bag, arms, lean = 0) {
+    const M = this.m, B = leanOver(mat4(x, y, z, 0, a, 0, h, h, h), lean), T = new THREE.Matrix4(); M.torso.setMatrixAt(i, B); M.head.setMatrixAt(i, B); M.hair.setMatrixAt(i, long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B);
     for (const o of [0, 1]) { const g = o ? 1 : -1, an = arms ? arms[o] : sw * g * -.85 - .06; M.arm.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .215, 1.4, 0, an, 0, g * .1))); M.hand.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4(g * .27, 1.4 - Math.cos(an) * .53, -Math.sin(an) * .53))); if (o) M.bag.setMatrixAt(i, T.multiplyMatrices(B, bag ? mat4(.29, 1.4 - Math.cos(an) * .58, -Math.sin(an) * .56) : mat4(0, 0, 0, 0, 0, 0, 0, 0, 0))); }
   }
   sit(i, j, [x, z, lv, a], s, y0) {
@@ -117,13 +119,14 @@ class People {
     if (px !== undefined && (this.tick++ % 20 === 0 || recast)) this.cast(px, pz, plv);
     this.p.forEach((s, i) => {
 if (!s || s.off) return;
-      let y = floorY(s.lv, s.x, s.z), sw = 0, hi = 0; s.y = s.lv !== s.yl || !dt || Math.abs(y - (s.y ?? y)) > 1 ? y : s.y + (y - s.y) * Math.min(1, dt * 9); s.yl = s.lv; if (s.lv < 2) y = s.y;
+      let y = floorY(s.lv, s.x, s.z), sw = 0, hi = 0, lean = 0; s.y = s.lv !== s.yl || !dt || Math.abs(y - (s.y ?? y)) > 1 ? y : s.y + (y - s.y) * Math.min(1, dt * 9); s.yl = s.lv; if (s.lv < 2) y = s.y;
       if (s.riding) { const r = s.ride; r.h += (r.up ? 1 : -1) * dt * 1.05; const p = escAt(r.e, r.up, r.h); s.x = p[0]; s.z = p[2]; y = p[1]; s.a = Math.atan2(r.e.fx * (r.up ? 1 : -1), r.e.fz * (r.up ? 1 : -1)); if (r.up ? r.h > 12.7 : r.h < -.7) { s.lv = r.up ? 1 : 0; s.riding = false; s.ride = null; s.path = null; s.wait = 0; } }
+      else if (s.bite > 0) { s.bite -= dt; const dx = px - s.x, dz = pz - s.z, d = Math.hypot(dx, dz), v = Math.min(.9 * dt, d - 1); s.a += Math.atan2(Math.sin(Math.atan2(dx, dz) - s.a), Math.cos(Math.atan2(dx, dz) - s.a)) * Math.min(1, dt * 7); if (v > 0 && canStand(s.lv, s.x + dx / d * (v + .2), s.z + dz / d * (v + .2))) { s.x += dx / d * v; s.z += dz / d * v; } lean = .13 * bowTo(2.7 - s.bite); if (s.bite <= 0) s.wait = Math.max(s.wait || 0, 2.5); }      // somebody shares a bite with them
       else if (s.hi > 0 && (s.hd = Math.max(0, (s.hd || 0) - dt)) === 0) { s.hi -= dt; const e = Math.atan2(px - s.x, pz - s.z) - s.a; s.a += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 7); hi = Math.min(1, s.hi * 4, (2.3 - s.hi) * 4 + .2); }      // somebody waved: wave back
       else if (s.wait > 0) { s.wait -= dt; if (s.coin) atWell(s, dt); }
       else if (!s.path) { if (budget-- > 0) this.retarget(s); }
       else { const g = s.path[s.i]; if (!g) { if (s.ride) { s.riding = true; s.ride.h = s.ride.up ? -.5 : 12.5; } else if (s.door) { s.lv = s.lv === 2 ? s.door.lv : 2; s.door = s.path = null; } else if (s.going && s.lv === 2) this.gone(s, i); else { s.path = null; s.wait = s.coin ? 22 + rnd() * 12 : 2 + rnd() * 9; } if (s.off) return; } else { let dx = g[0] - s.x, dz = g[1] - s.z, d = Math.hypot(dx, dz), v = s.v; if (plv === s.lv) { const qx = px - s.x, qz = pz - s.z, q = Math.hypot(qx, qz); if (q < 1.5 && qx * dx + qz * dz > 0) v *= Math.max(0, (q - .7) / .8); } if (d < .3) s.i++; else { s.x += dx / d * v * dt; s.z += dz / d * v * dt; const w = Math.atan2(dx, dz); let e = w - s.a; e = Math.atan2(Math.sin(e), Math.cos(e)); s.a += e * Math.min(1, dt * 6); s.ph += dt * v * 5.2; sw = Math.sin(s.ph) * .5 * v / s.v; } } }
-      this.put(i, s.x, y + Math.abs(sw) * -.03, s.z, s.a, s.h, sw, s.long, s.bag, hi ? [-hi * (2.65 + Math.sin(t * 12 + i) * .24), -.06] : s.coin && s.coin.t > .3 && s.coin.t < 1.25 ? [-.06, -1.15] : undefined); const B = mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0, sw * (o ? 1 : -1)))); if (CLEAR.on && inClear(s) || near(s)) this.hide(i, [i * 2, i * 2 + 1]);
+      this.put(i, s.x, y + Math.abs(sw) * -.03, s.z, s.a, s.h, sw, s.long, s.bag, hi ? [-hi * (2.65 + Math.sin(t * 12 + i) * .24), -.06] : s.coin && s.coin.t > .3 && s.coin.t < 1.25 ? [-.06, -1.15] : undefined, lean); const B = leanOver(mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), lean), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * .088, .92, 0, sw * (o ? 1 : -1)))); if (CLEAR.on && inClear(s) || near(s)) this.hide(i, [i * 2, i * 2 + 1]);
     });
     for (const k in M) M[k].instanceMatrix.needsUpdate = true;
   }
