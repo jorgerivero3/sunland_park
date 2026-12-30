@@ -35,7 +35,7 @@ function shareNear() {
 }
 const freeHands = () => !PL.car && !PL.ride && !PL.toy && PL.train !== 'ride' && !POL.me && !POL.back && !CINEMA.at && !ME.on && !DOING.on && (!DOING.busy || !!PACK.me);
 function shareToo() {                           // the second button, while you have something to eat
-  const it = eating(), W = WITH; if (!it || !it.left || HANDS.up < .7 || HANDS.bite > 0 || SHARE.now || SHARE.got || !freeHands() || W.offer > clock && W.auto && W.who !== null) return null; if (SHARE.mine) return ['Never mind', () => takeBack()];
+  const it = eating(), W = WITH; if (isFlute(it) || !it || !it.left || HANDS.up < .7 || HANDS.bite > 0 || SHARE.now || SHARE.got || !freeHands() || W.offer > clock && W.auto && W.who !== null) return null; if (SHARE.mine) return ['Never mind', () => takeBack()];
   const c = shareNear(); return c && ['Share a ' + biteOr(it.food) + ' with ' + c.n, () => shareWith(c)];
 }
 // ---- giving ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -69,7 +69,7 @@ function stepShare(dt) {
   }
   const G = S.got; if (G) { G.t += dt; to = G.o; if (G.t > .5 && !G.bit) { G.bit = 1; Sound.eat(FOODS[G.k][1], false, 5); if (did.share) toast('You had a ' + biteOr(G.k) + ' of ' + G.o.n + '’s ' + FOODS[G.k][0].replace(/^[A-Z]/, c => c.toLowerCase())); done('share'); } if (G.t > 1.5) S.got = null; }
   if (to) HANDS.low += ((!PL.seat && (N && N.c.kind === 'sitter' || to.pose === 1) ? 1 : 0) - HANDS.low) * Math.min(1, dt * 9);
-  const out = S.mine || N && N.t < 1.3; HANDS.out = Math.max(0, Math.min(1, HANDS.out + (out ? dt : -dt) / .38)); for (const [k, t] of S.full) if (t < clock) S.full.delete(k);
+  const out = S.mine || N && N.t < 1.3 || holdingOut(); HANDS.out = Math.max(0, Math.min(1, HANDS.out + (out ? dt : -dt) / .38)); for (const [k, t] of S.full) if (t < clock) S.full.delete(k);
   { const me = LIVE.fig.who[ME.slot]; if (me) { me.give = HANDS.out; me.lean = G ? .13 * bowTo(G.t) : 0; me.turn = to && WITH.k > .12 ? (me.turn || 0) + (wrap(Math.atan2(to.x - PL.x, to.z - PL.z) - WITH.a) - (me.turn || 0)) * Math.min(1, dt * 7) : 0; } }      // your own figure, when you walk with somebody and see yourself
-  for (const o of LIVE.others.values()) { const f = LIVE.fig.who[o.i]; if (o.offer && (o.offer.end ? clock > o.offer.end : clock - o.offer.t > HOLDOUT + 1)) o.offer = null; o.give = Math.max(0, Math.min(1, (o.give || 0) + (o.offer ? dt : -dt) / .38)); o.nib = Math.max(0, (o.nib || 0) - dt); if (f) { f.give = o.give; f.lean = o.nib ? .13 * bowTo(1.4 - o.nib) : 0; } }
+  for (const o of LIVE.others.values()) { const f = LIVE.fig.who[o.i]; if (o.offer && (o.offer.end ? clock > o.offer.end : clock - o.offer.t > HOLDOUT + 1)) o.offer = null; o.give = Math.max(0, Math.min(1, (o.give || 0) + (o.offer || o.up && FLUTE.has(foodOf(o)) ? dt : -dt) / .38)); o.nib = Math.max(0, (o.nib || 0) - dt); if (f) { f.give = o.give; f.lean = o.nib ? .13 * bowTo(1.4 - o.nib) : 0; } }
 }

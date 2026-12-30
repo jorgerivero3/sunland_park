@@ -4,7 +4,7 @@ const BUFF = { r: .85, len: 1.0, wide: .62, top: 3.4, seat: .29 };      // half 
 const POL = { m: [], me: null, back: null, q: [], n: null, cells: null, total: 0, done: 0, zones: {}, mine: 0, was: null, rt: null, spin: 0, near: 9 };
 const POLHOMES = [[1, 35.9, 33.95, Math.PI], [1, -57.5, -5, 0], [1, -6, 14, -Math.PI / 2], [1, -6, -51, 0], [1, 7, -127, Math.PI], [0, -1.5, -2.5, -Math.PI / 2], [0, -57, -7, 0], [0, -108, 3, -Math.PI / 2], [0, 20, -82, 0], [0, 13, -147, 0]];
 const POLCOL = ['#2f7fa8', '#c8472f', '#4a8a5a', '#d99a2b', '#6f5aa8', '#2f7fa8', '#c8472f', '#4a8a5a', '#d99a2b', '#6f5aa8'];
-const nightShift = (h = DAY.h) => h >= SHUTS + .3 || h < OPENS - .1, nightNow = () => DAY.set !== null ? POL.n ?? 0 : Math.floor(((Date.now() + DAY.off) / 60000 - 12) / 24);      // a night runs from one noon to the next
+const nightShift = (h = DAY.h) => h >= SHUTS + .3 || h < OPENS - .1, nightNow = () => DAY.set !== null ? POL.n ?? 0 : Math.floor((mallNow() / 60000 - 12) / 24);      // a night runs from one noon to the next
 const isHall = n => PUBZ.has(n) && n !== 'Restroom hallway' || /^(Main|Food court|Northwest) entrance$/.test(n), hallway = (lv, x, z) => isHall(zoneAt(lv, x, z)), marbled = (lv, x, z) => { const i = lv < 2 ? gi(x, z) : -1; return i >= 0 && POL.marb[lv][i] === 1; };      // the halls, and the part of their floor a machine can stand on
 const knocksAt = (lv, x, z, a, L = BUFF.len, W = BUFF.wide) => { let n = 0; const s = Math.sin(a), c = Math.cos(a); for (const u of [-1, -.66, -.33, 0, .33, .66, 1]) for (const w of [-1, -.5, 0, .5, 1]) if (!marbled(lv, x + s * u * L + c * w * W, z + c * u * L - s * w * W)) n++; return n; };      // how many points round the machine are in something
 
