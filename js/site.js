@@ -17,11 +17,12 @@ function shellWalls() {
     let F = Frame(ax, az, -nx, -nz); if (F.ux * ex + F.uz * ez < 0) F = Frame(bx, bz, -nx, -nz);
     const [col, mat] = SKIN_W[who] || ['#ffffff', 'tile'], uv = mat === 'tile' ? 4.2 : undefined, d = -.4, gy = u => { const p = F.P(u, -1); return ground(...p); }, base = Math.min(gy(0), gy(L / 2), gy(L)) - .6;
     const holes = DOORS.map(D => { const p = D.F.P(0, 0), q = D.F.P(D.w, 0), u = r => (r[0] - F.ox) * F.ux + (r[1] - F.oz) * F.uz, dd = (p[0] - F.ox) * nx + (p[1] - F.oz) * nz; return Math.abs(dd) < .5 && D.F.nx * nx + D.F.nz * nz > .9 && u(p) > -.5 && u(p) < L + .5 ? [Math.min(u(p), u(q)), Math.max(u(p), u(q)), D] : null; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
-    let u = -.4; const E = L + .4, wall = (s, e, y0, y1) => { for (let q = s; q < e - .01; q += 24) xpanel(F, q, Math.min(e, q + 24), y0, y1, d, col, mat, uv); };
+    const west = who === 'Sears' ? [[ax, az], [bx, bz]].find(p => p[0] === -234) : null, near = west && F.ox === west[0], trim = PROW.w * Math.SQRT2 - .1, tip = who === 'Sears' && holes.some(h => h[2].tip); let u = near ? trim : -.4; const E = west && !near ? L - trim : L + .4, lo = u, wall = (s, e, y0, y1) => { for (let q = s; q < e - .01; q += 24) xpanel(F, q, Math.min(e, q + 24), y0, y1, d, col, mat, uv); };
+    if (tip) { const [s, e] = holes[0]; wall(-.4, s, base, LC); wall(e, E, base, LC); continue; }      // glass above the doors there, and beside the west point: js/sears.js
     for (const [s, e, D] of holes) { wall(u, s, base, h); wall(s, e, D.lv * H1 + (D.lv ? UC - H1 : LC), h); u = e; portal(F, s, e, D, who, h); } wall(u, E, base, h);
     // plinth, reveals and cornice, stopped at the doors
     const strip = (y0, y1, out, c, m, v) => { let u = -.4 - out; for (const [s, e] of [...holes.map(h => [h[0] - 1.4, h[1] + 1.4]), [E + out, 0]]) { if (s > u) xbox(F, u, s, y0, y1, d - out, d + .05, c, m, v); u = e; } };
-    xbox(F, -.4 - .3, E + .3, h - .55, h, d - .3, d + .3, who === 'Sears' ? '#cbb999' : mat === 'tile' ? '#e6cdb6' : '#efe0cb'); if (L > 9 && who !== 'Sears') { strip(base, Math.max(gy(0), gy(L)) + .9, .12, '#d9b09a', 'tile', 3); if (h > 14 && h !== 15.4 && who !== 'AMC') xbox(F, -.4, E, h - 3.4, h - 3.1, d - .08, d - .02, '#a9694f'); }
+    xbox(F, lo - .3, E + .3, h - .55, h, d - .3, d + .3, who === 'Sears' ? '#cbb999' : mat === 'tile' ? '#e6cdb6' : '#efe0cb'); if (L > 9 && who !== 'Sears') { strip(base, Math.max(gy(0), gy(L)) + .9, .12, '#d9b09a', 'tile', 3); if (h > 14 && h !== 15.4 && who !== 'AMC') xbox(F, -.4, E, h - 3.4, h - 3.1, d - .08, d - .02, '#a9694f'); }
     if (L > 34 && mat === 'flat' && who !== 'Sears') for (let k = 1; k < L / 12 - .5; k++) { const v = k * L / Math.round(L / 12); if (!holes.some(([s, e]) => v > s - 7.4 && v < e + 7.4)) xbox(F, v - .55, v + .55, base, h - .55, d - .45, d - .02, '#f2d9c8', 'tile', 3); }
   }
 }

@@ -111,7 +111,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `js/massage.js`: the massage chairs in front of The Greenery: sit down, put in a dollar
-- `js/sears.js`: the outside of Sears: the glass corners, the long walls and the sign
+- `js/sears.js`: the outside of Sears (the glass corners, the long walls, the sign) and the tall rooms its glass makes inside
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/lots.js`: the loop road (`RING`), the drive round the building (`INNER`), what joins them (`SPOKES`), the way in from Sunland Park Drive (`ENTRY`), stalls, crossings and curbs. The lots themselves are `LOTS` in `js/plan.js`; crossings place themselves in front of each set of doors
 - `js/beyond.js`: the land round the mall closer up: the neighbours' lots (`PADS`), roofs and trees, the apartments, desert plants, dry washes, the corner with the traffic signals, warehouses, the freight train along Doniphan Drive (`HAUL`; type `HAUL.set = 110` in the console to see it standing on the line) and Juárez by day. It draws its own chance, so changing it moves nothing else
