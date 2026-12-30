@@ -8,7 +8,7 @@ if (FRESH.url) {
 }
 async function askVersion() {
   if (FRESH.busy || FRESH.going) return; FRESH.busy = true;
-  try { const t0 = Date.now(), r = await fetch(FRESH.url, { cache: 'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || ''), v = r.ok && (await r.json()).v; if (d && t1 - t0 < 3000) { const o = d + 500 - (t0 + t1) / 2; if (Math.abs(o - FRESH.off) > 20000) FRESH.off = Math.abs(o) > 20000 ? o : 0; if (typeof DAY !== 'undefined') DAY.off = FRESH.off; }      // the mall's day follows the server's clock, in case this device's is wrong
+  try { const t0 = Date.now(), r = await fetch(FRESH.url, { cache: 'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || ''), v = r.ok && (await r.json()).v; if (d && t1 - t0 < 3000) { const o = FRESH.lag = d + 500 - (t0 + t1) / 2; if (Math.abs(o - FRESH.off) > 20000) FRESH.off = Math.abs(o) > 20000 ? o : 0; if (typeof DAY !== 'undefined') DAY.off = FRESH.off; }      // the mall's day follows the server's clock, in case this device's is wrong
     if (v) { FRESH.v = FRESH.v || v; const n = v === FRESH.v ? '' : v; if (n && !FRESH.next) FRESH.since = Date.now(); FRESH.next = n; } } catch (e) { }
   FRESH.busy = false;
 }

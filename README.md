@@ -70,6 +70,12 @@ The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
 
 The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`). The couple is in `js/pair.js` (their hours in `PAIR`, their shirts in `DUO`, where he wanders off to in `HAUNTS`). Walking with somebody is in `js/stroll.js` (what they say in `CHATTER`, and about each store in `PASSING`; `findWay` finds the way).
 
+## Hot air balloons
+
+Three balloons take turns on one landing spot in the food court lot. Stand on the green mat and the next one takes you along, with whoever else is on it; walk around the basket on the way, and press "Get off here" at any time to float down to the ground below. From up there the roof of the mall is glass. None of this was at the mall in 2003: it is there so people can see the whole place and the land around it.
+
+Where each balloon is comes straight from the clock, like the hour, so everybody sees the same three. The route is `BWAY` in `js/balloon.js`, the landing spot `PAD`, how many and how far apart `BAL`. They fly while the stores are open.
+
 ## Day and night
 
 One real minute is one hour in the mall, so a whole day takes 24 minutes. The hour comes straight from the time of day, so everybody sees the same sky without the server being involved. The date is late August: sunrise about 6:40, sunset about 7:30, a full moon. Stores close at 11 PM and open at 7 AM; the halls, the food court tables and the movies stay open. Change the hours with `OPENS` and `SHUTS` at the top of `js/day.js`. To look at a certain hour, type `DAY.set = 21.5` in the browser's console, and `DAY.set = null` to go back.
@@ -104,6 +110,8 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
+- `js/balloon.js`: the hot air balloons over the food court lot, and riding along
+- `js/rooftop.js`: the glass roof you look through from the air, and why ceilings vanish up there
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
 - `js/fresh.js`: refreshes open pages when a new version is live
