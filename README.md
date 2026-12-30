@@ -31,6 +31,10 @@ Answers are kept in Redis, with the name the player gave and no address. Each br
 
 To read them, set `NOTES_KEY` (12 characters or more) in the Vercel project's environment variables, redeploy, and open `/notes.html`. Without it answers are still collected, but nobody can read them. On your own computer: `NOTES_KEY=something-long npm run dev`.
 
+## The doors
+
+Every entrance has two rows of doors, one behind the other, with a space between them that you walk through; they were there to keep the cool air in. The department stores' own outside doors have it too. The doors swing open when somebody walks up and close behind them. That every entrance had this is remembered; how deep the space was, how many doors stood side by side and what the walls looked like are guesses. How deep is `LOCK.deep` in `js/doors.js`; how many doors, and how wide, is worked out under `DOORS` in `js/plan.js`.
+
 ## In the stores
 
 Walk into any open store and the button at the bottom offers something that fits what it sold.
@@ -112,6 +116,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `js/massage.js`: the massage chairs in front of The Greenery: sit down, put in a dollar
 - `js/sears.js`: the outside of Sears: the glass corners, the long walls and the sign
+- `js/doors.js`: the two rows of doors at every entrance, and how they open
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/lots.js`: the loop road (`RING`), the drive round the building (`INNER`), what joins them (`SPOKES`), the way in from Sunland Park Drive (`ENTRY`), stalls, crossings and curbs. The lots themselves are `LOTS` in `js/plan.js`; crossings place themselves in front of each set of doors
 - `js/beyond.js`: the land round the mall closer up: the neighbours' lots (`PADS`), roofs and trees, the apartments, desert plants, dry washes, the corner with the traffic signals, warehouses, the freight train along Doniphan Drive (`HAUL`; type `HAUL.set = 110` in the console to see it standing on the line) and Juárez by day. It draws its own chance, so changing it moves nothing else

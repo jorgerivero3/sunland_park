@@ -10,7 +10,7 @@ const FOLKS = {                             // how full things are at each hour,
 // ---- gates. An opening that is shut at night: u0 to u1 across it, y0 to y1 above the floor, d metres in from the front ---------------------------------
 function gateAt(n, lv, F, u0, u1, y1, o = {}) { GATES.push({ n, lv, F, u0, u1, y1, y0: 0, d: .04, sid: 1, k: 0, shut: false, cells: [], out2: [], ...o }); }
 function buildGates(scene) {
-  for (const a of ANCHORS) { const n = a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n, w = a.w || 15; for (const lv of [0, 1]) for (const f of a.fronts) for (const [p, q] of [[2.2, w / 3 + .05], [w / 3 + .65, w * 2 / 3 - .65], [w * 2 / 3 - .05, w - 2.2]]) gateAt(n, lv, Frame(...f), p, q, 3.1, { d: .2, sid: a.sid, as: a.n }); for (const D of DOORS) if (D.z === n) gateAt(n, D.lv, D.F, D.w / 2 - D.o / 2, D.w / 2 + D.o / 2, 2.55, { d: -.03, sid: a.sid, as: a.n, out: 1 }); }
+  for (const a of ANCHORS) { const n = a.sub ? "Dillard's " + a.sub.split(' ')[0] : a.n, w = a.w || 15; for (const lv of [0, 1]) for (const f of a.fronts) for (const [p, q] of [[2.2, w / 3 + .05], [w / 3 + .65, w * 2 / 3 - .65], [w * 2 / 3 - .05, w - 2.2]]) gateAt(n, lv, Frame(...f), p, q, 3.1, { d: .2, sid: a.sid, as: a.n }); for (const D of DOORS) if (D.z === n) gateAt(n, D.lv, D.F, D.w / 2 - D.o / 2, D.w / 2 + D.o / 2, 2.55, { d: -.09, sid: a.sid, as: a.n, out: 1 }); }
   gateAt('Tilt', 1, ARC.fronts[0], ARC.door[0], ARC.door[1], 2.4, { d: .13, ghost: 1, sid: STORES.find(s => s.n === 'Tilt').sid });      // its glass doors just stay shut
   gateAt('Toys R Us', 3, TDOOR.F, 1.38, 3.62, 2.4, { d: 0, ghost: 1, out: 1, sid: TS.sid });      // and so do these
   const seenGates = GATES.filter(g => !g.ghost), p = [], u = [];
