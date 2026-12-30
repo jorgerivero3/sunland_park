@@ -31,7 +31,7 @@ function freshen() {
 function comeBack() {                          // the mall is built: walk back in
   const b = FRESH.back; if (!b) return; if (b.name) document.getElementById('name').value = b.name; if (b.shirt >= 0) { LIVE.shirt = b.shirt; LIVE.look = b.look; LIVE.gear = gearNum({ ...gearOf(b.gear || 0), hold: 0 }); keepGear(); drawFaces(); drawWorn(); shades(); } if (!b.in) return;
   PL.lv = b.lv; let at = null; for (let r = 0; r <= 8 && !at; r += .5) for (let i = 0; i < 12 && !at; i++) { const x = b.x + Math.cos(i * .5236) * r, z = b.z + Math.sin(i * .5236) * r; if (roomFor(x, z)) at = [x, z]; }      // a wall may have moved
-  if (!at) { PL.lv = 1; at = [37.4, 36.5]; } Object.assign(PL, { x: at[0], z: at[1], y: floorY(PL.lv, at[0], at[1]), yaw: b.yaw, pitch: b.pitch || 0 });
+  if (!at) { PL.lv = START.lv; at = [START.x, START.z]; } Object.assign(PL, { x: at[0], z: at[1], y: floorY(PL.lv, at[0], at[1]), yaw: b.yaw, pitch: b.pitch || 0 });
   if (b.food) takeFood(...b.food); enter(b.alone); document.getElementById('hint').classList.remove('on'); toast('The mall was updated'); if (b.quiet) document.getElementById('bsnd').click(); if (b.pal >= 0 && b.pal !== null && b.pal < 8) { walkWith(b.pal, true); if (!b.go) WITH.auto = false; }
   const wake = () => { Sound.start(); for (const e of ['pointerup', 'touchend', 'keydown']) removeEventListener(e, wake); }; for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, wake);      // browsers keep sound off until the next tap or key
 }

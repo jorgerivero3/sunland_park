@@ -124,7 +124,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `notes.html`: the private list of what people sent
 - `js/live.js`: other players, name tags, waving and invite links
 - `api/`: the live server, and `api/notes.js` for corrections
-- `js/main.js`: camera, controls, map and menu
+- `js/main.js`: camera, controls, map and menu. Everyone starts outside the food court doors (`START`)
 
 ## Accuracy
 
