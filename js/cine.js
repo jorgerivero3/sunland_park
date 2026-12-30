@@ -19,8 +19,8 @@ function cineLobby(s, y) {
       { const O = Frame(...R.P(r.w, 0), -R.nx, -R.nz), e = .34; glow = 1.1; panel(O, m - e, m + e, y + top + .22, y + top + .22 + e * .75, -.03, '#ffffff', 'cine', cineExit(), 1); glow = 0; }
     }
   }
-  // posters between the doors, the board by the entrance, and three big ones at the far end
-  for (const south of [0, 1]) { const G = south ? Frame(...F.P(w - .12, D), F.ux, F.uz) : Frame(...F.P(.12, 0), -F.ux, -F.uz); [6.3, 12.4, 16.6, 26, 29.8].forEach((d, i) => { if (south ? d < 6 : 0) return; const u = south ? D - d : d; cinePlacard(G, u, y + .72, 1.2, (i * 2 + south * 3 + (i > 2 ? 1 : 0)) % 6); }); }
+  // posters between the doors (the north wall's first one is past Screen 1, clear of the ticket booth), the board by the entrance, and three big ones at the far end
+  for (const south of [0, 1]) { const G = south ? Frame(...F.P(w - .12, D), F.ux, F.uz) : Frame(...F.P(.12, 0), -F.ux, -F.uz); (south ? [6.3, 12.4, 16.6, 26, 29.8] : [10.6, 13.6, 16.6, 26, 29.8]).forEach((d, i) => { if (south ? d < 6 : 0) return; const u = south ? D - d : d; cinePlacard(G, u, y + .72, 1.2, (i * 2 + south * 3 + (i > 2 ? 1 : 0)) % 6); }); }
   { const G = Frame(...F.P(w - .12, D), F.ux, F.uz), W = 3.3, h = W / CINE_W, a = D - 4.7, y0 = y + .95; box(G, a - .08, a + W + .08, y0 - .08, y0 + h * 6 + .56, -.08, 0, '#c9a14e', { bot: true }); glow = 1.05; panel(G, a, a + W, y0, y0 + h * 6 + .48, -.085, '#2b1a1c'); for (let i = 0; i < 6; i++) panel(G, a, a + W, y0 + h * (5 - i), y0 + h * (6 - i), -.09, '#ffffff', 'cine', cineStrip(i), 1); const t = sign2('Now showing', '#2b1a1c', '#ffd98a', 84), q = Math.min(W - .4, .36 * t.a); panel(G, a + W / 2 - q / 2, a + W / 2 + q / 2, y0 + h * 6 + .24 - q / t.a / 2, y0 + h * 6 + .24 + q / t.a / 2, -.092, '#ffffff', 'sign2', t.uv, 1); glow = 0; }
   { const G = F; [w / 2 - 3.6, w / 2, w / 2 + 3.6].forEach((u, i) => cinePlacard(Frame(...F.P(0, D - .02), F.nx, F.nz), u, y + .7, 1.7, [3, 0, 4][i])); }
   for (const [d, a] of [[17.9, -Math.PI / 2], [27.6, Math.PI / 2], [35.6, -Math.PI / 2]]) bench(...F.P(w / 2, d), lv, a, '#7a3040', '#c9a14e');
