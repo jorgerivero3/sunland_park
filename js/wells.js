@@ -88,7 +88,7 @@ function stepWells(dt) {
     const d = Math.hypot(PL.x - w.x, PL.z - w.z) + (PL.lv === w.lv ? 0 : 9), near = d < 45 && (inside || PL.lv === 2); w.wait = Math.max(0, w.wait - dt); if (near) seen = true;
     if (w.kid && near && people.shift(w.kid) && (w.next -= dt) < 0) { const c = w.coins.length < 5 && spinCoin(w, anyCoin(w, 0)); if (c && !w.begun) c.t = 3 + Math.random() * 9; w.begun = true; w.next = 15 + Math.random() * 20; }      // there was one going round before you got here
     for (let i = w.coins.length - 1; i >= 0; i--) {
-      const c = w.coins[i], t0 = c.t; c.t += dt; const h = PL.lv === w.lv ? Math.max(0, 1 - d / 9) : 0; if (h && t0 < -BOWL.ramp && c.t >= -BOWL.ramp) Sound.tink(h); if (t0 < c.T + .26 && c.t >= c.T + .26) { if (h) Sound.clink(h, c.size); if (c.mine && d < 5) done('spin'); } if (c.t > c.T + .3) { w.coins.splice(i, 1); continue; } if (!near) continue;
+      const c = w.coins[i], t0 = c.t; c.t += dt; const h = PL.lv === w.lv ? Math.max(0, 1 - d / 9) : 0; if (h) Sound.bag(); if (h && t0 < -BOWL.ramp && c.t >= -BOWL.ramp) Sound.tink(h); if (t0 < c.T + .26 && c.t >= c.T + .26) { if (h) Sound.clink(h, c.size); if (c.mine && d < 5) done('spin'); } if (c.t > c.T + .3) { w.coins.splice(i, 1); continue; } if (!near) continue;
       const o = coinSpot(w, c, c.t); if (h && c.t > 0 && c.t < c.T) loud.push([h * h * (.35 + .65 * c.t / c.T), o.lap, c]); M.setMatrixAt(n, coinMatrix(c, o)); M.setColorAt(n++, c.col);
       const fast = Math.min(1, Math.max(0, (o.lap - 3.2) / 15)); if (!fast || d > 14 || tails >= MOST || c.t > c.T) continue; const b = tails++ * (TAIL + 1) * 2, step = Math.min(.075, 5.6 / o.lap) / TAIL, a = .24 + .62 * fast;
       for (let j = 0; j <= TAIL; j++) { const s = coinSpot(w, c, Math.max(0, c.t - j * step)), q = (b + j * 2) * 3, k = (b + j * 2) * 4, W = c.size * s.fit * 1.9, f = a * (1 - j / TAIL) ** 1.3; pos[q] = s.x + s.n[0] * .002; pos[q + 1] = s.y + s.n[1] * .002; pos[q + 2] = s.z + s.n[2] * .002; pos[q + 3] = s.x + s.n[0] * W; pos[q + 4] = s.y + s.n[1] * W; pos[q + 5] = s.z + s.n[2] * W; for (const e of [0, 4]) { col[k + e] = c.col.r * 1.25; col[k + e + 1] = c.col.g * 1.25; col[k + e + 2] = c.col.b * 1.25; col[k + e + 3] = f; } }
@@ -107,20 +107,12 @@ function atWell(s, dt) {                        // face it, reach over, let go, 
 }
 Object.assign(Sound, {
   tink(g) { this.ping(3150, .1, .03 * g); this.ping(4720, .07, .02 * g); this.puff(5200, 2, .05, .05 * g); },
-  clink(g, size = .0106 * COIN_BIG) {           // a coin landing on the bed of coins in the box: a small coin rings higher than a big one
-    const c = this.ctx; if (!c || !this.on) return; const P = this.piles = this.piles || [], n = Math.random() * 3 | 0, s = c.createBufferSource(), a = c.createGain(), r = c.createGain(); s.buffer = P[n] = P[n] || this.pile();
-    s.playbackRate.value = (.0106 * COIN_BIG / size) ** .7 * (.97 + Math.random() * .06); a.gain.value = .34 * g; r.gain.value = .3; s.connect(a); a.connect(this.out); a.connect(r); r.connect(this.rev); s.start();
+  bag() {                                       // four takes of a bag of coins being dropped, one every .7 seconds; fetched when you first come near a stand
+    if (!this.ctx || this.bags) return; this.bags = {}; fetch('sounds/coin-bag.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => this.ctx.decodeAudioData(b)).then(b => this.bags = { b }).catch(() => setTimeout(() => this.bags = null, 20000));
   },
-  pile(ring = 1.5) {                            // like a bag of coins set down hard: a heavy crunch of a hundred coins at once, a second smaller jostle, and a short settle. A higher ring is a looser bag
-    const c = this.ctx, R = c.sampleRate, b = c.createBuffer(1, R * 1.1 | 0, R), D = b.getChannelData(0), rnd = (l, h) => l + Math.random() * (h - l);
-    const hit = (t, f, v, ring) => {            // one coin against another: a click, then the uneven overtones of a flat disc, the high ones gone first
-      const i0 = t * R | 0; for (let i = 0, m = R * .002 | 0; i < m && i0 + i < D.length; i++) D[i0 + i] += (Math.random() * 2 - 1) * v * .6 * (1 - i / m) ** 2;
-      for (const [k, q] of [[1, .7], [1.68, 1], [2.31, .7], [2.94, .45]]) { const w = 6.2832 * f * k * rnd(.98, 1.02) / R, tau = ring / k ** .7 * R, r = Math.exp(-1 / tau), p = 2 * r * Math.cos(w), r2 = r * r; if (w > 2.8) continue; let y1 = 0, y = Math.sin(w) * r * v * q * .4; for (let i = i0 + 1, e = Math.min(D.length, i0 + tau * 6); i < e; i++) { D[i] += y; const n = p * y - r2 * y1; y1 = y; y = n; } }
-    };
-    const clash = (at, n, wide, v) => { for (let i = 0; i < n; i++) { const u = Math.random() ** 1.8; hit(at + wide * u, 1500 * 3 ** Math.random(), v * rnd(.3, 1) * (1 - .6 * u), rnd(.007, .024) * ring); } };      // pennies to quarters, all muffled by their neighbors
-    clash(0, 70, .055, 1); clash(rnd(.12, .14), 45, .08, .62); clash(.22, 22, .38, .2);
-    for (const [at, v] of [[0, 1.3], [.13, .6]]) for (let i = 0, i0 = at * R | 0, m = R * .12 | 0; i < m; i++) D[i0 + i] += Math.sin(6.2832 * (150 * i / R + 1.1 * (1 - Math.exp(-i / (R * .012))))) * Math.exp(-i / (R * .024)) * v * Math.min(1, i / (R * .002));      // the weight of it
-    let top = 0; for (const x of D) top = Math.max(top, Math.abs(x)); for (let i = 0; i < D.length; i++) D[i] *= Math.min(1, (D.length - i) / (R * .05)) / top; return b;
+  clink(g, size = .0106 * COIN_BIG) {           // a coin landing on the bed of coins in the box: a small coin sounds a little higher than a big one
+    const c = this.ctx, B = this.bags && this.bags.b; if (!c || !this.on || !B) return; const s = c.createBufferSource(), a = c.createGain(), r = c.createGain(); s.buffer = B;
+    s.playbackRate.value = (.0106 * COIN_BIG / size) ** .3 * (.97 + Math.random() * .06); a.gain.value = .34 * g; r.gain.value = .3; s.connect(a); a.connect(this.out); a.connect(r); r.connect(this.rev); s.start(0, (Math.random() * 4 | 0) * .7, .6);
   },
   spin(list) {                                  // a thin rolling hiss that swells once a lap, and climbs as the laps get shorter
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, V = this.rolls = this.rolls || []; for (const v of V) if (v.of && !list.some(q => q[2] === v.of)) { v.of = null; v.a.gain.setTargetAtTime(0, t, .03); v.d.gain.setTargetAtTime(0, t, .03); v.free = t + .15; }
