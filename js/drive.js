@@ -32,7 +32,7 @@ function getOut() {
 }
 
 // ---- driving -------------------------------------------------------------------------------------------------
-const solid2 = (x, z) => { const c = Math.floor((x - OX) / OC), r = Math.floor((z - OZ) / OC); if (c < 0 || r < 0 || c >= OUT.w || r >= OUT.h) return true; const i = r * OUT.w + c; return !walk[2][i] || SOLID[i] === 1; };
+const solid2 = (x, z) => { const c = Math.floor((x - OX) / OC), r = Math.floor((z - OZ) / OC); if (c < 0 || r < 0 || c >= OUT.w || r >= OUT.h) return true; const i = r * OUT.w + c; return !walk[2][i] || SOLID[i] === 1 || !!basketAt(x, z); };
 function knocks(x, z, a, k, give = 0) {    // how many points round the car are inside something; give = squeeze allowed when wedged
   let n = 0; const s = Math.sin(a), c = Math.cos(a), L = k[1] - .08 - give, W = k[2] - .06 - give, t = (u, w) => { if (solid2(x + s * u + c * w, z + c * u - s * w)) n++; }; for (const u of [-1, -.55, 0, .55, 1]) for (const w of [-1, 1]) t(u * L, w * W); for (const w of [-.5, 0, .5]) { t(L, w * W); t(-L, w * W); } return n;
 }
