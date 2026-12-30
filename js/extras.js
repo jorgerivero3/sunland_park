@@ -1,4 +1,4 @@
-// The small things a mall has: directories, cash machines, strollers, coin-operated rides, and the fountains outside the doors.
+// The small things a mall has: directories, strollers, coin-operated rides, and the fountains outside the doors.
 const DIRS = [], TOYS = [];
 function freeSpot(lv, x, z, hu, hv) {     // nearest clear patch of floor for something hu by hv (half sizes), with room to walk round it
   for (let r = 0; r < 7; r += .5) for (let i = 0; i < (r ? 16 : 1); i++) { const X = x + Math.cos(i * .3927) * r, Z = z + Math.sin(i * .3927) * r; let ok = true; for (let a = -hu - 1.1; a <= hu + 1.1 && ok; a += .4) for (let b = -hv - 1.1; b <= hv + 1.1; b += .4) if (!canStand(lv, X + a, Z + b)) { ok = false; break; } if (ok) return [X, Z]; } console.warn('no room', lv, x, z); return null;
@@ -27,11 +27,7 @@ function directory(lv, x, z, turn) {
   block(lv, turn ? rect(x - .3, x + .3, z - .75, z + .75) : rect(x - .75, x + .75, z - .3, z + .3)); DIRS.push([x, z, lv]);
 }
 
-// ---- cash machines and strollers -------------------------------------------------------------------------------
-function atm(F, u, lv) {
-  const y = lv * H1; lvl = lv; box(F, u - .4, u + .4, y, y + 1.08, -.55, 0, '#2f4a6d'); box(F, u - .4, u + .4, y + 1.08, y + 1.72, -.32, 0, '#2f4a6d'); box(F, u - .4, u + .4, y + 1.72, y + 2.04, -.5, 0, '#e8e2d6', { bot: true }); glow = 1.05; panel(F, u - .24, u + .2, y + 1.2, y + 1.56, -.325, '#7fb7d9'); for (let k = 0; k < 3; k++) panel(F, u - .2, u + .06, y + 1.27 + k * .09, y + 1.3 + k * .09, -.328, '#eaf6fc'); atm.s = atm.s || textSign('ATM', '#e8e2d6', '#2f4a6d', { w: 192, h: 72, weight: 800, size: .8 }); panel(F, u - .36, u + .36, y + 1.74, y + 2.01, -.505, '#ffffff', 'sign', atm.s.uv, 1); glow = 0;
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) flat(F, u - .16 + j * .085, u - .1 + j * .085, -.5 + i * .055, -.46 + i * .055, y + 1.084, '#d9dde0'); box(F, u + .24, u + .34, y + 1.28, y + 1.32, -.35, -.31, '#111'); box(F, u - .2, u + .2, y + .82, y + .87, -.58, -.54, '#111'); block(lv, F.poly(u - .45, u + .45, -.6, .1));
-}
+// ---- strollers -------------------------------------------------------------------------------
 function strollers(F, u, lv) {
   const y = lv * H1; lvl = lv; const s = textSign('Strollers', '#8b2f39', '#fff4dc', { w: 320, h: 72, weight: 600, size: .66 }); box(F, u - .1, u + 3.1, y + 1.72, y + 2.24, -.08, 0, '#8b2f39'); glow = 1; panel(F, u + .4, u + 2.6, y + 1.74, y + 1.74 + 2.2 / s.a, -.09, '#ffffff', 'sign', s.uv, 1); glow = 0;
   for (let i = 0; i < 4; i++) { const a = u + .35 + i * .77, c = ['#2f7fc1', '#a8262a', '#3a9d5d', '#2f7fc1'][i], P = (du, h, d) => V(F, a + du, y + h, d); for (const g of [-.21, .21]) { beam(P(g, .12, -.95), P(g, 1.02, -.18), .028, '#b9bcbd', 1); beam(P(g, .12, -.28), P(g, .62, -.72), .028, '#b9bcbd', 1); for (const d of [-.95, -.28]) box(F, a + g - .02, a + g + .02, y, y + .2, d - .1, d + .1, '#26282b'); } beam(P(-.21, 1.02, -.18), P(.21, 1.02, -.18), .035, '#26282b', 1); quad('flat', P(-.19, .42, -.82), P(.19, .42, -.82), P(.19, .4, -.5), P(-.19, .4, -.5), c, undefined, 1.05); quad('flat', P(-.19, .4, -.5), P(.19, .4, -.5), P(.19, .84, -.32), P(-.19, .84, -.32), c, undefined, .95); quad('flat', P(-.21, .86, -.3), P(.21, .86, -.3), P(.21, .98, -.62), P(-.21, .98, -.62), c, undefined, 1.15); quad('flat', P(-.21, .98, -.62), P(.21, .98, -.62), P(.21, .84, -.78), P(-.21, .84, -.78), c, undefined, 1); box(F, a - .19, a + .19, y + .5, y + .54, -.86, -.82, '#26282b'); }
