@@ -1,4 +1,4 @@
-// Photo booths on the upper level, against the brick wall on the way from Dillard's court to the food court. Jorge remembers them there;
+// Photo booths on the upper level, against the brick wall on the way from Dillard's court to the food court. They are remembered there;
 // how many there were, how they looked and exactly where along the wall they stood are guesses.
 // Sit down, pick a pose before each flash, and a strip of four drops into the slot. A friend can squeeze in beside you.
 const BOOTH = { L: 1.9, D: .95, H: 2.08, seat: 1.36, all: [[-17.6, 'Color', '#23508e', '#f0b429', '#d9772b', '#8a3f17'], [-20.1, 'Black and white', '#a8262a', '#fff2dc', '#7d838a', '#3c4147']].map(([z, n, c, c2, cloth, fold], i) => ({ i, n, c, c2, cloth, fold, bw: i === 1, F: Frame(5.06 + .95, z, -1, 0), k: 0 })), me: null, set: null };      // u runs away from the machine toward the seat, d from the hall to the wall
