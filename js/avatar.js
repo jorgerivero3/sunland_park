@@ -3,12 +3,12 @@ const STYLES = ['Androgynous', 'Masc', 'Femme'], CUTS = ['Short', 'Buzz cut', 'S
 const TONES = ['#f3d3ba', '#e8b996', '#d49a72', '#c08259', '#a56a45', '#8a5535', '#754930', '#61402f'], DYES = [['Black', '#181210'], ['Dark brown', '#3a2518'], ['Brown', '#6a4327'], ['Red', '#96431f'], ['Blonde', '#cda05a'], ['Gray', '#a09c95'], ['Blue', '#2f62b8'], ['Pink', '#d0568a']];
 const lookOf = k => ({ style: (k & 3) % 3, cut: k >> 2 & 7, dye: k >> 5 & 7, tone: k >> 8 & 7, pant: k >> 11 & 15, tall: k >> 15 & 7, stud: (k >> 18 & 15) % 15, lobe: k >> 22 & 3, build: (k >> 24 & 7) % 6 }), lookNum = o => o.style | o.cut << 2 | o.dye << 5 | o.tone << 8 | o.pant << 11 | o.tall << 15 | (o.stud || 0) << 18 | (o.lobe || 0) << 22 | (o.build || 0) << 24;      // a look travels as one number
 
-// Everybody's face: big glossy dots for eyes, set low and wide, a button nose, a small smile and rosy cheeks. The dots are the same near black on everyone. On deep skin they sit in a soft lighter ring, and the smile and cheeks are warmer, so nothing sinks into the dark
-const FACEKEY = { eye: [2, 2, 2], glint: [3, 3, 3], mouth: [4, 4, 4], nose: [5, 5, 5], ring: [6, 6, 6], cheek: [7, 7, 7] };      // marks in the head's colors, read by the shader below
+// Everybody's face: big glossy dots for eyes, set low and wide, and a small smile. Nothing else. The dots are the same near black on everyone. On deep skin they sit in a soft lighter ring, and the smile is warmer, so nothing sinks into the dark
+const FACEKEY = { eye: [2, 2, 2], glint: [3, 3, 3], mouth: [4, 4, 4], ring: [5, 5, 5] };      // marks in the head's colors, read by the shader below
 function faceMat(m) {
   poolMat(m); const was = m.onBeforeCompile; m.onBeforeCompile = s => { was(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
 if(color.r>1.5){vec3 skin=instanceColor;float mark=color.r,deep=1.-smoothstep(.07,.2,dot(skin,vec3(.3,.59,.11)));
-if(mark<2.5)vColor=vec3(.011,.007,.007);else if(mark<3.5)vColor=vec3(1.15);else if(mark<4.5)vColor=mix(skin*vec3(.42,.17,.17),vec3(.36,.115,.1),deep);else if(mark<5.5)vColor=skin*mix(vec3(1.02,.9,.88),vec3(1.35,1.3,1.3),deep);else if(mark<6.5)vColor=skin*(1.+.75*deep);else vColor=mix(skin*vec3(1.05,.72,.68),skin*vec3(1.55,1.,1.)+vec3(.035,.004,.006),deep);}`); };
+if(mark<2.5)vColor=vec3(.011,.007,.007);else if(mark<3.5)vColor=vec3(1.15);else if(mark<4.5)vColor=mix(skin*vec3(.42,.17,.17),vec3(.36,.115,.1),deep);else vColor=skin*(1.+.75*deep);}`); };
   m.customProgramCacheKey = () => 'face'; return m;
 }
 function faceBits(fine) {                       // what goes on a head. The shoppers get the same face from fewer triangles
@@ -17,9 +17,8 @@ function faceBits(fine) {                       // what goes on a head. The shop
     const eye = (...q) => on(g * .043, 1.66, .1035, g * .44, ...q);
     L.push([ball(1, fine ? 16 : 8, fine ? 10 : 5), eye(0, 0, 0, 0, 0, 0, .0165, .0215, .0085), FACEKEY.eye], [ball(1, fine ? 8 : 5, fine ? 6 : 3), eye(-.0052, .0078, .0068, 0, 0, 0, .0058, .0066, .003), FACEKEY.glint]);
     if (fine) L.push([ball(1, 8, 6), eye(.0052, -.0088, .0066, 0, 0, 0, .0029, .0031, .002), FACEKEY.glint], [ball(1, 18, 8), eye(0, 0, -.001, 0, 0, 0, .0198, .0248, .006), FACEKEY.ring]);
-    L.push([ball(1, fine ? 14 : 7, fine ? 6 : 3), on(g * .064, 1.628, .0855, g * .74, 0, 0, 0, .14, 0, 0, .0175, .0105, .0032), FACEKEY.cheek]);
   }
-  L.push([ball(1, fine ? 10 : 5, fine ? 7 : 4), mat4(0, 1.641, .118, 0, 0, 0, .0105, .0085, .009), FACEKEY.nose], [new THREE.TorusGeometry(.0155, .0033, fine ? 6 : 3, fine ? 12 : 5, 2.5), mat4(0, 1.6235, .1125, .2, 0, Math.PI + .32), FACEKEY.mouth]); return L;
+  L.push([new THREE.TorusGeometry(.0155, .0033, fine ? 6 : 3, fine ? 12 : 5, 2.5), mat4(0, 1.6265, .1135, .2, 0, Math.PI + .32), FACEKEY.mouth]); return L;
 }
 
 function avatarParts() {
