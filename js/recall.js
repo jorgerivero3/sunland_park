@@ -16,7 +16,7 @@ function spotNear() {                          // the store you are in, or else 
 function stepRecall(dt) {                      // only once you stop, so the button doesn't chase you down the hall
   const b = $('ask'), idle = RECALL.url && !PL.car && !PL.seat && !PL.ride && !PL.toy && !PL.train && !DOING.on && !DOING.busy && !WITH.auto && !WITH.lead && !$('sheet').classList.contains('on') && Math.hypot(PL.vx, PL.vz) < .25;
   RECALL.still = idle ? RECALL.still + dt : 0; const s = RECALL.still > .6 ? spotNear() : null; RECALL.at = s && !told(s) ? s : null;
-  if (RECALL.at) { const t = asksWhat(RECALL.at); if (b.textContent !== t) b.textContent = t; b.dataset.up = (act ? 1 : 0) + (act2 ? 1 : 0); } b.classList.toggle('on', !!RECALL.at);
+  if (RECALL.at) { const t = asksWhat(RECALL.at); if (enText(b) !== t) b.textContent = t; b.dataset.up = (act ? 1 : 0) + (act2 ? 1 : 0); } b.classList.toggle('on', !!RECALL.at);
 }
 const askNow = () => { if (RECALL.at) openRecall(RECALL.at, true); };
 function openRecall(s, here) {                 // s: a storefront, or nothing for the place you are standing
