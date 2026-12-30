@@ -23,8 +23,8 @@ test('players see each other arrive, move, wave and leave', async () => {
   a.ws.close(); await wait(60); assert.equal(b.seen.size, 0); b.ws.close(); await wait(60); assert.equal(S.mall.rooms.size, 0); assert.equal(S.mall.ips.size, 0); S.stop();
 });
 test('a new look reaches the others', async () => {
-  const S = await serve(), a = await player(S.url, { n: 'Ana', c: 1 }), b = await player(S.url, { n: 'Beto' }); await wait(50); const look = 262143, gear = 2 ** 51 - 1;
-  for (const m of [{ c: 6, l: look, g: gear }, { c: 8, l: 5 }, { c: 1, l: 262144 }, { c: -1, l: 5 }, { l: 5 }, { c: 1, l: '5' }, { c: 2, l: 7 }]) a.send({ t: 'c', ...m }); await wait(60);
+  const S = await serve(), a = await player(S.url, { n: 'Ana', c: 1 }), b = await player(S.url, { n: 'Beto' }); await wait(50); const look = 2 ** 24 - 1, gear = 2 ** 51 - 1;
+  for (const m of [{ c: 6, l: look, g: gear }, { c: 8, l: 5 }, { c: 1, l: 16777216 }, { c: -1, l: 5 }, { l: 5 }, { c: 1, l: '5' }, { c: 2, l: 7 }]) a.send({ t: 'c', ...m }); await wait(60);
   assert.deepEqual(b.got.filter(m => m.t === 'c').map(m => m.p.slice(0, 4)), [[a.me.id, 'Ana', 6, look]]); assert.equal(a.got.filter(m => m.t === 'c').length, 0); const c = await player(S.url); assert.deepEqual(c.seen.get(a.me.id).slice(2, 4), [6, look], 'whoever comes later sees it too');
   assert.equal(b.got.filter(m => m.t === 'c')[0].p[5], gear, 'and what they have on from the stores'); assert.equal(c.seen.get(a.me.id)[5], gear); await wait(330); a.send({ t: 'c', c: 6, l: look, g: 2 ** 51 }); await wait(40); assert.equal(b.got.filter(m => m.t === 'c').at(-1).p[5], 0, 'a number that means nothing is nothing'); S.stop();
 });

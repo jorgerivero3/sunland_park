@@ -48,6 +48,12 @@ Walk into any open store and the button at the bottom offers something that fits
 
 What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
 
+## Ear piercing
+
+Claire's has a piercing chair at the front, under the "Free ear piercing" sign. Sit down, pick gold, silver or one of twelve birthstones, for both ears or one. The attendant marks a dot, goes to the cart for the piercing gun, and does one ear and then the other. You can change your mind until the first click, and stop after one. The studs stay in when you try on other things, and show whenever you have no other earrings on; take them out under "Change your look". Everyone else sees them, and sees the attendant at work.
+
+It is all in `js/pierce.js` (the studs in `STUDS`, where the chair and the cart stand in `CHAIRAT` and `CARTAT`, what the attendant does, step by step, in `piercing`). Where the chair stood and how everything looked are guesses.
+
 ## Photo booths
 
 Two photo booths stand on the upper level under the Food court sign, right in front of the railing round the opening between Dillard's court and the food court. One takes color pictures and one black and white. Get in, change your pose before each flash, and keep the strip of four. A friend can squeeze in beside you and is in the pictures too. They never close. The spot is remembered; how many there were and how they looked are guesses.
@@ -141,6 +147,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/dulce.js`: Ooh La La, the Mexican candy store: its candy, how it is laid out, and what you can do there
 - `js/tunes.js`: the records, ringtones and music boxes
 - `js/booths.js`: the photo booths by the food court, and the strips they print
+- `js/pierce.js`: ear piercing at Claire's: the chair, the attendant and the gun
 - `js/polish.js`: the floor machines, riding along on one, and the shine they leave
 - `js/walkers.js`: the morning walkers, waving, small talk and high fives
 - `js/stroll.js`: walking across the mall with somebody
