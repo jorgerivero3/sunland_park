@@ -114,7 +114,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 ## Files
 
 - `index.html`: page, styles and menu
-- `share.jpg`, `apple-touch-icon.png`: the picture people see when a link to the mall is shared (the main entrance at dusk, taken in the game), and the icon on a phone's home screen. The tags are at the top of `index.html`; if the site moves, change the picture's address there
+- `share.jpg`, `apple-touch-icon.png`, `favicon.ico`: the picture people see when a link to the mall is shared (the main entrance at dusk, taken in the game), and the mall's ring of tiles as the icon on a phone's home screen and in a browser tab. The tags are at the top of `index.html`; if the site moves, change the picture's address there
 - `js/plan.js`: floor plan, stores, doors and parking lots
 - `js/gfx.js`: textures, lighting and drawing helpers
 - `js/world.js`, `js/food.js`, `js/corner.js`, `js/court.js`, `js/hall.js`, `js/arcade.js`, `js/depts.js`: the inside of the mall
