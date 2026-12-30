@@ -13,7 +13,8 @@ const whole = (v, n) => Number.isInteger(v) && v >= 0 && v < n, int = (v, n) => 
 const same = (a, b) => a.every((v, i) => v === b[i]);
 // The floors. Whoever rides a floor machine (pose 5) leaves a line of points, 32 bits each: x and z in tenths of a metre, which level,
 // and whether it joins the point before. A night runs from noon to noon in the mall, which is every 24 minutes.
-const nightAt = t => Math.floor((t - DAY / 2) / DAY), dot = ([x, z, lv], on) => ((Math.round(x / 10) + 2400) * 2 ** 20 + ((Math.round(z / 10) + 2050) << 8 | lv << 1 | on)) >>> 0, inHalls = (x, z, lv) => lv < 2 && x > -23900 && x < 9900 && z > -20300 && z < 8100;
+const partyShift = t => { const d = new Date(t - 252e5), m = d.getUTCMonth(), n = d.getUTCDate(); return (m === 11 ? n > 27 : m === 0 && n < 2) ? DAY / 2 : 0; };      // around New Year's the mall's clock runs half a day ahead (partyDays in js/day.js)
+const nightAt = t => Math.floor((t + partyShift(t) - DAY / 2) / DAY), dot = ([x, z, lv], on) => ((Math.round(x / 10) + 2400) * 2 ** 20 + ((Math.round(z / 10) + 2050) << 8 | lv << 1 | on)) >>> 0, inHalls = (x, z, lv) => lv < 2 && x > -23900 && x < 9900 && z > -20300 && z < 8100;
 const pack = L => Buffer.from(Uint32Array.from(L).buffer).toString('base64'), open = s => { try { const b = Buffer.from(s, 'base64'), L = []; for (let i = 0; i + 4 <= b.length; i += 4) L.push(b.readUInt32LE(i)); return L; } catch { return []; } };
 function thin(P) { const out = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const [ax, az] = out.at(-1), [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1; if (Math.abs((P[i][0] - ax) * dz - (P[i][1] - az) * dx) / L > 7 || L > 1200) out.push(P[i]); } out.push(P.at(-1)); return out; }
 const card = p => [p.id, p.n, p.c, p.k, p.s, p.g];      // name, shirt, look, where they are, and what they have on from the stores

@@ -94,7 +94,7 @@ class People {
     this.slots.forEach((p, i) => { const b = !p; if (b && !this.bare[i]) { const k = this.first + i; this.hide(k, [k * 2, k * 2 + 1]); dirty = 1; } this.bare[i] = b; });
     if (dirty) for (const m of Object.values(M)) { m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; }
   }
-  spot(lv, s) { const a = lv === 2 && s && s.there ? TOYPTS : lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
+  spot(lv, s) { const e = partySpot(lv); if (e) return e; const a = lv === 2 && s && s.there ? TOYPTS : lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
   shape(i, b, legs, sat) { this.fit[i] = reach(b); setBuild(this.m.torso, i, trunkOf(b)); legs.forEach((l, q) => setBuild(this.m.leg, l, legOf(b, sat, q > 1))); }
   put(i, x, y, z, a, h, sw, long, bag, arms, lean = 0) {
     const M = this.m, R = this.fit[i], k = R.arm, B = leanOver(mat4(x, y, z, 0, a, 0, h, h, h), lean), T = new THREE.Matrix4(); M.torso.setMatrixAt(i, B); M.head.setMatrixAt(i, B); M.hair.setMatrixAt(i, long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B);
@@ -127,7 +127,7 @@ if (!s || s.off) return;
       else if (s.wait > 0) { s.wait -= dt; if (s.coin) atWell(s, dt); }
       else if (!s.path) { if (budget-- > 0) this.retarget(s); }
       else { const g = s.path[s.i]; if (!g) { if (s.ride) { s.riding = true; s.ride.h = s.ride.up ? -.5 : 12.5; } else if (s.door) { s.lv = s.lv === 2 ? s.door.lv : 2; s.door = s.path = null; } else if (s.going && s.lv === 2) this.gone(s, i); else { s.path = null; s.wait = s.coin ? 22 + rnd() * 12 : 2 + rnd() * 9; } if (s.off) return; } else { let dx = g[0] - s.x, dz = g[1] - s.z, d = Math.hypot(dx, dz), v = s.v; if (plv === s.lv) { const qx = px - s.x, qz = pz - s.z, q = Math.hypot(qx, qz); if (q < 1.5 && qx * dx + qz * dz > 0) v *= Math.max(0, (q - .7) / .8); } if (d < .3) s.i++; else { s.x += dx / d * v * dt; s.z += dz / d * v * dt; const w = Math.atan2(dx, dz); let e = w - s.a; e = Math.atan2(Math.sin(e), Math.cos(e)); s.a += e * Math.min(1, dt * 6); s.ph += dt * v * 5.2; sw = Math.sin(s.ph) * .5 * v / s.v; } } }
-      this.put(i, s.x, y + Math.abs(sw) * -.03, s.z, s.a, s.h, sw, s.long, s.bag, hi ? [-hi * (2.65 + Math.sin(t * 12 + i) * .24), -.06] : s.coin && s.coin.t > .3 && s.coin.t < 1.25 ? [-.06, -1.15] : undefined, lean); const B = leanOver(mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), lean), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * this.fit[i].leg, .92, 0, sw * (o ? 1 : -1)))); if (CLEAR.on && inClear(s) || near(s)) this.hide(i, [i * 2, i * 2 + 1]);
+      this.put(i, s.x, y + Math.abs(sw) * -.03, s.z, s.a, s.h, sw, s.long, s.bag, hi ? [-hi * (2.65 + Math.sin(t * 12 + i) * .24), -.06] : s.coin && s.coin.t > .3 && s.coin.t < 1.25 ? [-.06, -1.15] : armUp(s, sw), lean); const B = leanOver(mat4(s.x, y, s.z, 0, s.a, 0, s.h, s.h, s.h), lean), T = new THREE.Matrix4(); for (const o of [0, 1]) M.leg.setMatrixAt(i * 2 + o, T.multiplyMatrices(B, mat4((o ? 1 : -1) * this.fit[i].leg, .92, 0, sw * (o ? 1 : -1)))); if (CLEAR.on && inClear(s) || near(s)) this.hide(i, [i * 2, i * 2 + 1]);
     });
     for (const k in M) M[k].instanceMatrix.needsUpdate = true;
   }

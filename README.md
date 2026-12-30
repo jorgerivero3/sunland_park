@@ -104,6 +104,14 @@ Three balloons take turns on one landing spot in the food court lot. Stand on th
 
 Where each balloon is comes straight from the clock, like the hour, so everybody sees the same three. The route is `BWAY` in `js/balloon.js`, the landing spot `PAD`, how many and how far apart `BAL`. They fly while the stores are open. After dark, strings of bulbs over the landing spot, lights round the mat and the sign come on, and go off when the stores close (`padLights`, `padGlow`).
 
+## New Year's Eve
+From December 28 through January 1, El Paso time, the mall is dressed for New Year's Eve 2003: foil garlands, hanging stars, banners, balloon arches at the three mall doors, party hats on some of the shoppers, and in Center court a mirror ball, a net of balloons and a "2004" sign. The rest of the year none of it is built. How the mall really decorated is not known, so all of it is made up.
+
+- Midnight: the mall's own midnight, so there is one every 24 minutes. During these days the mall's clock runs half a day ahead (`partyDays` in `js/day.js`, `partyShift` in `api/_mall.js`: keep the two the same), which puts one of its midnights exactly on the real one in El Paso. The ball comes down during the last minute, the last ten seconds are counted on the screen, then the sign lights, the balloons fall, confetti flies, there are fireworks over the lots and "Auld Lang Syne" plays. Shoppers stay until then even though the stores close at 11.
+- Waiters stand all over the mall with a tray. The two buttons take champagne or sparkling juice. Drink it in five sips.
+- Clink: with a glass in your hand, the second button (T) clinks with a waiter, with a shopper who has a glass, or with another player who has one. Between players it works like a high five: both hold their glass out.
+- To see it at any time: `NYE.set = true` in the browser's console, and `DAY.set = 23.8` for the last seconds before midnight.
+
 ## Day and night
 
 One real minute is one hour in the mall, so a whole day takes 24 minutes. The hour comes straight from the time of day, so everybody sees the same sky without the server being involved. The date is late August: sunrise about 6:40, sunset about 7:30, a full moon. Stores close at 11 PM and open at 7 AM; the halls, the food court tables and the movies stay open. Change the hours with `OPENS` and `SHUTS` at the top of `js/day.js`. To look at a certain hour, type `DAY.set = 21.5` in the browser's console, and `DAY.set = null` to go back.
@@ -145,6 +153,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
+- `js/nye.js`: New Year's Eve: the decorations, the ball, midnight, the waiters and their glasses
 - `js/carnival.js`: the carnival in the food court lot: rides, stalls, darts, lights and the people there
 - `js/balloon.js`: the hot air balloons over the food court lot, and riding along
 - `js/rooftop.js`: the roof as seen from the air, with clear skylights to look down through

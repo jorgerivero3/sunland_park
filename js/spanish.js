@@ -6,6 +6,8 @@
 const LANG = { es: false, seen: new WeakMap(), attrs: new WeakMap(), eye: null, dict: new Map(), missed: new Set() };
 const WORDS = `
 # the front door
+El Paso, New Year’s Eve 2003. = El Paso, víspera de Año Nuevo de 2003.
+The ball drops in Center court at midnight. = La esfera baja en Center court a medianoche.
 El Paso, late August 2003. = El Paso, finales de agosto de 2003.
 A day here lasts 24 minutes. = Un día aquí dura 24 minutos.
 A day here lasts 24 minutes, and the stores close at 11. = Un día aquí dura 24 minutos, y las tiendas cierran a las 11.
@@ -657,6 +659,21 @@ Try the drill = Prueba el taladro
 Squeeze the trigger = Aprieta el gatillo
 Ring the bike bells = Toca los timbres de las bicis
 Bounce a ball = Bota una pelota
+# New Year's Eve
+Take champagne = Toma champaña
+Take sparkling juice = Toma jugo espumoso
+Champagne = Champaña
+Sparkling juice = Jugo espumoso
+the waiter = el mesero
+Happy New Year! = ¡Feliz año nuevo!
+New Year’s Eve in Center court = Año Nuevo en Center court
+the ball drops at midnight = la esfera baja a medianoche
+the ball is coming down now = la esfera ya viene bajando
+it’s 2004! = ¡ya es 2004!
+Two minutes to midnight. The ball comes down in Center court = Faltan dos minutos para la medianoche. La esfera baja en Center court
+The ball is coming down in Center court. Less than a minute to go = La esfera ya viene bajando en Center court. Falta menos de un minuto
+Clink glasses with somebody at the New Year’s party = Brinda con alguien en la fiesta de Año Nuevo
+Count down to midnight in Center court = Haz la cuenta regresiva en Center court
 # eating and sharing
 What will you have? = ¿Qué te sirvo?
 Here you go = Aquí tienes
@@ -1070,7 +1087,7 @@ const lowEs = s => s.replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase()), capEn 
 const wordEs = s => LANG.dict.get(s) ?? LANG.dict.get(capEn(s)) ?? s;                                    // one name, or the same back
 const atEs = t => (/^1(:|\s|$)/.test(t) ? 'la ' : 'las ') + t;                                          // "7 AM": las 7 AM
 const toEs = s => s.startsWith('el ') ? 'al ' + s.slice(3) : 'a ' + s;
-const WHOES = { him: 'él', her: 'ella', They: 'Esa persona', them: 'la pareja', 'your dama': 'tu dama', 'your chambelán': 'tu chambelán', 'this shopper': 'esta persona', 'the clerk': 'quien atiende' }, whoEs = n => Object.hasOwn(WHOES, n) ? WHOES[n] : n, bothEs = n => n.replace(/ and (?!.* and )/, ' y ');
+const WHOES = { him: 'él', her: 'ella', They: 'Esa persona', them: 'la pareja', 'your dama': 'tu dama', 'your chambelán': 'tu chambelán', 'this shopper': 'esta persona', 'the clerk': 'quien atiende', 'the waiter': 'el mesero' }, whoEs = n => Object.hasOwn(WHOES, n) ? WHOES[n] : n, bothEs = n => n.replace(/ and (?!.* and )/, ' y ');
 const COLORES = {      // one, one (feminine), several, several (feminine). The rest never change
   black: 'negro negra negros negras', white: 'blanco blanca blancos blancas', red: 'rojo roja rojos rojas', gold: 'dorado dorada dorados doradas', silver: 'plateado plateada plateados plateadas', purple: 'morado morada morados moradas', blue: 'azul azul azules azules', green: 'verde verde verdes verdes', gray: 'gris gris grises grises',
 };
@@ -1115,6 +1132,8 @@ const SHAPES = [
   [/^(.+) walked in$/, (m, n) => n + ' entró'], [/^(.+) left$/, (m, n) => whoEs(n) + ' se fue'], [/^(.+) left you hanging$/, (m, n) => n + ' te dejó con la mano arriba'], [/^Your hand is up\. Waiting for (.+)$/, (m, n) => 'Tienes la mano arriba. Esperando a ' + n], [/^(.+) wants a high five$/, (m, n) => n + ' quiere chocarla contigo'], [/^(.+) squeezed in$/, (m, n) => n + ' se metió contigo'],
   [/^(.+) is up in a balloon\. Take the next one$/, (m, n) => n + ' anda en un globo. Súbete al siguiente'], [/^(.+) is on (the .+)$/, (m, n, r) => n + ' está en ' + wordEs(r)], [/^Can't get to (.+) right now$/, (m, n) => 'No se puede llegar con ' + whoEs(n) + ' en este momento'], [/^(.+) is already helping them$/, (m, n) => n + ' ya los está ayudando'], [/^(.+) is helping$/, (m, n) => n + ' está ayudando'],
   [/^Stop by (.+) and they can hop on$/, (m, n) => 'Párate junto a ' + n + ' para que se suba'], [/^(.+) is polishing the floors\. Walk up to hop on$/, (m, n) => n + ' está puliendo los pisos. Acércate para subirte'], [/^Hold on\. (.+) is driving$/, (m, n) => 'Agárrate. ' + n + ' va manejando'], [/^Morning\. You polished ([\d,]+) square feet$/, (m, n) => 'Buenos días. Puliste ' + n + ' pies cuadrados'], [/^(.+), (upper|lower) level: done\.$/, (m, z, l) => wordEs(z) + (l === 'upper' ? ', planta alta' : ', planta baja') + ': listo.'],
+  // New Year's Eve
+  [/^Clink glasses with (.+)$/, (m, n) => 'Brinda con ' + whoEs(n)], [/^midnight in (\d+) (s|min)$/, (m, n, u) => 'medianoche en ' + n + ' ' + u], [/^Your glass is up\. Waiting for (.+)$/, (m, n) => 'Tienes la copa en alto. Esperando a ' + n], [/^(.+) wants to clink glasses$/, (m, n) => n + ' quiere brindar contigo'], [/^Cheers, (.+)!$/, (m, n) => '¡Salud, ' + n + '!'], [/^It’s midnight in El Paso for real\. Welcome to (\d+)$/, (m, y) => 'Es medianoche de verdad en El Paso. Bienvenidos al ' + y],
   // food
   [/^Share a (bite|sip) with (.+)$/, (m, b, n) => 'Comparte ' + BOCADOS[b] + ' con ' + whoEs(n)], [/^You hold it out for (.+)$/, (m, n) => 'Se lo ofreces a ' + n], [/^Take a (bite|sip) from (.+)$/, (m, b, n) => 'Acepta ' + BOCADOS[b] + ' de ' + n], [/^(.+) wants to share(?:: (.+))?$/, (m, n, f) => n + ' te quiere compartir' + (f ? ': ' + lowEs(wordEs(f)) : '')], [/^(.+) is too far away$/, (m, n) => n + ' está muy lejos'], [/^(.+) didn’t take it$/, (m, n) => n + ' no lo tomó'],
   [/^(.+) took a (bite|sip)$/, (m, n, b) => n + ' tomó ' + BOCADOS[b]], [/^You had a (bite|sip) of (.+)’s (.+)$/, (m, b, n, f) => 'Probaste lo de ' + n + ': ' + lowEs(wordEs(f))], [/^(\d+) ounces\. (.+?)(, with chile)?$/, (m, n, l, c) => n + ' onzas. ' + l + (c ? ', con chile' : '')], [/^(\$[\d.]+) worth of candy$/, (m, p) => p + ' de dulces'],

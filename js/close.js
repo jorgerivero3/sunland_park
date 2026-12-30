@@ -36,7 +36,7 @@ function stepGates(dt, snap) {
   if (started && !PL.car) B.push({ x: PL.x, z: PL.z, lv: PL.lv, zn: within(PL), me: 1 }); if (LIVE.others) for (const o of LIVE.others.values()) if (o.pose !== 2) B.push({ x: o.x, z: o.z, lv: o.lv, zn: within(o) });
   for (const s of people.p) if (s && !s.off && !snap && s.zn && CLOSE.zones.has(s.zn) && inSight(s.x, s.z, s.lv)) B.push(s);
   for (const g of GATES) {
-    const late = h >= g.down || h < g.up; let want = late ? 1 : 0; if (late && !g.sill) for (const b of B) if (b.zn === g.n || (!g.shut && inWay(g, b))) { want = 0; if (b.me && b.zn === g.n && !snap) { const k = Math.floor((Date.now() + DAY.off) / 1440000); if (CLOSE.told.in !== k) { CLOSE.told.in = k; toast(g.as + (g.ghost ? ' is closed. The doors stay open until you leave' : ' is closed. The gate stays up until you leave')); } } break; }      // nobody gets locked in
+    const late = h >= g.down || h < g.up; let want = late ? 1 : 0; if (late && !g.sill) for (const b of B) if (b.zn === g.n || (!g.shut && inWay(g, b))) { want = 0; if (b.me && b.zn === g.n && !snap) { const k = Math.floor(mallNow() / 1440000); if (CLOSE.told.in !== k) { CLOSE.told.in = k; toast(g.as + (g.ghost ? ' is closed. The doors stay open until you leave' : ' is closed. The gate stays up until you leave')); } } break; }      // nobody gets locked in
     const k0 = g.k; if (snap) g.k = want; else if (g.k !== want) g.k = want ? Math.min(1, g.k + dt * (g.k > .9 ? .3 : .52)) : Math.max(0, g.k - dt * .5);
     if (!g.sill) latch(g, want === 1 && g.k > .22); if (g.k === k0 && !snap) continue; if (g.ghost) continue; moved = true;
     const y = g.lv * H1 + g.y1, H = (g.y1 - g.y0) * g.k, i = g.i * 6; for (const q of [1, 2, 4]) P.array[(i + q) * 3 + 1] = y - H; for (const q of [0, 3, 5]) U.array[(i + q) * 2 + 1] = H;
@@ -63,7 +63,7 @@ Object.assign(People.prototype, {
   },
   shift(p) { const h = DAY.h, q = p.q; if (p.amc) return true; if (p.look === 'play' || p.look === 'dance' || p.well) return h > 8.6 + q * 2 && h < SHUTS - .55 + q * .5; if (p.look === 'train') return trainOpen(); return LIT.shut.value < .16 + .7 * q; },      // staff go with the lights
   crowd(dt, snap) {
-    const h = DAY.h, want = curve(FOLKS.halls, h), open = hush(), big = bigOpen(); CLOSE.folks = want; let n = snap ? 999 : 2;
+    const h = DAY.h, want = nyeCrowd(curve(FOLKS.halls, h), h), open = hush(), big = bigOpen(); CLOSE.folks = want; let n = snap ? 999 : 2;
     this.p.forEach((s, i) => {
       if (!s) return; const here = s.rank < want; if (s.off) { if (here && n > 0) { n--; this.place(s, snap); } return; } if (snap && !here) { this.gone(s, i); return; }
       if (s.toy && n > 0 && !!s.there !== TOYON.on && !s.riding && !inSight(s.x, s.z, s.lv) && this.place(s)) { n--; return; }
@@ -87,7 +87,7 @@ function stepLots(dt, snap) {
 // ---- once a frame ------------------------------------------------------------------------------------------------------------------------------------
 function chime() { [[784, 0], [659, .42], [523, .84]].forEach(([f, t]) => setTimeout(() => { Sound.ping(f, 1.5, .05); Sound.ping(f * 2, .9, .012); }, t * 1000)); }
 function intro() {                          // the title page tells you what time you are walking in at
-  const h = DAY.h, t = 'El Paso, late August 2003. It’s ' + clockText(h, 5) + (storesOpen() ? ' and the stores close at ' + SHUTS % 12 + '.' : '. The stores open again at ' + OPENS + ', but the halls and the movies never close.') + ' A day here lasts 24 minutes.'; if (t !== intro.t) $('intro').textContent = intro.t = t;
+  const h = DAY.h, t = (partyOn() ? 'El Paso, New Year’s Eve 2003. ' : 'El Paso, late August 2003. ') + 'It’s ' + clockText(h, 5) + (storesOpen() ? ' and the stores close at ' + SHUTS % 12 + '.' : '. The stores open again at ' + OPENS + ', but the halls and the movies never close.') + (partyOn() ? ' The ball drops in Center court at midnight.' : '') + ' A day here lasts 24 minutes.'; if (t !== intro.t) $('intro').textContent = intro.t = t;
 }
 function stepClose(dt) {
   if (!started) intro();
