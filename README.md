@@ -42,6 +42,12 @@ Walk into any open store and the button at the bottom offers something that fits
 
 What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
 
+## Photo booths
+
+Two photo booths stand against the brick wall on the upper level, between Dillard's court and the food court. One takes color pictures and one black and white. Get in, change your pose before each flash, and keep the strip of four. A friend can squeeze in beside you and is in the pictures too. They never close. That there were booths here is remembered; how many, how they looked and exactly where along the wall they stood are guesses.
+
+It is all in `js/booths.js` (where they stand in `BOOTH`, the poses in `BPOSE`).
+
 ## A quince
 
 Moda Allettante has six quince dresses, tiaras, and a choice of who walks with you: the chambelán de honor, or two or four couples of chambelanes and damas as well. The tuxes take their vests and ties, and the damas their gowns, from the color of the dress. The court waits outside the store and then follows wherever you go inside the mall: in pairs through the halls, one behind the other on an escalator, beside the door of a small store, around you when you sit down. Outdoors, in a car or on the train you go alone, and they join you when you are back. Take the dress off under "Change your look" and they wave goodbye.
@@ -105,6 +111,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/arcadia.js`: the three arcade games
 - `js/play.js`: the RC car, hoops, toy dog, puppies, bubbles and what the department stores leave plugged in
 - `js/tunes.js`: the records, ringtones and music boxes
+- `js/booths.js`: the photo booths by the food court, and the strips they print
 - `js/polish.js`: the floor machines, riding along on one, and the shine they leave
 - `js/walkers.js`: the morning walkers, waving, small talk and high fives
 - `js/stroll.js`: walking across the mall with somebody
