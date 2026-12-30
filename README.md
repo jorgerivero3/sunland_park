@@ -13,7 +13,7 @@ Then go to http://localhost:8000. There is no build step. The page loads three.j
 
 Pick a name and a look and walk in: everyone in the same mall sees each other. A look is a body shape (masc, androgynous or femme), hair, skin and a shirt, and any hair goes with any shape. It can be changed any time from the menu. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
 
-People can do a few things together: go for a walk across the mall, high five (both have to raise a hand), hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group. The menu says what each person is up to, and tapping a name takes you to them.
+People can do a few things together: go for a walk across the mall, high five (both have to raise a hand), share a bite of food, hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group. The menu says what each person is up to, and tapping a name takes you to them.
 
 The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored, apart from corrections they choose to send (below). Names are checked on the server. The one thing it keeps about play is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
 
@@ -39,6 +39,7 @@ Walk into any open store and the button at the bottom offers something that fits
 - Food: order at the counter, then tap it (or press F) to eat it, walking or sitting down.
 - Close up: perfume, candles, records, ringtones, music boxes, books, snow globes, watches, engraving, nails, trading cards, painting, portraits, an eye test.
 - Ooh La La, the Mexican candy store: eight kinds of candy to eat, a bag to fill from the bins with chile on top, a mazapán to unwrap without breaking it, and a piñata.
+- Share it: with food in your hand, the second button (T on a keyboard) offers a bite to whoever is in front of you. Another player sees it held out and takes the bite with their own button; clerks, shoppers, the regulars, the couple and a quince court answer for themselves. Each bite comes off your food. It is all in `js/share.js` (what they say in `YUM`).
 - To play: three small arcade games at Tilt and on the demo stands, an RC car, hoops, a wind-up dog, puppies, bubbles. The department stores have beds, treadmills, a refrigerator, a riding mower and a drill to try.
 
 What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
