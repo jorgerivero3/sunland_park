@@ -39,6 +39,8 @@ export class Mall {
     else if (m.t === 'c' && whole(m.c, SHIRTS) && whole(m.l, LOOKS) && this.now() - (p.changed || 0) > 300) { p.changed = p.stir = this.now(); p.c = m.c; p.k = m.l; p.g = int(m.g, GEARS); this.tell(c.r, { t: 'c', p: card(p) }, p); c.r.roster = true; }      // another shirt or another look
     else if (m.t === 'f' && typeof m.to === 'string' && m.to !== p.id && r_near(p, c.r.players.get(m.to)) && this.now() - (p.fived || 0) > 400) {      // a hand up for a high five
       p.fived = p.stir = this.now(); this.tell(c.r, { t: 'f', id: p.id, to: m.to }, p); if (c.r.peers.size) this.link.send(c.r.name, { f: this.me, t: 'f', id: p.id, to: m.to }); }
+    else if (m.t === 'b' && whole(m.y, 3) && typeof m.to === 'string' && m.to !== p.id && (m.y === 2 ? c.r.players.has(m.to) : r_near(p, c.r.players.get(m.to))) && (m.y || this.now() - (p.bit || 0) > 400)) {      // food held out to somebody (0), a bite taken from them (1), or taken back (2)
+      p.stir = this.now(); if (!m.y) p.bit = p.stir; const d = { t: 'b', id: p.id, to: m.to, y: m.y }; this.tell(c.r, d, p); if (c.r.peers.size) this.link.send(c.r.name, { ...d, f: this.me }); }
     else if (m.t === 'd' && whole(m.w, WELLS) && whole(m.k, 256) && this.now() - (p.gave || 0) > 350) {      // a coin into a donation stand: which stand, and how it was let go
       p.gave = p.stir = this.now(); const d = { t: 'd', id: p.id, w: m.w, k: m.k }; this.tell(c.r, d, p); if (c.r.peers.size) this.link.send(c.r.name, { ...d, f: this.me }); }
   }
@@ -84,6 +86,7 @@ export class Mall {
     if (m.t === 'm') { for (const [id, ...s] of m.p) { const p = r.players.get(id); if (p && p.f === m.f) { p.s = s; p.dirty = true; this.follow(r, p); } } }
     else if (m.t === 'v') { if (r.players.get(m.id)?.f === m.f) this.tell(r, { t: 'v', id: m.id }); }
     else if (m.t === 'f') { if (r.players.get(m.id)?.f === m.f) this.tell(r, { t: 'f', id: m.id, to: m.to }); }
+    else if (m.t === 'b') { if (r.players.get(m.id)?.f === m.f) this.tell(r, { t: 'b', id: m.id, to: m.to, y: m.y }); }
     else if (m.t === 'd') { if (r.players.get(m.id)?.f === m.f) this.tell(r, { t: 'd', id: m.id, w: m.w, k: m.k }); }
     else if (m.t === 'r') {
       const seen = new Set(); for (const [id, n, c, k, s, at, g = 0] of m.p) {
