@@ -99,6 +99,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/massage.js`: the massage chairs in front of The Greenery: sit down, put in a dollar
 - `js/sears.js`: the outside of Sears: the glass corners, the long walls and the sign
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
+- `js/lots.js`: the loop road (`RING`), the drive round the building (`INNER`), what joins them (`SPOKES`), the way in from Sunland Park Drive (`ENTRY`), stalls, crossings and curbs. The lots themselves are `LOTS` in `js/plan.js`; crossings place themselves in front of each set of doors
 - `js/across.js`: Mesa Hills Drive up close, with traffic that stops for people, and the Toys R Us building and lot across it
 - `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
