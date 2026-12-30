@@ -82,7 +82,7 @@ function cineInit() {
     const a = r.F.P(r.w / 2 - r.half, .02), b = r.F.P(r.w / 2 + r.half, .02), e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute([a[0], H1, a[1], b[0], H1, b[1], b[0], H1 + 2.5, b[1], a[0], H1, a[1], b[0], H1 + 2.5, b[1], a[0], H1 + 2.5, a[1]], 3)); r.plug = new THREE.Mesh(e, new THREE.MeshBasicMaterial({ color: '#0b0709', side: THREE.DoubleSide })); r.plug.matrixAutoUpdate = false; scene.add(r.plug); }
 }
 function cineFrame(r) {                        // draw the picture, and read its color from a tiny copy
-  const f = FILMS[r.i], t = filmClock(r.i), g = r.cx; g.setTransform(r.res, 0, 0, r.res, 0, 0); if (shortOn(r)) { shortCard(g); g.setTransform(1, 0, 0, 1, 0, 0); r.tex.needsUpdate = true; r.want = [.3, .29, .28]; return; } drawFilm(g, f, t); g.setTransform(1, 0, 0, 1, 0, 0); r.tex.needsUpdate = true;
+  const f = FILMS[r.i], t = filmClock(r.i), g = r.cx; g.setTransform(r.res, 0, 0, r.res, 0, 0); if (shortOn(r)) { if (r.dark) return; r.dark = 1; shortCard(g); g.setTransform(1, 0, 0, 1, 0, 0); r.tex.needsUpdate = true; r.want = [.3, .29, .28]; return; } r.dark = 0; drawFilm(g, f, t); g.setTransform(1, 0, 0, 1, 0, 0); r.tex.needsUpdate = true;
   if ((r.n = (r.n || 0) + 1) % 3 === 1) { const q = CINEMA.g; q.setTransform(32 / MW, 0, 0, 14 / MH, 0, 0); drawFilm(q, f, t, 0); q.setTransform(1, 0, 0, 1, 0, 0); const d = q.getImageData(0, 0, 32, 14).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += (d[i + k] / 255) ** 2.2; const n = d.length / 4; r.want = s.map(v => v / n * 1.6 + .02); }
 }
 function stepCine(dt) {
