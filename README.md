@@ -45,7 +45,7 @@ What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a 
 
 ## Photo booths
 
-Two photo booths stand against the brick wall on the upper level, between Dillard's court and the food court. One takes color pictures and one black and white. Get in, change your pose before each flash, and keep the strip of four. A friend can squeeze in beside you and is in the pictures too. They never close. That there were booths here is remembered; how many, how they looked and exactly where along the wall they stood are guesses.
+Two photo booths stand on the upper level under the Food court sign, right in front of the railing round the opening between Dillard's court and the food court. One takes color pictures and one black and white. Get in, change your pose before each flash, and keep the strip of four. A friend can squeeze in beside you and is in the pictures too. They never close. The spot is remembered; how many there were and how they looked are guesses.
 
 It is all in `js/booths.js` (where they stand in `BOOTH`, the poses in `BPOSE`).
 

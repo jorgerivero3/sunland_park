@@ -1,8 +1,8 @@
-// Photo booths on the upper level, against the brick wall on the way from Dillard's court to the food court. They are remembered there;
-// how many there were, how they looked and exactly where along the wall they stood are guesses.
+// Photo booths on the upper level, right in front of the railing round the opening between Dillard's court and the food court, as remembered.
+// How many there were and how they looked are guesses. They stand with their backs to the railing.
 // Sit down, pick a pose before each flash, and a strip of four drops into the slot. A friend can squeeze in beside you.
-const BOOTH = { L: 1.9, D: .95, H: 2.08, seat: 1.36, all: [[-17.6, 'Color', '#23508e', '#f0b429', '#d9772b', '#8a3f17'], [-20.1, 'Black and white', '#a8262a', '#fff2dc', '#7d838a', '#3c4147']].map(([z, n, c, c2, cloth, fold], i) => ({ i, n, c, c2, cloth, fold, bw: i === 1, F: Frame(5.06 + .95, z, -1, 0), k: 0 })), me: null, set: null };      // u runs away from the machine toward the seat, d from the hall to the wall
-const boothSpot = (b, d = .475) => b.F.P(BOOTH.seat, d), boothDoor = b => b.F.P(1.2, -.62);
+const BOOTH = { L: 1.9, D: .95, H: 2.08, seat: 1.36, all: [[15.15, 'Color', '#23508e', '#f0b429', '#d9772b', '#8a3f17'], [12.75, 'Black and white', '#a8262a', '#fff2dc', '#7d838a', '#3c4147']].map(([x, n, c, c2, cloth, fold], i) => ({ i, n, c, c2, cloth, fold, bw: i === 1, F: Frame(x, -34.35, 0, 1), k: 0 })), me: null, set: null };      // u runs away from the machine toward the seat, d from the hall to the wall
+const boothSpot = (b, d = .475) => b.F.P(BOOTH.seat, d), boothDoor = b => b.F.P(1.2, -.62), boothYaw = b => facing(-b.F.ux, -b.F.uz);      // the way you face on the stool
 const BSHEET = { x: 0, y: 0, h: 0 };            // the booths' own sheet of signs: the mall's is full
 function boothCell(w, h, draw) {
   const S = BSHEET; if (!S.c) [S.c, S.g] = canvas(1024, 1024); if (S.x + w > 1024) { S.x = 0; S.y += S.h; S.h = 0; } const { x, y, g } = S; if (y + h > 1024) console.warn('booth sheet full'); S.x += w; S.h = Math.max(S.h, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); draw(g, w, h); g.restore();
@@ -30,6 +30,8 @@ function photoBooths() {
     panel(F, .17, .37, y + .56, y + .8, -.006, steel); panel(F, .2, .34, y + .59, y + .77, -.012, dark); panel(F, M - .012, M + .012, y + .08, y + 1.86, -.005, c2); panel(F, 0, L, y + 1.9, y + 1.95, -.005, c2); side(F, L + .005, y + 1.9, y + 1.95, 0, D, c2);
     // the end you see from Dillard's court
     glow = 1.08; side(F, L + .006, y + .92, y + 1.72, .1, D - .1, '#ffffff', 'booth', few.uv, 1); glow = 0;
+    // the back, seen across the opening from the food court
+    { const B = Frame(...F.P(L, D), -F.nx, -F.nz); glow = 1.05; panel(B, .3, L - .3, y + 1.3, y + 1.3 + (L - .6) * 88 / 512, -.006, '#ffffff', 'booth', sg.uv, 1); glow = 0; panel(B, 0, L, y + 1.9, y + 1.95, -.005, c2); }
     // inside: a stool, dark glass between two lights
     { const [x, z] = boothSpot(b); cyl(x, z, y + .08, y + .4, .05, .05, 8, steel, { cap: false }); cyl(x, z, y + .4, y + .47, .19, .19, 16, dark); }
     side(F, L - .046, y + .08, y + H - .22, .01, D - .04, b.cloth, 'flat', undefined, .8); panel(F, M, L - .04, y + .08, y + H - .22, D - .046, b.cloth, 'flat', undefined, .75);
@@ -40,17 +42,17 @@ function photoBooths() {
 function boothCurtains() {                      // half drawn, and shut while somebody is inside
   const n = 26, W = BOOTH.L - .04 - .66, h = 1.08; for (const b of BOOTH.all) {
     const p = [], c = [], ix = [], a = new THREE.Color(b.cloth), f = new THREE.Color(b.fold); for (let i = 0; i <= n; i++) for (const v of [0, 1]) { p.push(i / n * W, v * h, 0); const q = i % 2 ? a : f; c.push(q.r, q.g, q.b); if (i < n) { const o = i * 2 + v; if (!v) ix.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); const m = b.m = new THREE.Mesh(g, worldMat({ side: THREE.DoubleSide })), o = b.F.P(BOOTH.L - .05, .05); m.position.set(o[0], H1 + .76, o[1]); m.rotation.y = -Math.PI / 2; m.userData.where = 'in'; m.frustumCulled = false; b.k = -1; scene.add(m);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); const m = b.m = new THREE.Mesh(g, worldMat({ side: THREE.DoubleSide })), o = b.F.P(BOOTH.L - .05, .05); m.position.set(o[0], H1 + .76, o[1]); m.rotation.y = Math.atan2(b.F.uz, -b.F.ux); m.userData.where = 'in'; m.frustumCulled = false; b.k = -1; scene.add(m);
   }
 }
-const inBooth = b => { const [x, z] = boothSpot(b); return [...LIVE.others.values()].filter(o => o.lv === 1 && o.pose === 1 && Math.abs(o.z - z) < .5 && Math.abs(o.x - x) < .6); };
+const inBooth = b => { const [x, z] = boothSpot(b), F = b.F; return [...LIVE.others.values()].filter(o => o.lv === 1 && o.pose === 1 && Math.abs((o.x - x) * F.ux + (o.z - z) * F.uz) < .5 && Math.abs((o.x - x) * F.nx + (o.z - z) * F.nz) < .6); };
 function stepBooths(dt) {
   for (const b of BOOTH.all) { if (!b.m) continue; const to = BOOTH.me === b || inBooth(b).length ? 1 : .36, k = b.k < 0 ? to : b.k + (to - b.k) * Math.min(1, dt * 6); if (Math.abs(k - b.k) < .0005) continue; b.k = k; const p = b.m.geometry.attributes.position, n = p.count / 2 - 1, W = BOOTH.L - .04 - .66; for (let i = 0; i <= n; i++) for (const v of [0, 1]) { const q = i * 2 + v; p.setX(q, i / n * W * k); p.setZ(q, (i % 2 ? 1 : -1) * (.034 - .02 * k)); } p.needsUpdate = true; b.m.geometry.computeVertexNormals(); }
 }
 const boothNear = () => PL.lv !== 1 ? null : BOOTH.all.find(b => { const [u, d] = inFrame(b.F); return u > -.2 && u < BOOTH.L + .25 && d > -1.5 && d < .1; });
 function enterBooth(b) {
   if (inBooth(b).length > 1) { toast('It’s full. Try the other one'); return; } const [x, z] = boothDoor(b), back = [x, z], [sx, sz] = boothSpot(b);
-  stepTo(x, z, facing(sx - x, sz - z), -.05, () => { if (inBooth(b).length > 1) { toast('It’s full. Try the other one'); return; } Sound.rustle(); PL.back = back; PL.seat = [sx, sz, 1, Math.PI]; PL.x = sx; PL.z = sz; PL.yaw = Math.PI; PL.pitch = -.02; PL.vx = PL.vz = 0; BOOTH.me = b; openBooth(b); });
+  stepTo(x, z, facing(sx - x, sz - z), -.05, () => { if (inBooth(b).length > 1) { toast('It’s full. Try the other one'); return; } Sound.rustle(); PL.back = back; PL.seat = [sx, sz, 1, boothYaw(b)]; PL.x = sx; PL.z = sz; PL.yaw = boothYaw(b); PL.pitch = -.02; PL.vx = PL.vz = 0; BOOTH.me = b; openBooth(b); });
 }
 
 // ---- the pictures -----------------------------------------------------------------------------------------------------------------------------------
@@ -59,7 +61,7 @@ const BPOSE = [['Smile', { a: .12 }], ['Lean in', { a: -.1, r: -.24, x: .05, y: 
 function boothSet(b) {                          // a small room of its own: a curtain, the light of the flash, and whoever is on the stool
   const s = new THREE.Scene(), a = new THREE.Color(b.cloth), f = new THREE.Color(b.fold), g = new THREE.PlaneGeometry(2.6, 2, 104, 1), p = g.attributes.position, c = []; s.background = f; for (let i = 0; i < p.count; i++) { const w = Math.sin(p.getX(i) * 34 + Math.sin(p.getX(i) * 9)) * .5 + .5; p.setZ(i, w * .03); const q = f.clone().lerp(a, .25 + .75 * w); c.push(q.r, q.g, q.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const back = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true })); back.position.set(0, 1.55, -.4); s.add(back);
   const d = new THREE.DirectionalLight('#fff8ee', 2.3); d.position.set(.35, 2.3, 2.6); s.add(new THREE.HemisphereLight('#ffffff', '#c9b3a4', 1.9), d); const who = [0, 1].map(() => { const q = new THREE.Group(), v = new THREE.Group(); q.add(v); s.add(q); return { g: q, fig: new Avatars(v, 1, LIVE.fig.parts), key: '', p: { ...B0 } }; }), rt = new THREE.WebGLRenderTarget(240, 288, { type: THREE.HalfFloatType });
-  rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.x = -1; rt.texture.offset.x = 1; const m = new THREE.Mesh(new THREE.PlaneGeometry(.43, .58), new THREE.MeshBasicMaterial({ map: rt.texture })), [x, z] = b.F.P(.64 + .012, .455); m.position.set(x, H1 + 1.27, z); m.rotation.y = Math.PI; m.name = 'tags'; scene.add(m);
+  rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.x = -1; rt.texture.offset.x = 1; const m = new THREE.Mesh(new THREE.PlaneGeometry(.43, .58), new THREE.MeshBasicMaterial({ map: rt.texture })), [x, z] = b.F.P(.64 + .012, .455); m.position.set(x, H1 + 1.27, z); m.rotation.y = Math.atan2(b.F.ux, b.F.uz); m.name = 'tags'; scene.add(m);
   return { s, who, rt, m, cam: new THREE.PerspectiveCamera(26, .8, .1, 12) };
 }
 function boothFig(w, look, shirt, gear, pose, x, dt) {
@@ -87,7 +89,7 @@ function openBooth(b) {
     pic = el('img', 'strip'); pic.alt = 'Your strip of four pictures'; pic.hidden = true; box.append(pic); const tiles = BPOSE.map(() => el('canvas')); row = tapRow(box, BPOSE.map(([name], i) => [name, tiles[i], () => { pose = i; Sound.rustle(); }]), { cls: 'cards six poses', keep: 1, bare: 1 }); row.setAttribute('aria-label', 'Pose'); row.firstChild.setAttribute('aria-pressed', true); go = mainButton(box, 'Start', start);
     tiles.forEach((c, i) => { pose = i; c.width = c.height = 150; place(1); draw(c.getContext('2d'), 0, 0, 150, 150); }); pose = 0; place(1); render();
   }, { /* half a metre up: the panel aims from standing height, and you are sitting */ at: [...b.F.P(.65, .475)].flatMap((v, i) => i ? [H1 + 1.77, v] : [v]), done: 'Get out', end: () => {
-    DOING.step = null; BOOTH.me = BOOTH.set = null; PL.seat = null; [PL.x, PL.z] = PL.back; PL.yaw = -Math.PI / 2; PL.pitch = 0; Sound.rustle(); scene.remove(S.m); S.m.geometry.dispose(); S.m.material.dispose(); S.rt.dispose();
+    DOING.step = null; BOOTH.me = BOOTH.set = null; PL.seat = null; [PL.x, PL.z] = PL.back; PL.yaw = facing(-b.F.nx, -b.F.nz); PL.pitch = 0; Sound.rustle(); scene.remove(S.m); S.m.geometry.dispose(); S.m.material.dispose(); S.rt.dispose();
     for (const w of S.who) for (const m of [...w.fig.all, ...Object.values(w.fig.more)]) { m.geometry.dispose(); m.material.dispose(); m.dispose(); } S.s.children.forEach(q => { if (q.isMesh) { q.geometry.dispose(); q.material.dispose(); } if (q.isLight) q.dispose(); });
   } });
   DOING.step = dt => {
