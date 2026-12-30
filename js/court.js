@@ -1,5 +1,5 @@
 // The garden court under the food court, from photographs: a sunken stone floor between two single escalators, glass-roofed stands, big white pots.
-{ const skin = (n, k) => { STORES.find(s => s.n === n).skin = k; }; skin('Spencer Gifts', ['#1d1817', '#f0703a', 'brick']); skin("Victoria's Secret", ['#efe5d2', '#17130f', 'frame']); }
+{ const skin = (n, k) => { STORES.find(s => s.n === n).skin = k; }; skin("Victoria's Secret", ['#efe5d2', '#17130f', 'frame']); }
 function brickTexture() {
   const [c, g] = canvas(256, 256); g.fillStyle = '#8f8178'; g.fillRect(0, 0, 256, 256); const H = 256 / 16, W = 256 / 6; for (let r = 0; r < 16; r++) for (let i = -1; i < 7; i++) { g.fillStyle = pick(['#6b3a2c', '#5a3027', '#75432f', '#4c2a25', '#803f2d', '#63392e']); g.fillRect(i * W + (r % 2) * W / 2 + 1, r * H + 1, W - 2.4, H - 2.4); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(i * W + (r % 2) * W / 2 + 1, r * H + H - 4, W - 2.4, 2.4); } return tex(c);
 }
