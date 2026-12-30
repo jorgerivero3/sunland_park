@@ -95,6 +95,11 @@ function rideWith(o, dt) {                    // drawn where the balloon is now,
   const v = o.car - 1000, b = BAL.b[v >> 12].now, x = ((v >> 6 & 63) / 63 * 2 - 1) * BAL.half[0], z = ((v & 63) / 63 * 2 - 1) * BAL.half[1], q = o.bal && o.bal[2] === v >> 12 ? Math.min(1, dt * 7) : 1; o.bal ??= [0, 0, 0]; o.bal[0] += (x - o.bal[0]) * q; o.bal[1] += (z - o.bal[1]) * q; o.bal[2] = v >> 12; o.x = b.x + o.bal[0]; o.y = b.y; o.z = b.z + o.bal[1]; o.sp = 0;
 }
 
+function padNote(mat) {                       // for as long as you stand there. Anything else that has just been said gets its time first
+  const e = $('toast'), now = performance.now(), n = nextUp(), ready = n && !n.left && n.b.c < BAL.stay - 2, s = !n ? 'The balloons fly from ' + hourText(OPENS) + ' to ' + hourText(SHUTS) : ready ? mat ? 'The balloon is almost ready' : 'Step on the mat to board the balloon' : 'The balloon will arrive soon' + (n.left > 3 ? ', about ' + Math.ceil(n.left / 5) * 5 + ' s' : '') + (mat ? '' : '. Wait on the mat');
+  if (e.classList.contains('on') && e.textContent !== BAL.said || e.textContent === s && e.classList.contains('on') && now - BAL.noted < 900) return; BAL.said = s; BAL.noted = now; toast(s);
+}
+
 // ---- once a frame -----------------------------------------------------------------------------------------------------------------------------
 function stepBalloon(dt) {
   if (!BAL.b.length) return; if (!BAL.me && Math.abs((FRESH.lag || 0) - BAL.off) > 1500) BAL.off = FRESH.lag; const t = balTime(), out = PL.lv === 2 || !started;
@@ -105,6 +110,6 @@ function stepBalloon(dt) {
   if (out) BAL.fig.flush(); else if (BAL.shown) { for (let i = 0; i < BAL.n * 3; i++) BAL.fig.hide(i); BAL.fig.flush(); } BAL.shown = out;
   const M = BAL.me; BAL.cool = Math.max(0, BAL.cool - dt);
   if (M) { const b = BAL.b[M.k].now; if (!(DOING.busy && DOING.busy.balloon)) { BAL.me = null; return; } M.t = Math.min(1, M.t + dt / .9); const q = M.t * M.t * (3 - 2 * M.t), X = b.x + M.x, Z = b.z + M.z; PL.lv = 2; PL.x = M.from[0] + (X - M.from[0]) * q; PL.z = M.from[2] + (Z - M.from[2]) * q; PL.y = M.from[1] + (b.y - M.from[1]) * q + Math.sin(q * Math.PI) * .75; if (!b.on && b.down) { stopFun(); toast('Last landing of the day'); } return; }
-  if (!started || PL.lv !== 2 || PL.car || DOING.busy || DOING.on || ME.on || BAL.cool || Math.abs(PL.x - PAD[0] - BMAT[0]) > 1.1 || Math.abs(PL.z - PAD[1] - BMAT[1]) > 1.1) return;
-  const b = BAL.b.map(q => q.now).find(b => b.down && b.on && b.up >= 1 && b.c < BAL.stay - 1.2); if (b) boardBalloon(b);
+  if (!started || PL.lv !== 2 || PL.car || DOING.busy || DOING.on || ME.on || BAL.cool) return; const X = PL.x - PAD[0], Z = PL.z - PAD[1], mat = Math.abs(X - BMAT[0]) < 1.1 && Math.abs(Z - BMAT[1]) < 1.1; if (!mat && (Math.abs(X) > 4.8 || Math.abs(Z) > 5.8)) return;
+  const b = mat && BAL.b.map(q => q.now).find(b => b.down && b.on && b.up >= 1 && b.c < BAL.stay - 1.2); if (b) { boardBalloon(b); return; } padNote(mat);
 }

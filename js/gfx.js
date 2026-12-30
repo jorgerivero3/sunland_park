@@ -247,7 +247,7 @@ function beam(a, b, w, col, f = .95) {      // square bar between two points
   const k = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => [s.x * i + t.x * j, s.y * i + t.y * j, s.z * i + t.z * j]);
   for (let i = 0; i < 4; i++) { const p = k[i], q = k[(i + 1) % 4], P = (e, o) => [e[0] + o[0], e[1] + o[1], e[2] + o[2]]; quad('flat', P(a, p), P(b, p), P(b, q), P(a, q), col, undefined, f * [1, .8, .7, .9][i]); }
 }
-function surface(pts, holes, y, col, mat, f = 1) {      // flat polygon, light sampled on a 4 m mesh of vertices
+function surface(pts, holes, y, col, mat, f = 1, split = mat === 'flat' ? 9 : 0) {      // flat polygon, light sampled on a 4 m mesh of vertices
   const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
   for (const h of holes || []) s.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1]))));
   const g = new THREE.ShapeGeometry(s), p = g.attributes.position.array, ix = g.index.array; col = C(col);
@@ -256,7 +256,7 @@ function surface(pts, holes, y, col, mat, f = 1) {      // flat polygon, light s
     if (n && m > 7) { const i = e.indexOf(m), [q, r, t] = i === 0 ? [a, b, c] : i === 1 ? [b, c, a] : [c, a, b], h = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]; tri(q, h, t, n - 1); tri(h, r, t, n - 1); return; }
     const k = chunk(mat, a[0], a[1]); for (const v of [a, b, c]) vert(k, [v[0], y, v[1]], v[0], v[1], col, f);
   };
-  for (let i = 0; i < ix.length; i += 3) { const q = j => [p[ix[i + j] * 3], p[ix[i + j] * 3 + 1]]; tri(q(0), q(1), q(2), mat === 'flat' ? 9 : 0); }
+  for (let i = 0; i < ix.length; i += 3) { const q = j => [p[ix[i + j] * 3], p[ix[i + j] * 3 + 1]]; tri(q(0), q(1), q(2), split); }
 }
 function buildChunks(scene, MATS) {
   const outs = {};
