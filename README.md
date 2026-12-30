@@ -106,6 +106,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/sears.js`: the outside of Sears: the glass corners, the long walls and the sign
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
 - `js/lots.js`: the loop road (`RING`), the drive round the building (`INNER`), what joins them (`SPOKES`), the way in from Sunland Park Drive (`ENTRY`), stalls, crossings and curbs. The lots themselves are `LOTS` in `js/plan.js`; crossings place themselves in front of each set of doors
+- `js/beyond.js`: the land round the mall closer up: the neighbours' lots (`PADS`), roofs and trees, the apartments, desert plants, dry washes, the corner with the traffic signals, warehouses, the freight train along Doniphan Drive (`HAUL`; type `HAUL.set = 110` in the console to see it standing on the line) and Juárez by day. It draws its own chance, so changing it moves nothing else
 - `js/across.js`: Mesa Hills Drive up close, with traffic that stops for people, and the Toys R Us building and lot across it
 - `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day

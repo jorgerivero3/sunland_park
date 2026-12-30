@@ -101,5 +101,5 @@ function stepNight(dt) {
 function nightlife(scene) {                     // called once everything outside stands
   for (const s of SIGNAGE) signLight(s); for (const D of DOORS) { const p = D.F.P(D.w / 2, D.main ? 5 : 2.6); POOLS.push([p[0], p[1], D.main ? 5.5 : 4, D.main ? 20 : 13, D.main ? .95 : .6, [1, .84, .6]]); }
   { const G = Frame(26, 60.8, -1, 0); for (const u of [2, 5.6, 9.2]) { const p = G.P(u, -4); POOLS.push([p[0], p[1], 4.5, 15, .34, AQUA]); } }
-  BEAMS.fill = scene.children.filter(m => m.userData.where === 'fill'); cityPlan(); LIT.pool.value = poolTexture(); const m = glowPoints(LAMPS); m.userData.where = 'out'; m.name = 'lamps'; scene.add(m); halos(scene); carLights(scene); cityFar(far);
+  BEAMS.fill = scene.children.filter(m => m.userData.where === 'fill'); cityPlan(); LIT.pool.value = poolTexture(); const m = glowPoints(LAMPS); m.userData.where = 'out'; m.name = 'lamps'; scene.add(m); halos(scene); carLights(scene); cityFar(far); ownDice(() => cityByDay(far));
 }
