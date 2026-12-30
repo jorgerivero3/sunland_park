@@ -64,6 +64,10 @@ Claire's has a piercing chair at the front, under the "Free ear piercing" sign. 
 
 It is all in `js/pierce.js` (the studs in `STUDS`, where the chair and the cart stand in `CHAIRAT` and `CARTAT`, what the attendant does, step by step, in `piercing`). Where the chair stood and how everything looked are guesses.
 
+## The main entrance
+
+The front with the horse follows a photo taken from the parking lot in March 2018 (the first picture in [this post](https://southernretail.blogspot.com/2018/05/sunland-park-mall-el-paso-texas.html)): one broad tiled wall with an opening that steps back twice, glass block down its left side, a long canopy over the doors, two cypresses, and red paving across the drive. The right end of the front is outside the picture, the measurements are estimates from its perspective, and nothing found shows the entrance in 2003, so those are guesses, as is water still running behind the horse. The real doorway looks wider than the hall is here, so the outer two bays are glass that doesn't open. The sizes are in `MF` in `js/front.js`.
+
 ## Photo booths
 
 Two photo booths stand on the upper level under the Food court sign, right in front of the railing round the opening between Dillard's court and the food court. One takes color pictures and one black and white. Get in, change your pose before each flash, and keep the strip of four. A friend can squeeze in beside you and is in the pictures too. They never close. The spot is remembered; how many there were and how they looked are guesses.
