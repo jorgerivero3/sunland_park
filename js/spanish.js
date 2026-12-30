@@ -80,6 +80,7 @@ Toys R Us, across the street = Toys R Us, cruzando la calle
 Correct something where I’m standing = Corregir algo del lugar donde estoy
 Floor polisher = Máquina de pulir pisos
 Mall walkers = Caminantes del mall
+Mariachi in the food court = Mariachi en el food court
 out walking now = están caminando ahora
 The couple in matching shirts = La pareja de las camisetas iguales
 The couple = La pareja
@@ -1133,6 +1134,8 @@ const SHAPES = [
   [/^(.+) walked in$/, (m, n) => n + ' entró'], [/^(.+) left$/, (m, n) => whoEs(n) + ' se fue'], [/^(.+) left you hanging$/, (m, n) => n + ' te dejó con la mano arriba'], [/^Your hand is up\. Waiting for (.+)$/, (m, n) => 'Tienes la mano arriba. Esperando a ' + n], [/^(.+) wants a high five$/, (m, n) => n + ' quiere chocarla contigo'], [/^(.+) squeezed in$/, (m, n) => n + ' se metió contigo'],
   [/^(.+) is up in a balloon\. Take the next one$/, (m, n) => n + ' anda en un globo. Súbete al siguiente'], [/^(.+) is on (the .+)$/, (m, n, r) => n + ' está en ' + wordEs(r)], [/^Can't get to (.+) right now$/, (m, n) => 'No se puede llegar con ' + whoEs(n) + ' en este momento'], [/^(.+) is already helping them$/, (m, n) => n + ' ya los está ayudando'], [/^(.+) is helping$/, (m, n) => n + ' está ayudando'],
   [/^Stop by (.+) and they can hop on$/, (m, n) => 'Párate junto a ' + n + ' para que se suba'], [/^(.+) is polishing the floors\. Walk up to hop on$/, (m, n) => n + ' está puliendo los pisos. Acércate para subirte'], [/^Hold on\. (.+) is driving$/, (m, n) => 'Agárrate. ' + n + ' va manejando'], [/^Morning\. You polished ([\d,]+) square feet$/, (m, n) => 'Buenos días. Puliste ' + n + ' pies cuadrados'], [/^(.+), (upper|lower) level: done\.$/, (m, z, l) => wordEs(z) + (l === 'upper' ? ', planta alta' : ', planta baja') + ': listo.'],
+  // the mariachi
+  [/^playing until (\d+ [AP]M)$/, (m, h) => 'toca hasta las ' + h], [/^from (\d+ [AP]M) to (\d+ [AP]M)$/, (m, a, b) => 'de ' + a + ' a ' + b],
   // New Year's Eve
   [/^Clink glasses with (.+)$/, (m, n) => 'Brinda con ' + whoEs(n)], [/^midnight in (\d+) (s|min)$/, (m, n, u) => 'medianoche en ' + n + ' ' + u], [/^Your glass is up\. Waiting for (.+)$/, (m, n) => 'Tienes la copa en alto. Esperando a ' + n], [/^(.+) wants to clink glasses$/, (m, n) => n + ' quiere brindar contigo'], [/^Cheers, (.+)!$/, (m, n) => '¡Salud, ' + n + '!'], [/^It’s midnight in El Paso for real\. Welcome to (\d+)$/, (m, y) => 'Es medianoche de verdad en El Paso. Bienvenidos al ' + y],
   // food
