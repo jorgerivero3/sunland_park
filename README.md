@@ -38,6 +38,7 @@ Walk into any open store and the button at the bottom offers something that fits
 - Clothes, hats, glasses, jewelry, bags, shoes and haircuts: try them on in front of a mirror and wear them out. Everyone else in the mall sees them on you. Take them off again under "Change your look" in the menu.
 - Food: order at the counter, then tap it (or press F) to eat it, walking or sitting down.
 - Close up: perfume, candles, records, ringtones, music boxes, books, snow globes, watches, engraving, nails, trading cards, painting, portraits, an eye test.
+- Ooh La La, the Mexican candy store: eight kinds of candy to eat, a bag to fill from the bins with chile on top, a mazapán to unwrap without breaking it, and a piñata.
 - To play: three small arcade games at Tilt and on the demo stands, an RC car, hoops, a wind-up dog, puppies, bubbles. The department stores have beds, treadmills, a refrigerator, a riding mower and a drill to try.
 
 What a store offers is one line in the `FUN` table in `js/try.js` (`DFUN` for a department). All of it is made up: the records, games, books, cards, scents and menus are original.
@@ -103,6 +104,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/closeup.js`, `js/counter.js`: things looked at closely, and things done at a counter
 - `js/arcadia.js`: the three arcade games
 - `js/play.js`: the RC car, hoops, toy dog, puppies, bubbles and what the department stores leave plugged in
+- `js/dulce.js`: Ooh La La, the Mexican candy store: its candy, how it is laid out, and what you can do there
 - `js/tunes.js`: the records, ringtones and music boxes
 - `js/polish.js`: the floor machines, riding along on one, and the shine they leave
 - `js/walkers.js`: the morning walkers, waving, small talk and high fives

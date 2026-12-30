@@ -109,7 +109,7 @@ function tryDrill() {
 }
 function shoeShine() { if (DOING.busy) return; let t = 0; const hit = [.3, .62, .94, 1.26], rub = [1.7, 1.95, 2.2, 2.45, 2.7]; DOING.busy = { still: 1, act: () => null, move() { PL.vx = PL.vz = 0; PL.pitch += (-1.05 - PL.pitch) * .08; }, step(dt) { const a = t; t += dt; for (const q of hit) if (a < q && t >= q) { Sound.puff(210, 1.2, .07, .3); Sound.puff(2900, 3, .03, .12); } for (const q of rub) if (a < q && t >= q) Sound.puff(1500, .8, .2, .09); if (t > 3.1) { const b = DOING.busy; DOING.busy = null; b.stop(); PL.pitch = -.1; Sound.heels = 1; toast('New heels. Listen to them click'); done('heels'); } }, stop() { } }; toast('While you wait'); }
 // ---- hooking it all up --------------------------------------------------------------------------------------------------------------------------------------------------------------
-function stepPlay(dt) { stepDogs(dt); stepPups(dt); stepBubbles(dt); stepBalls(dt); stepTries(dt); const it = HANDS.it; if (it && it.drill && (!started || !/Tools|Lawn/.test(deptName()))) dropThing(); }
+function stepPlay(dt) { stepDogs(dt); stepPinata(dt); stepPups(dt); stepBubbles(dt); stepBalls(dt); stepTries(dt); const it = HANDS.it; if (it && it.drill && (!started || !/Tools|Lawn/.test(deptName()))) dropThing(); }
 function deptName() { if (PL.lv > 1) return ''; const n = zoneAt(PL.lv, PL.x, PL.z), a = /Penney|Mervyn|Dillard|Sears/.test(n) && ANCHORS.find(q => deptKey(q) === n), d = a && deptAt(a, PL.lv, PL.x, PL.z); return d ? d[0] : ''; }
 const petWord = () => PET.toy && PET.lv === PL.lv && Math.hypot(PET.toy.position.x - PL.x, PET.toy.position.z - PL.z) < 4.5 ? 'Do it again' : 'Wind up the toy dog', near2D = (x, z, r) => Math.hypot(PL.x - x, PL.z - z) < r;
 Object.assign(FUN, {
