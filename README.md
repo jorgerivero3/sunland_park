@@ -23,6 +23,12 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
+## Spanish
+
+English or Español is a switch on the opening screen and in the menu, and the browser remembers it. It changes what the game says to you: buttons, menus, hints and messages. The mall itself stays as it was: signs, store and place names, prices, what people say, movies, book pages and arcade screens.
+
+It is all in `js/spanish.js`. The rest of the game keeps writing English, and the text is swapped as it reaches the page, so a new button or message needs one line in `WORDS`, or in `SHAPES` if it has a name or a number in it. Until it has one it shows in English. In a browser's console, `LANG.missed` lists what came up without a translation.
+
 ## Corrections
 
 Stop in front of a store, or in one, and a small button asks whether it is right. A store whose spot is a guess asks "Was this here?" and a closed shutter asks "What was here?". The map offers the same for any store you pick, and the menu has a button for anything else, wherever you are standing. Nothing in the mall changes by itself.
@@ -124,7 +130,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original, except Screen 1, which has a real short film (`js/short.js`)
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
 - `posters/the-sidewalk-artist.jpg`: the film's own poster, photographed by Jon Birondo, for the cases in the theater and outside it. It belongs to the filmmakers and is used as a friend of theirs
-- `js/short.js`: The Sidewalk Artist (2023), the film on Screen 1, by David Velez and Brandon Rivera. It belongs to them and nothing of it is kept here: it plays in their own Vimeo player laid over the screen, which is the whole wall there. It starts, with sound, when you take a seat there; each person watches their own. An iPhone only allows the sound after a tap on the picture itself
+- `js/short.js`: The Sidewalk Artist (2023), the film on Screen 1, by David Velez and Brandon Rivera. It belongs to them and nothing of it is kept here: it plays in their own Vimeo player laid over the screen, which is the whole wall there. The player is fetched when you come into that theater and starts, with sound, when you take a seat; each person watches their own. Where a browser would only run it silent, as an iPhone may, it waits for a tap on its own play button instead, which brings the sound
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `sounds/coin-bag.mp3`: what a coin lands on in those funnels. Cut from [bag of coins](https://freesound.org/people/abramovichalex/sounds/439221/) by abramovichalex on Freesound, public domain (CC0)
 - `js/cash.js`: the cash machines, which blow up like in a cartoon and pour money all over the floor. Everyone in the mall sees it happen

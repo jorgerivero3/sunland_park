@@ -291,6 +291,13 @@ Stop playing = Deja de jugar
 # your look
 Your look = Tu estilo
 Shape = Figura
+Build = Cuerpo
+Medium = Mediano
+Slim = Delgado
+Athletic = Atlético
+Curvy = Con curvas
+Stocky = Fornido
+Full = Talla grande
 Hair = Pelo
 Hair color = Color de pelo
 Color = Color
@@ -1130,7 +1137,7 @@ const MR = /\bMr\. /g, mrs = s => s.replace(/\u00a0/g, ' ');
 function es(t) {
   const s = t.trim(); if (!s || !/\p{L}{2}/u.test(s)) return t; let r = LANG.dict.get(s); if (r !== undefined) return t.replace(s, () => r); if (s.startsWith('✓ ')) return '✓ ' + es(s.slice(2));
   if (s.includes(' · ')) return s.split(' · ').map(es).join(' · '); const k = s.replace(MR, 'Mr.\u00a0'); for (const [q, f] of SHAPES) { const m = k.match(q); if (m) return mrs(f(...m)); }
-  if (s.endsWith('.') && (r = LANG.dict.get(s.slice(0, -1)))) return r + '.';
+  if (/[^.]\.$/.test(s) && !/[.?!] /.test(k)) { const a = s.slice(0, -1), b = es(a); if (b !== a) return b + '.'; }
   const L = k.split(/([.?!…]”?) (?=[\p{Lu}¿¡“\d])/u); if (L.length > 1) { let o = ''; for (let i = 0; i < L.length; i += 2) { const a = es(mrs(L[i] + (L[i + 1] || ''))); o += i ? ' ' + a.replace(/^\p{Ll}/u, c => c.toUpperCase()) : a; } return o; }
   const C = s.split(', '); if (C.length > 1 && C.every(c => LANG.dict.has(c))) return C.map(c => LANG.dict.get(c)).join(', ');
   LANG.missed.add(s); return t;

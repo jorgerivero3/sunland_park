@@ -55,7 +55,7 @@ function buildBalloon() {
   BAL.fig = new Avatars(scene, BAL.n * 3, LIVE.fig.parts); for (const m of BAL.fig.all) m.userData.where = undefined;
 }
 function dressRiders(k, turn) {               // a pilot who is always the same, and two new passengers each time
-  const r = s => { const v = Math.sin((turn % 9973) * 12.9898 + k * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); }; [0, 1, 2].forEach(j => { const q = j ? n => r(n + j * 10) : n => { const v = Math.sin(k * 41.3 + n * 7.7) * 9631.7; return v - Math.floor(v); }, n = (s, m) => Math.floor(q(s) * m); BAL.fig.hide(k * 3 + j); BAL.fig.wear(k * 3 + j, lookNum({ style: n(1, 3), cut: n(2, 8), dye: n(3, 6), tone: n(4, 8), pant: n(5, 8), tall: n(6, 8) }), j ? n(7, 8) : 7); });
+  const r = s => { const v = Math.sin((turn % 9973) * 12.9898 + k * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); }; [0, 1, 2].forEach(j => { const q = j ? n => r(n + j * 10) : n => { const v = Math.sin(k * 41.3 + n * 7.7) * 9631.7; return v - Math.floor(v); }, n = (s, m) => Math.floor(q(s) * m); BAL.fig.hide(k * 3 + j); BAL.fig.wear(k * 3 + j, lookNum({ style: n(1, 3), cut: n(2, 8), dye: n(3, 6), tone: n(4, 8), pant: n(5, 8), tall: n(6, 8), build: buildOf(q(8)) }), j ? n(7, 8) : 7); });
 }
 function walkIn(path, d) { for (let i = 0; i < path.length - 1; i++) { const [a, b] = [path[i], path[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= L || i === path.length - 2) { const u = Math.min(1, d / L); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1]), d < L]; } d -= L; } }
 function drawRiders(b) {                      // the last two climb out and stroll off, then the next two come and climb in
