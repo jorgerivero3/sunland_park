@@ -15,7 +15,7 @@ Pick a name and a look and walk in: everyone in the same mall sees each other. A
 
 People can do a few things together: go for a walk across the mall, high five (both have to raise a hand), share a bite of food, hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group. The menu says what each person is up to, and tapping a name takes you to them.
 
-The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored, apart from corrections they choose to send (below). Names are checked on the server. The one thing it keeps about play is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
+The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored, apart from corrections they choose to send and the count of visits (both below). Names are checked on the server. The one thing it keeps about play is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
 
 **Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself.
 
@@ -30,6 +30,10 @@ Stop in front of a store, or in one, and a small button asks whether it is right
 Answers are kept in Redis, with the name the player gave and no address. Each browser has one answer per storefront, so sending again replaces it. Previews keep theirs apart from the live site.
 
 To read them, set `NOTES_KEY` (12 characters or more) in the Vercel project's environment variables, redeploy, and open `/notes.html`. Without it answers are still collected, but nobody can read them. On your own computer: `NOTES_KEY=something-long npm run dev`.
+
+## Counting visits
+
+Vercel Web Analytics counts how many people open the mall, and from what country, kind of device and linking site. See it under Analytics in the Vercel project. It uses no cookies. `js/count.js` sends one page view per visit, without the link to a private mall, and does not count a page that refreshed itself for a new version. Names and anything done inside the mall are not sent. Ad blockers can hide some visits. Nothing is counted on your own computer.
 
 ## The doors
 
