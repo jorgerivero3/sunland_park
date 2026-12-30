@@ -80,7 +80,7 @@ Where every ride is comes straight from the clock, like the balloons, so everybo
 
 ## Hot air balloons
 
-Three balloons take turns on one landing spot in the food court lot. Stand on the green mat and the next one takes you along, with whoever else is on it; walk around the basket on the way, and press "Get off here" at any time to float down to the ground below. While you wait on the pad, a message says when the next one comes. From up there you see the roof, and through its skylights the halls below, lit after dark. None of this was at the mall in 2003: it is there so people can see the whole place and the land around it.
+Three balloons take turns on one landing spot in the food court lot. Stand on the green mat and the next one takes you along, with whoever else is on it; walk around the basket on the way, and press "Get off here" at any time to be back on the ground, at the nearest open spot outside. While you wait on the pad, a message says when the next one comes. From up there you see the roof, and through its skylights the halls below, lit after dark. None of this was at the mall in 2003: it is there so people can see the whole place and the land around it.
 
 Where each balloon is comes straight from the clock, like the hour, so everybody sees the same three. The route is `BWAY` in `js/balloon.js`, the landing spot `PAD`, how many and how far apart `BAL`. They fly while the stores are open.
 
