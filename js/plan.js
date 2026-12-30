@@ -179,7 +179,8 @@ Object.assign(STORES.find(s => s.n === 'Chick-fil-A seating'), { build: s => din
 add('AMC Sunland Park 6', 'cinema', 1, Frame(43, 31, 1, 0), 14, 40, { d: 1, mid: 9, in: 9 });
 // The six auditoriums, three each side of the lobby. F: from the doorway toward the screen. drop: how far the floor has sloped down by then
 const CINE = [0, 1, 2, 3, 4, 5].map(i => { const south = i % 2, x0 = 45.1 + (i >> 1) * 12.95, w = 12.6, D = south ? 14.3 : 17.9, F = south ? Frame(x0 + w, 45.25, 0, 1) : Frame(x0, 30.75, 0, -1), n = south ? 7 : 10, sl = south ? .09 : .08, sw = south ? 9.6 : 10.4, pitch = .556, drop = d => sl * Math.max(0, Math.min(n + .8, d - 2.8));
-  return { i, F, w, D, south, half: 1.15, H: south ? 5.9 : 6.2, pitch, drop, rows: Array.from({ length: n }, (_, r) => 3.4 + r), banks: [[1.1, 1.1 + pitch * 8], [w - 1.1 - pitch * 8, w - 1.1]], lamps: south ? [2, 5.6, 9.2] : [2, 5.8, 9.6, 13.4], screen: { w: sw, h: sw * 306 / 640, y: H1 + (south ? .62 : .58), d: D - .3 } }; });
+  const full = i === 0 && { w: w - .24, h: (w - .24) * .6, y: H1 - drop(D) + .5, d: D - .03, full: 1 };      // on Screen 1 the picture is the whole wall, five wide by three high, and the ceiling sits right on top of it
+  return { i, F, w, D, south, half: 1.15, H: full ? full.y + full.h - H1 : south ? 5.9 : 6.2, pitch, drop, rows: Array.from({ length: n }, (_, r) => 3.4 + r), banks: [[1.1, 1.1 + pitch * 8], [w - 1.1 - pitch * 8, w - 1.1]], lamps: south ? [2, 5.6, 9.2] : [2, 5.8, 9.6, 13.4], screen: full || { w: sw, h: sw * 306 / 640, y: H1 + (south ? .62 : .58), d: D - .3 } }; });
 // west wing
 along(1, [-11, 25], [-11, 17], 11.5, [['Kay Jewelers', 'jewel', 8, 1]]);
 along(1, [-23.5, 17], [-41.7, 17], 18, [['Finish Line', 'sport', 10, 1], ["Claire's", 'gifts', 8, 1]]);
