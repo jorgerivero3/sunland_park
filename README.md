@@ -123,6 +123,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/pods.js`: the glass shops hanging over the two big courts, Mr. Hats among them
 - `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original, except Screen 1, which has a real short film (`js/short.js`)
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
+- `posters/the-sidewalk-artist.jpg`: the film's own poster, photographed by Jon Birondo, for the cases in the theater and outside it. It belongs to the filmmakers and is used as a friend of theirs
 - `js/short.js`: The Sidewalk Artist (2023), the film on Screen 1, by David Velez and Brandon Rivera. It belongs to them and nothing of it is kept here: it plays in their own Vimeo player laid over the screen, which is the whole wall there. It starts, with sound, when you take a seat there; each person watches their own. An iPhone only allows the sound after a tap on the picture itself
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `sounds/coin-bag.mp3`: what a coin lands on in those funnels. Cut from [bag of coins](https://freesound.org/people/abramovichalex/sounds/439221/) by abramovichalex on Freesound, public domain (CC0)
