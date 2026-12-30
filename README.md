@@ -121,9 +121,9 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/roof.js`: what hangs in the skylights: glazing bars, lattice, spotlights and the hubs of the tents
 - `js/goods.js`, `js/shops.js`, `js/fit.js`, `js/feature.js`: what every store sells, how it is laid out, and the loader that builds a store when you get near it. The stock, signs and prices are made up
 - `js/pods.js`: the glass shops hanging over the two big courts, Mr. Hats among them
-- `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original
+- `js/movies.js`: the six movies at the AMC, drawn as they play. Stories, characters, titles and posters are original, except Screen 6, which has a real short film (`js/short.js`)
 - `js/cine.js`: the six auditoriums, their seats, the light from the screen and each movie's score
-- `js/short.js`: The Sidewalk Artist (2023), the short on Screen 6, by David Velez and Brandon Rivera. It belongs to them and nothing of it is kept here: it plays in their own Vimeo player laid over the theater's screen. Take a seat there and press the button; each person watches their own. To take it out, set `SHORT.id` to 0
+- `js/short.js`: The Sidewalk Artist (2023), the film on Screen 6, by David Velez and Brandon Rivera. It belongs to them and nothing of it is kept here: it plays in their own Vimeo player laid over the theater's screen. It starts when you take a seat there; each person watches their own
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `sounds/coin-bag.mp3`: what a coin lands on in those funnels. Cut from [bag of coins](https://freesound.org/people/abramovichalex/sounds/439221/) by abramovichalex on Freesound, public domain (CC0)
 - `js/cash.js`: the cash machines, which blow up like in a cartoon and pour money all over the floor. Everyone in the mall sees it happen

@@ -1,10 +1,10 @@
-// The short before the feature on Screen 6: The Sidewalk Artist (2023), by David Velez and Brandon Rivera, about a man who leaves his mark in wet concrete.
-// It is their film. Nothing of it is kept here: it plays in their own Vimeo player, laid over the theater's screen, and only for whoever presses the button.
-// If they take it down or turn embedding off, it stops playing here too. To take it out of the mall, set SHORT.id to 0.
+// What plays on Screen 6: The Sidewalk Artist (2023), by David Velez and Brandon Rivera, about a man who leaves his mark in wet concrete.
+// It is their film. Nothing of it is kept here: it plays in their own Vimeo player, laid over the theater's screen, and only for whoever takes a seat.
+// If they take it down or turn embedding off, it stops playing here too.
 const SHORT = { id: 877473729, i: 5, n: 'The Sidewalk Artist', by: 'David Velez and Brandon Rivera', home: 'https://player.vimeo.com', el: null, seat: null, w: 0, h: 0, t: 0, at: 0 };
-const shortHere = () => !!SHORT.id && !!PL.seat && !!PL.seat.cine && PL.seat.cine.i === SHORT.i, shortOn = r => !!SHORT.el && (!r || r.i === SHORT.i);
-function shortAct() { return !shortHere() ? null : SHORT.el ? ['Stop the short film', stopShort] : ['Watch ' + SHORT.n, playShort]; }
-const shortToo = () => shortHere() ? ['Stand up', () => { stopShort(); PL.seat = null; [PL.x, PL.z] = PL.back; }] : null;
+const shortHere = () => !!PL.seat && !!PL.seat.cine && PL.seat.cine.i === SHORT.i, shortOn = r => !!SHORT.el && (!r || r.i === SHORT.i);
+function shortAct() { return shortHere() && !SHORT.el ? ['Watch it again', playShort] : null; }      // it starts when you sit down
+const shortToo = () => shortHere() && !SHORT.el ? ['Stand up', () => { PL.seat = null; [PL.x, PL.z] = PL.back; }] : null;
 function playShort() {
   if (SHORT.el) return; const f = document.createElement('iframe'), from = SHORT.t > 5 ? '#t=' + Math.floor(SHORT.t) + 's' : ''; f.id = 'short'; f.title = SHORT.n + ', a short film by ' + SHORT.by; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.src = SHORT.home + '/video/' + SHORT.id + '?autoplay=1&dnt=1&playsinline=1' + from; f.style.visibility = 'hidden'; SHORT.el = f; SHORT.seat = PL.seat; SHORT.at = Date.now(); SHORT.w = 0; $('view').after(f); if (document.pointerLockElement) document.exitPointerLock();
