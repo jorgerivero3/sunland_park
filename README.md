@@ -63,10 +63,11 @@ The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
 
 - **Floor polishers.** Ten ride-on machines roll out at about 11:18 PM. The day has dulled the marble; wherever one goes it shines again. Everyone in the same mall sees the same floor, the map shows what is done, and the line under the clock shows how much of the hall is left. One person can do about a sixth of the mall in a night. The shine wears off by noon.
 - **Mall walkers.** Eight regulars come in by the food court at about 4:45 AM, do three laps of the upper west wing and leave at about 8:45. Walk up to them to fall in, steer to change places, hold back to drop out. They talk, they notice what you wear, and they high five after every lap.
+- **The couple in matching shirts.** His says "If lost, return to her", hers says "I'm her". They come in at 6 AM and walk laps together until noon, when they lose each other: she waits by a bench on the upper level and he drifts from store to store on both floors. Ask her where he went, find him and walk him back, or take her along to look for him. Everyone in the same mall sees the same two people, whoever finds him. If nobody helps them, they find each other at closing time, 11 PM.
 - **Walk with.** Pick somebody who is here, or one of the eight regulars, and the two of you walk by yourselves: to the far end of the mall, up or down an escalator, and back on the other floor, for as long as you like. The menu has everybody's picture, live players first; next to somebody there is a button for it too (T on a keyboard). A live player is asked and has 25 seconds to say yes. Whoever says yes leads the way. You see yourselves from a few steps behind, and you can look around. Steer and you take over, and whoever is with you comes along, into stores too. Others can join a walk that is already going. It works at any hour.
 - **Waving.** Shoppers near you turn round, wave back and say something. It works at any hour.
 
-The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`). Walking with somebody is in `js/stroll.js` (what they say in `CHATTER`, and about each store in `PASSING`; `findWay` finds the way).
+The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`). The couple is in `js/pair.js` (their hours in `PAIR`, their shirts in `DUO`, where he wanders off to in `HAUNTS`). Walking with somebody is in `js/stroll.js` (what they say in `CHATTER`, and about each store in `PASSING`; `findWay` finds the way).
 
 ## Day and night
 
@@ -117,6 +118,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/polish.js`: the floor machines, riding along on one, and the shine they leave
 - `js/walkers.js`: the morning walkers, waving, small talk and high fives
 - `js/stroll.js`: walking across the mall with somebody
+- `js/pair.js`: the couple in matching shirts, who lose each other at noon
 - `js/quince.js`: the quince dress's court of chambelanes and damas
 - `js/recall.js`: "Is this right?", the button and the form
 - `notes.html`: the private list of what people sent
