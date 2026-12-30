@@ -70,6 +70,14 @@ The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
 
 The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`). The couple is in `js/pair.js` (their hours in `PAIR`, their shirts in `DUO`, where he wanders off to in `HAUNTS`). Walking with somebody is in `js/stroll.js` (what they say in `CHATTER`, and about each store in `PASSING`; `findWay` finds the way).
 
+## The carnival
+
+A traveling carnival stands in the far half of the food court lot, from 3 PM to 11 PM mall time. You can ride the carousel, the Sizzler, the Dragon coaster, the Pharaoh ship, the Zipper and the Ferris wheel, go down the fun slide, throw darts at balloons for a cowboy hat, and buy a corn dog, cotton candy or a lemonade. Stand by a ride and press the button to get in line; you get on when it stops, and can get off whenever you like.
+
+What is known: Moore's Greater Shows set up in the mall's lot in May 2017 with a carousel, slides, a roller coaster and the Sizzler, and Frazier Shows came in October 2019. The other rides are ones Frazier Shows brought to Cohen Stadium in 2017. Nothing was found from around 2003, so which rides came then, and which side of the mall they stood on, are guesses. To move the hours, change `FAIR.hours` in `js/carnival.js`.
+
+Where every ride is comes straight from the clock, like the balloons, so everybody sees the same turn of the wheel, and a rider travels to the others as one number: the ride and the seat.
+
 ## Hot air balloons
 
 Three balloons take turns on one landing spot in the food court lot. Stand on the green mat and the next one takes you along, with whoever else is on it; walk around the basket on the way, and press "Get off here" at any time to float down to the ground below. From up there the roof of the mall is glass. None of this was at the mall in 2003: it is there so people can see the whole place and the land around it.
@@ -110,6 +118,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
+- `js/carnival.js`: the carnival in the food court lot: rides, stalls, darts, lights and the people there
 - `js/balloon.js`: the hot air balloons over the food court lot, and riding along
 - `js/rooftop.js`: the glass roof you look through from the air, and why ceilings vanish up there
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
