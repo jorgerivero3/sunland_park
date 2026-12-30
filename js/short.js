@@ -1,12 +1,12 @@
 // What plays on Screen 1: The Sidewalk Artist (2023), by David Velez and Brandon Rivera, about a man who leaves his mark in wet concrete.
 // It is their film. Nothing of it is kept here: it plays in their own Vimeo player, laid over the theater's screen, and only for whoever takes a seat.
 // If they take it down or turn embedding off, it stops playing here too.
-const SHORT = { id: 877473729, i: 0, n: 'The Sidewalk Artist', by: 'David Velez and Brandon Rivera', home: 'https://player.vimeo.com', el: null, seat: null, w: 0, h: 0, t: 0, at: 0 };
+const SHORT = { id: 877473729, i: 0, from: 37, n: 'The Sidewalk Artist', by: 'David Velez and Brandon Rivera', home: 'https://player.vimeo.com', el: null, seat: null, w: 0, h: 0, t: 0, at: 0 };      // from: the second of the video where the film itself begins
 const shortHere = () => !!PL.seat && !!PL.seat.cine && PL.seat.cine.i === SHORT.i, shortOn = r => !!SHORT.el && (!r || r.i === SHORT.i);
 function shortAct() { return shortHere() && !SHORT.el ? ['Watch it again', playShort] : null; }      // it starts when you sit down
 const shortToo = () => shortHere() && !SHORT.el ? ['Stand up', () => { PL.seat = null; [PL.x, PL.z] = PL.back; }] : null;
 function playShort() {
-  if (SHORT.el) return; const f = document.createElement('iframe'), from = SHORT.t > 5 ? '#t=' + Math.floor(SHORT.t) + 's' : ''; f.id = 'short'; f.title = SHORT.n + ', a short film by ' + SHORT.by; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  if (SHORT.el) return; const f = document.createElement('iframe'), from = '#t=' + Math.floor(Math.max(SHORT.t, SHORT.from)) + 's'; f.id = 'short'; f.title = SHORT.n + ', a short film by ' + SHORT.by; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.src = SHORT.home + '/video/' + SHORT.id + '?dnt=1&playsinline=1' + from; f.style.visibility = 'hidden'; SHORT.el = f; SHORT.seat = PL.seat; SHORT.at = Date.now(); SHORT.w = 0; $('view').after(f); if (document.pointerLockElement) document.exitPointerLock();
   toast(SHORT.n + ', by ' + SHORT.by);
 }
@@ -16,7 +16,7 @@ addEventListener('message', e => {              // the player says when it is re
   const f = SHORT.el, ask = (method, value) => f.contentWindow && f.contentWindow.postMessage(value === undefined ? { method } : { method, value }, SHORT.home);
   if (d.event === 'ready' && !f.asked) {        // with sound. Asked for this way and not by its autoplay setting, which would rather start silently than not at all
     f.asked = 1; for (const q of ['timeupdate', 'ended']) ask('addEventListener', q); ask('setVolume', 1); ask('setMuted', false); ask('play'); setTimeout(() => { if (SHORT.el === f && !f.runs) toast('Tap play on the picture'); }, 3000);      // iPhones only start sound from a tap on the picture itself
-  } else if (d.event === 'timeupdate' && d.data && d.data.seconds >= 0) { SHORT.t = d.data.seconds; if (!f.runs) { f.runs = 1; ask('getMuted'); } }
+  } else if (d.event === 'timeupdate' && d.data && d.data.seconds >= 0) { SHORT.t = d.data.seconds; if (!f.runs) { f.runs = 1; if (SHORT.t < SHORT.from - 1) ask('setCurrentTime', SHORT.from); ask('getMuted'); } }
   else if (d.method === 'getMuted' && d.value === true) toast('Tap the speaker on the picture for sound'); else if (d.event === 'ended') { SHORT.t = 0; stopShort(); }
 });
 function overQuad(w, h, [a, b, c, d]) {         // the CSS matrix that lays a w by h box over four points, clockwise from the top left
