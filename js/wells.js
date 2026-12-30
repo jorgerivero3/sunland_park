@@ -107,20 +107,19 @@ function atWell(s, dt) {                        // face it, reach over, let go, 
 }
 Object.assign(Sound, {
   tink(g) { this.ping(3150, .1, .03 * g); this.ping(4720, .07, .02 * g); this.puff(5200, 2, .05, .05 * g); },
-  clink(g, size = .0106 * COIN_BIG) {           // a coin landing on the pile of coins in the box: a small coin rings higher than a big one
+  clink(g, size = .0106 * COIN_BIG) {           // a coin landing on the bed of coins in the box: a small coin rings higher than a big one
     const c = this.ctx; if (!c || !this.on) return; const P = this.piles = this.piles || [], n = Math.random() * 3 | 0, s = c.createBufferSource(), a = c.createGain(), r = c.createGain(); s.buffer = P[n] = P[n] || this.pile();
     s.playbackRate.value = (.0106 * COIN_BIG / size) ** .7 * (.97 + Math.random() * .06); a.gain.value = .34 * g; r.gain.value = .3; s.connect(a); a.connect(this.out); a.connect(r); r.connect(this.rev); s.start();
   },
-  pile() {                                      // almost a ka-ching: the coin knocks into the bed, then the whole bed jumps and rings, and the last few slide to a stop
-    const c = this.ctx, R = c.sampleRate, b = c.createBuffer(1, R * 1.3 | 0, R), D = b.getChannelData(0), rnd = (l, h) => l + Math.random() * (h - l);
+  pile(ring = 1.5) {                            // like a bag of coins set down hard: a heavy crunch of a hundred coins at once, a second smaller jostle, and a short settle. A higher ring is a looser bag
+    const c = this.ctx, R = c.sampleRate, b = c.createBuffer(1, R * 1.1 | 0, R), D = b.getChannelData(0), rnd = (l, h) => l + Math.random() * (h - l);
     const hit = (t, f, v, ring) => {            // one coin against another: a click, then the uneven overtones of a flat disc, the high ones gone first
       const i0 = t * R | 0; for (let i = 0, m = R * .002 | 0; i < m && i0 + i < D.length; i++) D[i0 + i] += (Math.random() * 2 - 1) * v * .6 * (1 - i / m) ** 2;
       for (const [k, q] of [[1, .7], [1.68, 1], [2.31, .7], [2.94, .45]]) { const w = 6.2832 * f * k * rnd(.98, 1.02) / R, tau = ring / k ** .7 * R, r = Math.exp(-1 / tau), p = 2 * r * Math.cos(w), r2 = r * r; if (w > 2.8) continue; let y1 = 0, y = Math.sin(w) * r * v * q * .4; for (let i = i0 + 1, e = Math.min(D.length, i0 + tau * 6); i < e; i++) { D[i] += y; const n = p * y - r2 * y1; y1 = y; y = n; } }
     };
-    for (let i = 0; i < 9; i++) hit(rnd(0, .022), rnd(1700, 3000), rnd(.35, .7), rnd(.008, .016));      // ka
-    const at = rnd(.075, .09); for (let i = 0; i < 26; i++) hit(at + .1 * Math.random() ** 2, rnd(2500, 5200), rnd(.25, .6), rnd(.05, .13));      // ching
-    for (let i = 0; i < 24; i++) { const u = Math.random() ** 1.5; hit(at + .08 + .6 * u, rnd(2300, 5000), rnd(.12, .34) * (1 - .75 * u), rnd(.02, .06)); }      // and the ones that slide
-    for (let i = 0, m = R * .09 | 0; i < m; i++) D[i] += Math.sin(6.2832 * 260 * i / R) * Math.exp(-i / (R * .018)) * .5;      // the box itself
+    const clash = (at, n, wide, v) => { for (let i = 0; i < n; i++) { const u = Math.random() ** 1.8; hit(at + wide * u, 1500 * 3 ** Math.random(), v * rnd(.3, 1) * (1 - .6 * u), rnd(.007, .024) * ring); } };      // pennies to quarters, all muffled by their neighbors
+    clash(0, 70, .055, 1); clash(rnd(.12, .14), 45, .08, .62); clash(.22, 22, .38, .2);
+    for (const [at, v] of [[0, 1.3], [.13, .6]]) for (let i = 0, i0 = at * R | 0, m = R * .12 | 0; i < m; i++) D[i0 + i] += Math.sin(6.2832 * (150 * i / R + 1.1 * (1 - Math.exp(-i / (R * .012))))) * Math.exp(-i / (R * .024)) * v * Math.min(1, i / (R * .002));      // the weight of it
     let top = 0; for (const x of D) top = Math.max(top, Math.abs(x)); for (let i = 0; i < D.length; i++) D[i] *= Math.min(1, (D.length - i) / (R * .05)) / top; return b;
   },
   spin(list) {                                  // a thin rolling hiss that swells once a lap, and climbs as the laps get shorter
