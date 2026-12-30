@@ -3,13 +3,12 @@ const STYLES = ['Androgynous', 'Masc', 'Femme'], CUTS = ['Short', 'Buzz cut', 'S
 const TONES = ['#f3d3ba', '#e8b996', '#d49a72', '#c08259', '#a56a45', '#8a5535', '#6b4029', '#573628'], DYES = [['Black', '#181210'], ['Dark brown', '#3a2518'], ['Brown', '#6a4327'], ['Red', '#96431f'], ['Blonde', '#cda05a'], ['Gray', '#a09c95'], ['Blue', '#2f62b8'], ['Pink', '#d0568a']];
 const lookOf = k => ({ style: (k & 3) % 3, cut: k >> 2 & 7, dye: k >> 5 & 7, tone: k >> 8 & 7, pant: k >> 11 & 15, tall: k >> 15 & 7, stud: (k >> 18 & 15) % 15, lobe: k >> 22 & 3, build: (k >> 24 & 7) % 6 }), lookNum = o => o.style | o.cut << 2 | o.dye << 5 | o.tone << 8 | o.pant << 11 | o.tall << 15 | (o.stud || 0) << 18 | (o.lobe || 0) << 22 | (o.build || 0) << 24;      // a look travels as one number
 
-// Dark eyes and a mouth tinted from the skin vanish on deep skin. There the whites of the eyes come forward, with a glint, and the lips and nose catch some light. On lighter skin those parts stay inside the head
+// Everybody has the same eyes, soft whites with a glint, a little brighter where the skin is lighter so they still stand out. A mouth tinted from the skin vanishes on deep skin, so there the lips and nose catch some light
 const FACEKEY = { white: [2, 2, 2], glint: [3, 3, 3], mouth: [4, 4, 4], nose: [5, 5, 5] };      // marks in the head's colors, read by the shader below
 function faceMat(m) {
   poolMat(m); const was = m.onBeforeCompile; m.onBeforeCompile = s => { was(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
 vec3 skin=instanceColor;float mark=color.r,deep=1.-smoothstep(.075,.11,dot(skin,vec3(.3,.59,.11)));
-if(mark>4.5)vColor=skin*(1.+.3*deep);else if(mark>3.5)vColor=mix(skin*vec3(.5,.26,.26),vec3(.25,.08,.064),deep);else if(mark>2.5)vColor=vec3(.8);else if(mark>1.5)vColor=vec3(.46,.4,.34);`)
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nif(mark>1.5&&mark<3.5)transformed.z-=.04*(1.-deep);'); };
+if(mark>4.5)vColor=skin*(1.+.3*deep);else if(mark>3.5)vColor=mix(skin*vec3(.5,.26,.26),vec3(.25,.08,.064),deep);else if(mark>2.5)vColor=vec3(.9);else if(mark>1.5)vColor=mix(vec3(.95,.93,.9),vec3(.46,.4,.34),smoothstep(.6,.03,dot(skin,vec3(.3,.59,.11))));`); };
   m.customProgramCacheKey = () => 'face'; return m;
 }
 
