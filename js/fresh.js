@@ -13,7 +13,7 @@ async function askVersion() {
   FRESH.busy = false;
 }
 function quietNow() {                          // not while you type a name, read the menu, ride or drive, and not in mid-stride. Nobody holds it up for ever
-  const s = (Date.now() - FRESH.since) / 1000; if (!started) return document.activeElement?.id !== 'name' || s > 90; if (s > 180) return true;
+  const s = (Date.now() - FRESH.since) / 1000; if (!started) return document.activeElement?.id !== 'name' || s > 90; if (shortOn() && Date.now() - SHORT.at < 1800000) return false; if (s > 180) return true;
   if (document.getElementById('sheet').classList.contains('on') || PL.car || PL.train === 'ride' || PL.toy || PL.ride || PL.watch || ME.on || DOING.on || DOING.busy || WITH.auto || WITH.lead) return false; return s > 20 || Math.hypot(PL.vx, PL.vz) < .05;
 }
 function freshen() {
