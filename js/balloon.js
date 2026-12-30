@@ -105,7 +105,7 @@ function besideBasket() {
 }
 function padNote(mat) {                       // for as long as you stand there. Anything else that has just been said gets its time first
   const e = $('toast'), now = performance.now(), n = nextUp(), ready = n && !n.left && n.b.c < BAL.stay - 2, s = !n ? 'The balloons fly from ' + hourText(OPENS) + ' to ' + hourText(SHUTS) : ready ? mat ? 'The balloon is almost ready' : 'Step on the mat to board the balloon' : 'The balloon will arrive soon' + (n.left > 3 ? ', about ' + Math.ceil(n.left / 5) * 5 + ' s' : '') + (mat ? '' : '. Wait on the mat');
-  if (e.classList.contains('on') && e.textContent !== BAL.said || e.textContent === s && e.classList.contains('on') && now - BAL.noted < 900) return; BAL.said = s; BAL.noted = now; toast(s);
+  if (e.classList.contains('on') && enText(e) !== BAL.said || enText(e) === s && e.classList.contains('on') && now - BAL.noted < 900) return; BAL.said = s; BAL.noted = now; toast(s);
 }
 
 // ---- once a frame -----------------------------------------------------------------------------------------------------------------------------

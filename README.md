@@ -23,6 +23,12 @@ The server is one Vercel Function, `api/live.js`, that holds a WebSocket per pla
 
 **Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
 
+## Spanish
+
+English or Español is a switch on the opening screen and in the menu, and the browser remembers it. It changes what the game says to you: buttons, menus, hints and messages. The mall itself stays as it was: signs, store and place names, prices, what people say, movies, book pages and arcade screens.
+
+It is all in `js/spanish.js`. The rest of the game keeps writing English, and the text is swapped as it reaches the page, so a new button or message needs one line in `WORDS`, or in `SHAPES` if it has a name or a number in it. Until it has one it shows in English. In a browser's console, `LANG.missed` lists what came up without a translation.
+
 ## Corrections
 
 Stop in front of a store, or in one, and a small button asks whether it is right. A store whose spot is a guess asks "Was this here?" and a closed shutter asks "What was here?". The map offers the same for any store you pick, and the menu has a button for anything else, wherever you are standing. Nothing in the mall changes by itself.
