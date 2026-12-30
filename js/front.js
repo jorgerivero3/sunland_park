@@ -5,14 +5,14 @@ function foodLetters(g, sx = 1, sy = 1, ox = 0, oy = 0) {
   [...t].forEach((ch, i) => { const up = ch !== ch.toLowerCase(); g.font = `700 ${s * (up ? 1.12 : 1)}px ${SERIF}`; g.fillText(ch, x, 124 + [0, -5, 3][i % 3]); g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.strokeText(ch, x, 124 + [0, -5, 3][i % 3]); g.font = `700 ${s}px ${SERIF}`; x += g.measureText(ch).width; });
 }
 function letterTexture() { const [c, g] = canvas(1024, 160); foodLetters(g); const q = tex(c, false, 8); q.wrapS = q.wrapT = THREE.ClampToEdgeWrapping; return q; }
-function foodFront(F, s, e) {               // F faces the doors; u runs from the inner corner (0) to the theater wall (17)
-  const y = H1, T = 15.4, tile = ['#ffffff', 'tile', 4.2], W = '#f6f0e4', R = e - 1.7, edge = (a, b, h, d) => xbox(F, a, b, h - .07, h + .07, d - .07, d + .12, W);
+function foodFront(F, s0, e) {              // F faces the doors; u runs from the inner corner (0) to the theater wall (17). The opening and the letters are centered on the doors
+  const m = (s0 + e) / 2, s = m * 2 - e + 1.8, y = H1, T = 15.4, tile = ['#ffffff', 'tile', 4.2], W = '#f6f0e4', R = e - 1.7, edge = (a, b, h, d) => xbox(F, a, b, h - .07, h + .07, d - .07, d + .12, W);
   xbox(F, -.4, e + .4, y + 6.9, T, -2.8, 0, ...tile); xbox(F, R, e + .4, y - .6, y + 6.9, -2.8, 0, ...tile); edge(-.4, R, y + 6.9, -2.8); xbox(F, -.5, e + .5, T - .02, T + .16, -2.95, .3, W);
   xbox(F, 0, R, y + 5.5, y + 6.9, -1.75, 0, ...tile); xbox(F, -.4, s - 1.9, y - .6, y + 5.5, -1.75, 0, ...tile); edge(s - 1.9, R, y + 5.5, -1.75);
   xbox(F, s - 1.9, R, y + 3.7, y + 5.5, -.85, 0, ...tile); xbox(F, s - 1.9, s - .1, y - .6, y + 3.7, -.85, 0, ...tile); edge(s - .1, R, y + 3.7, -.85);
-  for (const [a, b, d] of [[R, e + .4, -2.9], [-.4, s - 1.9, -1.85], [s - 1.9, s - .1, -.95]]) block(2, F.poly(a, b, d, 0));
-  lvl = 2; glow = 1.3; for (let u = s + 1; u < R; u += 2.4) flat(F, u - .16, u + .16, -.55, -.23, y + 3.69, '#fff2d6'); for (let u = s - .6; u < R; u += 2.8) flat(F, u - .16, u + .16, -1.5, -1.18, y + 5.49, '#fff2d6'); glow = 0;
-  const w = 8.2, h = w * 160 / 1024, a = 2.6, b = y + 7.45; for (let k = 5; k >= 0; k--) { glow = neon = 1; panel(F, a, a + w, b, b + h, -2.86 - (5 - k) * .032, k ? '#0d4a44' : '#2f9a86', 'letters', [0, 0, 1, 0, 1, 1, 0, 1], 1); glow = neon = 0; }
+  for (const [a, b, d] of [[R, e + .4, -2.9], [-.4, s0 - 1.9, -1.85], [s0 - 1.9, s0 - .1, -.95]]) block(2, F.poly(a, b, d, 0)); for (const [a, b, d] of [[s0 - 1.9, s - 1.9, -1.85], [s0 - .1, s - .1, -.95]]) later(2, F.poly(a, b, d, 0));      // the rest once the layout is done, so that nothing else moves
+  lvl = 2; glow = 1.3; for (let u = m - 3.6; u < R; u += 2.4) flat(F, u - .16, u + .16, -.55, -.23, y + 3.69, '#fff2d6'); for (let u = s - .6; u < R; u += 2.8) flat(F, u - .16, u + .16, -1.5, -1.18, y + 5.49, '#fff2d6'); glow = 0;
+  const w = 8.2, h = w * 160 / 1024, a = m - w / 2, b = y + 7.45; for (let k = 5; k >= 0; k--) { glow = neon = 1; panel(F, a, a + w, b, b + h, -2.86 - (5 - k) * .032, k ? '#0d4a44' : '#2f9a86', 'letters', [0, 0, 1, 0, 1, 1, 0, 1], 1); glow = neon = 0; }
   SIGNAGE.push([F, a + w / 2, b + h / 2, w, h, [.3, 1, .8], 1.1, 'food']);
 }
 function waterWall(G, L) {                  // glass cubes lit from behind, water coming down the face of them into a stone basin
