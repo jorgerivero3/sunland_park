@@ -107,12 +107,12 @@ function atWell(s, dt) {                        // face it, reach over, let go, 
 }
 Object.assign(Sound, {
   tink(g) { this.ping(3150, .1, .03 * g); this.ping(4720, .07, .02 * g); this.puff(5200, 2, .05, .05 * g); },
-  bag() {                                       // four takes of a bag of coins being dropped, one every .7 seconds; fetched when you first come near a stand
+  bag() {                                       // a bag of coins being dropped; fetched when you first come near a stand
     if (!this.ctx || this.bags) return; this.bags = {}; fetch('sounds/coin-bag.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => this.ctx.decodeAudioData(b)).then(b => this.bags = { b }).catch(() => setTimeout(() => this.bags = null, 20000));
   },
   clink(g, size = .0106 * COIN_BIG) {           // a coin landing on the bed of coins in the box: a small coin sounds a little higher than a big one
     const c = this.ctx, B = this.bags && this.bags.b; if (!c || !this.on || !B) return; const s = c.createBufferSource(), a = c.createGain(), r = c.createGain(); s.buffer = B;
-    s.playbackRate.value = (.0106 * COIN_BIG / size) ** .3 * (.97 + Math.random() * .06); a.gain.value = .34 * g; r.gain.value = .3; s.connect(a); a.connect(this.out); a.connect(r); r.connect(this.rev); s.start(0, (Math.random() * 4 | 0) * .7, .6);
+    s.playbackRate.value = (.0106 * COIN_BIG / size) ** .3 * (.97 + Math.random() * .06); a.gain.value = .42 * g; r.gain.value = .3; s.connect(a); a.connect(this.out); a.connect(r); r.connect(this.rev); s.start();
   },
   spin(list) {                                  // a thin rolling hiss that swells once a lap, and climbs as the laps get shorter
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, V = this.rolls = this.rolls || []; for (const v of V) if (v.of && !list.some(q => q[2] === v.of)) { v.of = null; v.a.gain.setTargetAtTime(0, t, .03); v.d.gain.setTargetAtTime(0, t, .03); v.free = t + .15; }
