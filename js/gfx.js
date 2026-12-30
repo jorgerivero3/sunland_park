@@ -15,11 +15,17 @@ function blur(a, r) {                  // one box pass each way; call three time
 }
 const paint = (a, pts, v) => fillPoly(pts, i => { a[i] = v; });
 const SKYLIGHTS = [[-46, -13, 7.5, 'x'], [-147.5, -94, 13, 'z'], [-34.5, -14.5, 13, 'z'], [-109.5, -87, 7.5, 'x']];   // ridge skylights: from, to, centre, axis
-const SEARSKY = [-222, -162, 10, 'x'], SEARSUP = [2.1, 3.55];      // the one inside Sears, and how far its eaves and ridge are above the ceiling
+// The glass roofs of Sears, one behind each glass corner, seen from the lot and from inside: the point, which way is in, how long, whether doors are under it.
+// The rooms inside, the sky lights and the roof outside all take their shape from here, so they line up.
+const SEARSTIPS = [[-177, -54, 0, 1, 12, 1], [-234, 3, 1, 0, 72, 0], [-177, 60, 0, -1, 12, 1]], SEARSW = 3.7, SEARSKY = [-230, -162, 3, 'x'];      // half as wide as the rooms are; the middle of the long one
+const searsAt = ([x, z, ix, iz]) => (t, o, y) => [x + ix * t - iz * o, y, z + iz * t + ix * o], searsRidge = t => Math.max(14.8, 19.8 - .1 * t), searsRoof = (t, o) => searsRidge(t) - .45 * Math.abs(o);
+const SEARSROOMS = [rect(-180.7, -173.3, -50, -42.3), rect(-180.7, -173.3, 48.3, 56)];      // the two entrance halls, open from the lower floor to the glass
+const searsPlan = west => [[-152, -29], [-173, -50], [-173.3, -50], [-173.3, -42.3], [-180.7, -42.3], [-180.7, -50], [-181, -50], ...(west ? [[-230.3, -.7], [-162, -.7], [-162, 6.7], [-230.3, 6.7]] : [[-234, 3]]), [-181, 56], [-180.7, 56], [-180.7, 48.3], [-173.3, 48.3], [-173.3, 56], [-173, 56], [-152, 35]];      // the store less those halls, and less the long sky light
 
 // the part of a store that goes dark with it. The first step inside a front is still lit by the hall
 function dimPolys(s) { if (s.p) return [s.p]; if (s.pod) { const n = s.poly.length, c = s.poly.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); return [s.poly.map(p => [c[0] + (p[0] - c[0]) * .84, c[1] + (p[1] - c[1]) * .84])]; } if (s.side && s.cat === 'counter') return [s.F.poly(0, s.w, .9, s.D), s.side.F.poly(0, s.side.w, .9, 3)]; return [s.poly || s.F.poly(0, s.w, .9, s.D)]; }
-const escHole = a => a.n === 'Sears' ? rect(-214, -164, 6, 14) : rect(a.esc[0] - 2, a.esc[0] + 12, a.esc[1] - 3.5, a.esc[1] + 3.5);
+const escHole = a => a.n === 'Sears' ? rect(-214, -164, -1, 7) : rect(a.esc[0] - 2, a.esc[0] + 12, a.esc[1] - 3.5, a.esc[1] + 3.5);
+const upperHoles = a => a.n === 'Sears' ? [escHole(a), ...SEARSROOMS] : [escHole(a)];
 function bakeLight() {
   for (const lv of [0, 1]) {
     for (const [p] of PUB[lv]) paint(LAMP[lv], p, lv ? .62 : .54);
@@ -32,7 +38,7 @@ function bakeLight() {
   const strip = (s, w) => s[3] === 'x' ? rect(s[0], s[1], s[2] - w, s[2] + w) : rect(s[2] - w, s[2] + w, s[0], s[1]);
   for (const s of SKYLIGHTS) paint(SKY[1], strip(s, 4.2), 1);
   paint(SKY[1], oct(CC[0], CC[1], 12), 1.1); paint(SKY[1], oct(DC[0], DC[1], 15), 1.1);
-  for (const c of FOOD.oc) paint(SKY[1], oct(c[0], c[1], FOOD.a - .6), 1.12); paint(SKY[1], rect(SEARSKY[0], SEARSKY[1], 7, 13), .8); paint(SKY[1], oct(SC[0], SC[1], 8.2), 1.1);
+  for (const c of FOOD.oc) paint(SKY[1], oct(c[0], c[1], FOOD.a - .6), 1.12); paint(SKY[1], rect(SEARSKY[0], SEARSKY[1], -.7, 6.7), .8); for (const p of SEARSROOMS) { paint(SKY[1], p, 1); paint(SKY[0], p, .7); } paint(SKY[1], oct(SC[0], SC[1], 8.2), 1.1);
   for (const v of VOIDS) paint(SKY[0], v.p, v.esc ? .55 : .8);
   for (const d of DOORS) paint(SKY[d.lv], d.F.poly(0, d.w, -5, 0), 1.15); for (const a of ANCHORS) paint(SKY[0], escHole(a), .35);
   for (let i = 0; i < 3; i++) { blur(SKY[1], 11); blur(SKY[0], 9); }
