@@ -47,7 +47,7 @@ function hangDoors(q, i) {                  // k: 0 shut, 1 wide open. They swin
 }
 function stepDoors(dt) {
   const near = [], put = (o, vx, vz, r) => { if (o && !o.off && o.lv >= 0 && o.lv < 3) near.push([o.x, o.z, o.lv, vx, vz, r]); };
-  if (started && !PL.car && !aloft()) put(PL, PL.vx, PL.vz, 2.7); if (LIVE.others) for (const o of LIVE.others.values()) if (!o.car) put(o, 0, 0, 2.1); for (const s of people.p) put(s, 0, 0, 1.7); if (PACK.on) for (let s = -3; s <= 3; s += 1.5) { const [x, z] = lapAt(Math.max(0, Math.min(PACK.len, PACK.S + s))); near.push([x, z, 1, 0, 0, 1.7]); }
+  if (started && !PL.car && !aloft()) put(PL, PL.vx, PL.vz, 2.7); if (LIVE.others) for (const o of LIVE.others.values()) if (!o.car) put(o, 0, 0, 2.1); for (const s of people.p) put(s, 0, 0, 1.7); if (PACK.on) for (let s = -3; s <= 3; s += 1.5) { const [x, z] = lapAt(Math.max(0, Math.min(PACK.len, PACK.S + s))); near.push([x, z, 1, 0, 0, 1.7]); } if (NYE.on) for (const w of NYE.pool) if (w && w.walk) put(w, 0, 0, 1.7);
   let moved = false; const cx = cam.position.x, cz = cam.position.z;
   LOCK.sets.forEach((q, i) => {
     const { D, d } = q, F = D.F, [x, z] = F.P(q.u, d), far = Math.hypot(x - cx, z - cz); if (far > 90 && !q.k) return; const shut = d === 0 && D.s && (q.gate || (q.gate = GATES.find(g => g.out && g.F === F) || {})).k > .3;
