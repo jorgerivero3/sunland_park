@@ -60,15 +60,15 @@ function storeIn(s) {
   }
   const sg = !band && textSign(s.n, bg, fg, { font: h % 5 < 2 ? SERIF : SANS, weight: h % 5 === 3 ? 400 : 600, h: 84, size: .74 }), sw = Math.min(w - .5, 6);
   if (!band) glow = .92, panel(F, w / 2 - sw / 2, w / 2 + sw / 2, y + sc2 - sw / sg.a / 2, y + sc2 + sw / sg.a / 2, -.085, '#ffffff', 'sign', sg.uv, 1); glow = 0;
+  if (k.fx === 'cinema') { shop = 0; cinema(s, y, k); planStore(s, { open: 1, bg, fg }); return; }
   // room
   shop = food ? -1 : s.sid || 0; const rh = food ? 3.35 : 3.7, bay = 4;
   { const [m, c] = FLOORS[s.n] || ['floor2', k.fl]; const tl = { fwood: 1.1, ftile: 1.8, fcheck: 1.8, fcarp: 1.6 }[m] || 1.2, q = Math.min(2.6, D / 2); shop = -1; flat(F, s.side ? -.03 : .1, w - .1, -.03, q, y + .012, c, m, tl); shop = food ? -1 : s.sid || 0; flat(F, s.side ? -.03 : .1, w - .1, q, D, y + .012, c, m, tl); } flat(F, .1, w - .1, .3, D, y + rh, k.dark ? (k.fx === 'rest' ? '#c9b08e' : '#75686c') : '#f1ece3', k.dark || food ? 'flat' : 'ceil', k.dark || food ? undefined : 1.22, .86);
   if (k.fx === 'rest') { for (const u of [.12, w - .12]) { side(F, u, y + 1.1, y + rh, .3, D, '#7f9a76'); side(F, u + (u < 1 ? .02 : -.02), y, y + 1.1, .3, D, '#8a5c3f'); } panel(F, .12, w - .12, y + 1.1, y + rh, D, '#7f9a76'); panel(F, .12, w - .12, y, y + 1.1, D - .02, '#8a5c3f'); for (let u = 2; u < w - 1; u += 3) { box(F, u - .6, u + .6, y + 1.5, y + 2.4, D - .06, D - .01, '#6b4a34'); panel(F, u - .52, u + .52, y + 1.58, y + 2.32, D - .07, pick(['#d8c59a', '#9db3b0', '#c98f6a'])); panel(F, u - .52, u + .52, y + 1.58, y + 1.86, D - .075, pick(['#7d6a4a', '#557a63', '#8f5a48'])); } }
-  else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; if (k.fx !== 'cinema') for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
+  else if (!food) { const W = SPEC[s.n] ? SPEC[s.n].wall : k.wall; for (const u of [.12, w - .12]) side(F, u, y, y + rh, s.side && u < 1 ? s.side.w : .3, D, W); panel(F, .12, w - .12, y, y + rh, D, W); }
   glow = k.dark ? .8 : 1.15; for (let d = 2; d < D - 1; d += 3.2) for (let u = w / 4; u < w; u += w / 2) flat(F, u - .55, u + .55, d - .16, d + .16, y + rh - .01, k.fx === 'arcade' ? '#7a4fe0' : '#fff7e6'); glow = 0;
-  open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n); for (const q of [...(k.fx === 'cinema' ? [] : [[0, .75, .45, D], [w - .75, w, .45, D]]), [0, w, D - .65, D]]) later(lv, F.poly(...q)); if (k.fx !== 'cinema') gateAt(s.n, lv, F, food ? e : openFront ? e + .4 : a, food ? w - e : openFront ? w - e - .4 : b, top, { sid: s.sid, ...(food ? { d: .1, y0: 1.06, sill: 1 } : openFront ? { d: .12 } : { d: .1 }) });
+  open(lv, F.poly(a, b, -.2, .5), s.n); open(lv, F.poly(.4, w - .4, .45, D - .5), s.n); for (const q of [[0, .75, .45, D], [w - .75, w, .45, D], [0, w, D - .65, D]]) later(lv, F.poly(...q)); gateAt(s.n, lv, F, food ? e : openFront ? e + .4 : a, food ? w - e : openFront ? w - e - .4 : b, top, { sid: s.sid, ...(food ? { d: .1, y0: 1.06, sill: 1 } : openFront ? { d: .12 } : { d: .1 }) });
   if (food) { foodCounter(s, y, k); planStore(s, { open: 1 }); return; }
-  if (k.fx === 'cinema') { cinema(s, y); planStore(s, { open: 1, bg, fg }); return; }
   // glass and window display
   if (!openFront) for (const [p, q] of [[e, a], [b, w - e]]) {
     box(F, p, q, y, y + .35, 0, .28, bg, { topCol: bg }); panel(F, p, q, y + .35, y + top, .1, '#dfe9e8', 'glass'); for (const u of [p, q]) box(F, u - .035, u + .035, y + .35, y + top, .06, .14, h % 4 === 1 ? '#8d6a44' : STEEL, { top: false });
@@ -100,17 +100,13 @@ function foodCounter(s, y, k) {
   if (!SPEC[s.n]) for (const u of [w * .25, w * .62]) { box(F, u - .22, u + .22, y + 1.05, y + 1.38, .3, .62, '#55585c'); box(F, u + .5, u + .95, y + 1.05, y + 1.2, .15, .6, pick(['#8a4b2a', '#c9b37a'])); }
   if (!SPEC[s.n]) box(F, w * .8 - .4, w * .8 + .4, y + 1.05, y + 1.75, .25, .7, '#c7cacb'); block(lv, F.poly(0, w, 0, s.D)); s.counter = 1;
 }
-function cinema(s, y) {
-  const { F, w, D, lv } = s, B = (a, b, c, d) => block(lv, F.poly(a, b, c, d));
+function cinema(s, y, k) {
+  const { F, w } = s;
   // marquee
   box(F, 1, w - 1, y + 2.9, y + 3.95, -.9, .3, '#5b1f2a', { bot: true, ao: 1 }); glow = 1.15; panel(F, 1.3, w - 1.3, y + 3.05, y + 3.8, -.92, '#fff4dc');
   const t = textSign('AMC SUNLAND PARK 6', '#fdf1d8', '#5b1f2a', { w: 1024, h: 110, weight: 700 }); panel(F, w / 2 - 5, w / 2 + 5, y + 2.9, y + 2.9 + 10 / t.a, -.93, '#ffffff', 'sign', t.uv, 1);
   for (let u = 1.15; u < w - 1; u += .42) for (const yy of [2.98, 3.88]) box(F, u - .05, u + .05, y + yy - .05, y + yy + .05, -.98, -.9, '#ffd98a'); glow = 0;
-  // box office, concession, six screens
-  box(F, 1.2, 4.6, y, y + 1.1, 3.4, 6, '#7a4a3a'); box(F, 1.2, 4.6, y + 1.1, y + 2.4, 3.4, 6, '#dfe9e8', { mat: 'glass' }); B(1.2, 4.6, 3.4, 6); glow = 1; const bo = textSign('Tickets', '#2b1a1c', '#ffd98a', { w: 256, h: 64 }); box(F, 1.8, 4, y + 2.4, y + 3, 3.38, 3.46, '#2b1a1c'); panel(F, 1.9, 3.9, y + 2.45, y + 2.95, 3.37, '#ffffff', 'sign', bo.uv, 1); { const O = Frame(...F.P(w, 0), -F.nx, -F.nz); panel(O, w - 3.9, w - 1.9, y + 2.45, y + 2.95, -3.47, '#ffffff', 'sign', bo.uv, 1); }
-  const co = textSign('Concessions', '#2b1a1c', '#ffd98a', { w: 384, h: 64 }); panel(F, w / 2 - 1.8, w / 2 + 1.8, y + 2.6, y + 3.2, 14.9, '#ffffff', 'sign', co.uv, 1); glow = 0;
-  box(F, 4.5, w - 4.5, y, y + 1.05, 11.4, 12.2, '#8c2f35', { topCol: '#e8dfce' }); box(F, 4.5, w - 4.5, y, y + 3.3, 14.95, 15.6, '#6d3a34'); B(4.5, w - 4.5, 11.4, 15.6); glow = 1.1; panel(F, 5, w - 5, y + 1.2, y + 2.5, 14.9, '#ffffff', 'merch', cellUV('menu', 0, 1, .5, 1), 1); box(F, w / 2 - .36, w / 2 + .36, y + 1.2, y + 1.75, 11.55, 12.05, '#f6d98c'); glow = 0; box(F, w / 2 - .4, w / 2 + .4, y + 1.75, y + 2.1, 11.5, 12.1, '#c23a2e'); box(F, w / 2 - .4, w / 2 + .4, y + 1.05, y + 1.22, 11.5, 12.1, '#c23a2e');
-  cineLobby(s, y);
+  cineLobby(s, y, k);
 }
 
 // ---- shell -----------------------------------------------------------------------------------------
