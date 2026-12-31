@@ -7,14 +7,15 @@ const MAR = { hours: [20, 4], at: [27.5, 20.3], a: 1.08, gap: 9, vol: .8, buf: n
 // hours: from, to. gap: seconds of rest between songs
 const MARSONGS = [      // file, how long it lasts, beats a minute as the body feels them, what they say before it
   ['cielito', 73.4, 58.67, '¡Y ahora, “Cielito Lindo”! If you know it, sing it.'], ['colores', 44.95, 100, 'This one is “De Colores,” for everybody’s abuelita.'], ['cucaracha', 62.52, 165, '¡Échale! “La Cucaracha”!'], ['tren', 71.15, 133.33, 'This one is ours. “El Paso del Tren.” Watch the tracks!']];
-MAR.songs = MARSONGS; const MARCYCLE = MARSONGS.reduce((s, q) => s + q[1] + MAR.gap, 0);
+MAR.songs = MARSONGS;
 const BAND = [      // who plays what, and where: metres to their right of the middle, and back from the front edge
   { p: 'violin', u: -2.2, d: .62, k: { style: 2, cut: 5, dye: 0, tone: 3, tall: 2, build: 0 } }, { p: 'violin', u: -1.42, d: .46, k: { style: 1, cut: 0, dye: 0, tone: 4, tall: 4, build: 2 } }, { p: 'violin', u: -.68, d: .4, k: { style: 1, cut: 1, dye: 5, tone: 2, tall: 3, build: 1 } },
   { p: 'guitarron', u: .1, d: .52, k: { style: 1, cut: 0, dye: 1, tone: 4, tall: 6, build: 2 } }, { p: 'vihuela', u: .92, d: .4, k: { style: 2, cut: 6, dye: 1, tone: 4, tall: 1, build: 3 } }, { p: 'trumpet', u: 1.62, d: .46, k: { style: 1, cut: 0, dye: 0, tone: 5, tall: 5, build: 5 } }, { p: 'trumpet', u: 2.3, d: .62, k: { style: 1, cut: 1, dye: 0, tone: 3, tall: 2, build: 0 } }];
-const marOpen = (h = DAY.h) => h >= MAR.hours[0] || h < MAR.hours[1], MARF = Frame(MAR.at[0], MAR.at[1], Math.sin(MAR.a), Math.cos(MAR.a)), marSpot = (u, d) => MARF.P(u, d);      // d: out from the middle of the front edge
-function mariachiNow() {                        // [which song, seconds into it], or seconds until the next as a negative number
-  let t = mallNow() / 1000 % MARCYCLE; for (let i = 0; i < MARSONGS.length; i++) { const L = MARSONGS[i][1]; if (t < MAR.gap) return [i, t - MAR.gap]; t -= MAR.gap; if (t < L) return [i, t]; t -= L; } return [0, -1];
+const bandOpen = Q => DAY.h >= Q.hours[0] || DAY.h < Q.hours[1], marOpen = () => bandOpen(MAR), MARF = Frame(MAR.at[0], MAR.at[1], Math.sin(MAR.a), Math.cos(MAR.a)), marSpot = (u, d) => MARF.P(u, d);      // d: out from the middle of the front edge
+function songNow(Q) {                           // Q: any of the bands. [which song, seconds into it], or seconds until the next as a negative number
+  let t = mallNow() / 1000 % (Q.cycle ??= Q.songs.reduce((s, q) => s + q[1] + Q.gap, 0)); for (let i = 0; i < Q.songs.length; i++) { const L = Q.songs[i][1]; if (t < Q.gap) return [i, t - Q.gap]; t -= Q.gap; if (t < L) return [i, t]; t -= L; } return [0, -1];
 }
+const mariachiNow = () => songNow(MAR);
 // ---- the platform ---------------------------------------------------------------------------------------------------------------------------------
 const MARH = .16, MARW = 2.85, MARD = 1.45;
 function mariachiStage() {
@@ -49,9 +50,12 @@ function trumpetModel() {                       // mouthpiece at the origin, the
 }
 const bowModel = () => [[G3.rod(.0038, .0038, .7, 6), mat4(0, .3, .012), rgb3('#6b3416')], [G3.box(.007, .66, .002), mat4(0, .3, -.004), rgb3('#f3eee0')], [G3.box(.012, .05, .02), mat4(0, -.02, .004), rgb3('#17120f')]];      // held at the origin, its tip along +y
 const alongTo = (x, y, z, d, face) => { const Y = new THREE.Vector3(...d).normalize(), Z = new THREE.Vector3(...face); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); return new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(Y, Z), Y, Z).setPosition(x, y, z); };
+function playerArms(n) {                        // arms that bend, two pieces each, for n musicians
+  const g = mergeGeo([[new THREE.CylinderGeometry(.046, .053, 1, 9), mat4(0, .5, 0), [1, 1, 1]], [new THREE.SphereGeometry(.0505, 8, 6), mat4(0, 0, 0, 0, 0, 0, 1, .17, 1), [1, 1, 1]]]), m = new THREE.InstancedMesh(g, poolMat(new THREE.MeshLambertMaterial({ vertexColors: true })), n * 4); m.frustumCulled = false; for (let i = 0; i < n * 4; i++) m.setColorAt(i, new THREE.Color('#1c1c20')); return m;
+}
 function buildMariachi() {
   const n = BAND.length, F = MAR.fig = new Avatars(scene, n, LIVE.fig.parts), mat = poolMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), G = MAR.g = new THREE.Group(); G.name = 'mariachi'; scene.add(G); const add = L => { const m = new THREE.Mesh(mergeGeo(L), mat); m.matrixAutoUpdate = false; m.frustumCulled = false; G.add(m); return m; };
-  const arm = mergeGeo([[new THREE.CylinderGeometry(.046, .053, 1, 9), mat4(0, .5, 0), [1, 1, 1]], [new THREE.SphereGeometry(.0505, 8, 6), mat4(0, 0, 0, 0, 0, 0, 1, .17, 1), [1, 1, 1]]]); MAR.arms = new THREE.InstancedMesh(arm, poolMat(new THREE.MeshLambertMaterial({ vertexColors: true })), n * 4); MAR.arms.frustumCulled = false; for (let i = 0; i < n * 4; i++) MAR.arms.setColorAt(i, new THREE.Color('#1c1c20')); G.add(MAR.arms);
+  G.add(MAR.arms = playerArms(n));
   BAND.forEach((b, i) => {
     F.wear(i, lookNum({ ...b.k, pant: 4 }), 0, gearNum({ pat: 10, ink: 9, shoe: 6, scol: 0 })); const w = F.who[i], trim = '#c9a040', white = new THREE.Color('#f4f1ea'); F.paint(F.torso[w.style], i, new THREE.Color(INK[9][1]), 10, -1, new THREE.Color('#1c1c20'), 0, 1); b.hands = white;
     const [x, z] = marSpot(b.u, -b.d - .1); b.x = x; b.z = z; b.a = MAR.a - b.u * .1; b.body = add(charro(w, trim));
@@ -60,10 +64,10 @@ function buildMariachi() {
 }
 // ---- how they play -------------------------------------------------------------------------------------------------------------------------------------
 const mvS = new THREE.Vector3(), mvH = new THREE.Vector3(), mvE = new THREE.Vector3(), mvD = new THREE.Vector3(), mvQ = new THREE.Quaternion(), mvUP = new THREE.Vector3(0, 1, 0), mvT = new THREE.Matrix4(), mvONE = new THREE.Vector3();
-function armBit(k, a, b, B, fat) { mvD.subVectors(b, a); const L = mvD.length(); mvT.compose(a, mvQ.setFromUnitVectors(mvUP, mvD.multiplyScalar(1 / L)), mvONE.set(fat, L, fat)); MAR.arms.setMatrixAt(k, mvT.premultiply(B)); }
-function reachFor(i, o, B, hand, out) {         // an arm from the shoulder to where the hand is, the elbow bending toward out
-  const F = MAR.fig, w = F.who[i], g = o ? 1 : -1, A = .29, C = .27; mvS.set(g * w.w, 1.385, 0); mvH.set(...hand); let D = mvD.subVectors(mvH, mvS).length(); if (D > A + C - .012) { mvH.copy(mvS).addScaledVector(mvD, (A + C - .012) / D); D = A + C - .012; } const n = mvD.subVectors(mvH, mvS).multiplyScalar(1 / D).clone(), q = (A * A - C * C + D * D) / (2 * D), r = Math.sqrt(Math.max(0, A * A - q * q)), e = new THREE.Vector3(...out); e.addScaledVector(n, -e.dot(n)).normalize(); mvE.copy(mvS).addScaledVector(n, q).addScaledVector(e, r);
-  const f = Math.min(1.12, w.t), k = i * 4 + o * 2; armBit(k, mvS.clone(), mvE, B, f * 1.06); armBit(k + 1, mvE.clone(), mvH, B, f * .88); F.hand.setMatrixAt(i * 2 + o, mvT.multiplyMatrices(B, mat4(mvH.x, mvH.y, mvH.z))); F.arm.setMatrixAt(i * 2 + o, NIL); F.sleeve.setMatrixAt(i * 2 + o, NIL);
+function armBit(m, k, a, b, B, fat) { mvD.subVectors(b, a); const L = mvD.length(); mvT.compose(a, mvQ.setFromUnitVectors(mvUP, mvD.multiplyScalar(1 / L)), mvONE.set(fat, L, fat)); m.setMatrixAt(k, mvT.premultiply(B)); }
+function reachFor(i, o, B, hand, out, Q = MAR) {         // an arm from the shoulder to where the hand is, the elbow bending toward out
+  const F = Q.fig, w = F.who[i], g = o ? 1 : -1, A = .29, C = .27; mvS.set(g * w.w, 1.385, 0); mvH.set(...hand); let D = mvD.subVectors(mvH, mvS).length(); if (D > A + C - .012) { mvH.copy(mvS).addScaledVector(mvD, (A + C - .012) / D); D = A + C - .012; } const n = mvD.subVectors(mvH, mvS).multiplyScalar(1 / D).clone(), q = (A * A - C * C + D * D) / (2 * D), r = Math.sqrt(Math.max(0, A * A - q * q)), e = new THREE.Vector3(...out); e.addScaledVector(n, -e.dot(n)).normalize(); mvE.copy(mvS).addScaledVector(n, q).addScaledVector(e, r);
+  const f = Math.min(1.12, w.t), k = i * 4 + o * 2; armBit(Q.arms, k, mvS.clone(), mvE, B, f * 1.06); armBit(Q.arms, k + 1, mvE.clone(), mvH, B, f * .88); F.hand.setMatrixAt(i * 2 + o, mvT.multiplyMatrices(B, mat4(mvH.x, mvH.y, mvH.z))); F.arm.setMatrixAt(i * 2 + o, NIL); F.sleeve.setMatrixAt(i * 2 + o, NIL);
 }
 function playOne(b, i, beat, on) {              // beat: how far into the song, in beats. on: 0 resting, 1 playing
   const F = MAR.fig, w = F.who[i], sw = Math.sin(beat * Math.PI + i * .25), y = H1 + MARH + Math.abs(Math.sin(beat * Math.PI)) * .012 * on; w.turn = sw * .055 * on; w.lean = .015 + Math.cos(beat * Math.PI * 2) * .012 * on; F.stand(i, b.x, y, b.z, b.a, 0, 0); const B = leanOver(mat4(b.x, y, b.z, 0, b.a + w.turn, 0, w.h, w.h, w.h), w.lean), put = (m, M) => { m.matrix.multiplyMatrices(B, M); m.matrixWorldNeedsUpdate = true; }; b.body.matrix.copy(B); b.body.matrixWorldNeedsUpdate = true;
@@ -104,14 +108,15 @@ function hallFar(x, z, lv) {                    // music at a spot on a floor of
   if (PL.lv === 3 || CINEMA.at || BAL.me) return [0, 999]; let d = Math.hypot(PL.x - x, PL.z - z), k = 1; if (PL.lv === 1 - lv) d = Math.hypot(d, 9) + 3; if (PL.lv === 2) { d += 8; k = .1; } else { const n = zoneAt(PL.lv, PL.x, PL.z); if (!PUBZ.has(n)) k = ANCHORS.some(a => n.startsWith(a.n)) ? .3 : .5; }      // a store's walls take half of it, a department store more
   return [k / (1 + (d / 13) ** 1.05), d * (k < 1 ? 1.6 : 1) + (PL.lv === 2 ? 90 : 0)];
 }
-function mariachiHush() {                       // 0 to 1: how much of the band there is just now
-  const h = DAY.h; let k = h < MAR.hours[1] ? 1 - ease(MAR.hours[1] - .45, MAR.hours[1] - .03, h) : h >= MAR.hours[0] ? ease(MAR.hours[0], MAR.hours[0] + .06, h) : 0; if (NYE.on) { const s = toNew(h); if (s < 16 && s > -62) k *= s > 0 ? ease(12, 16, s) : ease(56, 62, -s); } return k;      // they stop for the countdown and Auld Lang Syne
+function mariachiHush(Q = MAR) {                       // 0 to 1: how much of the band there is just now
+  const h = DAY.h; let k = h < Q.hours[1] ? 1 - ease(Q.hours[1] - .45, Q.hours[1] - .03, h) : h >= Q.hours[0] ? ease(Q.hours[0], Q.hours[0] + .06, h) : 0; if (NYE.on) { const s = toNew(h); if (s < 16 && s > -62) k *= s > 0 ? ease(12, 16, s) : ease(56, 62, -s); } return k;      // they stop for the countdown and Auld Lang Syne
 }
+const BANDS = [[MAR, marOpen, mariachiFar]], besides = Q => Math.hypot(...BANDS.map(([B, open, far]) => B !== Q && open() ? far()[0] * B.vol : 0));      // everybody who plays: party.js and rock.js add theirs. besides: how loud the others are here
 const marHalt = (Q = MAR) => { const S = Q.S; if (!S) return; Q.S = null; try { S.src.stop(Sound.ctx.currentTime + .4); } catch (e) { } S.g.gain.setTargetAtTime(0, Sound.ctx.currentTime, .1); setTimeout(() => { for (const n of [S.src, S.low, S.g, S.wet, S.pan]) n && n.disconnect(); }, 900); };
 function marLoad(Q, i) {                          // one song at a time comes over the network, the next one while this one plays
   if (Q.buf.has(i)) return Q.buf.get(i); Q.buf.set(i, null); fetch(Q.file + Q.songs[i][0] + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => Sound.ctx.decodeAudioData(b)).then(b => { Q.buf.set(i, b); }).catch(() => setTimeout(() => Q.buf.delete(i), 15000)); return null;
 }
-function bandSound(Q, i, t, hush, far, other) {      // Q: the mariachi, or the DJ by Sears (party.js). other: how loud the other of the two is here. Whoever is nearer covers the one farther away
+function bandSound(Q, i, t, hush, far, other) {      // Q: the mariachi, the DJ by Sears (party.js) or the band by FYE (rock.js). other: how loud the rest of them are here. Whoever is nearest covers those farther away
   const c = Sound.ctx; if (!c || !Sound.on || !started || c.state !== 'running') { if (!Sound.on) marHalt(Q); return; } const [v, d] = far(), g = TUNE.ev ? 0 : v * hush * Q.vol * v * v / (v * v + other * other * 2 || 1); if (hush <= 0 || v <= 0) { marHalt(Q); return; }
   for (const k of [...Q.buf.keys()]) if (k !== i && k !== (i + 1) % Q.songs.length && Q.buf.get(k)) Q.buf.delete(k); const b = marLoad(Q, i); if (t > Q.songs[i][1] - 25) marLoad(Q, (i + 1) % Q.songs.length); if (t < 0 || !b) { if (t < 0 && Q.S && Q.S.i !== i) marHalt(Q); return; }
   let S = Q.S; if (S && (S.i !== i || Math.abs(c.currentTime - S.t0 - t) > .35)) { marHalt(Q); S = null; }      // a tab that slept, a clock that moved: find the place again
@@ -120,12 +125,12 @@ function bandSound(Q, i, t, hush, far, other) {      // Q: the mariachi, or the 
 }
 // ---- once a frame ----------------------------------------------------------------------------------------------------------------------------------------
 function stepMariachi(dt) {
-  const open = marOpen(), hush = open ? mariachiHush() : 0, [i, t] = mariachiNow(), play = t >= 0 && hush > .02; bandSound(MAR, i, t, hush, mariachiFar, djOpen() ? djFar()[0] * DJ.vol : 0);
+  const open = marOpen(), hush = open ? mariachiHush() : 0, [i, t] = mariachiNow(), play = t >= 0 && hush > .02; bandSound(MAR, i, t, hush, mariachiFar, besides(MAR));
   const at = started ? PL : { x: 23, z: 19, lv: 1 }, d = Math.hypot(at.x - MAR.at[0], at.z - MAR.at[1]), see = open && !CINEMA.at && (at.lv === 1 && d < 75 || at.lv === 0 && d < 30 || at.lv === 2 && d < 45); if (!see) { if (MAR.g && MAR.g.visible) { MAR.g.visible = false; BAND.forEach((b, n) => MAR.fig.hide(n)); MAR.fig.flush(); if (MAR.duo) { DANCERS.forEach((q, n) => MAR.duo.hide(n)); MAR.duo.flush(); } hushUp('mar'); } return; }
   if (!MAR.fig) buildMariachi(); MAR.g.visible = true; MAR.k += ((play ? 1 : 0) - MAR.k) * Math.min(1, dt * 4); MAR.arms.instanceMatrix.needsUpdate = true; const beat = play ? (t - .15) * MARSONGS[i][2] / 60 : MAR.beat || 0; MAR.beat = beat; BAND.forEach((b, n) => playOne(b, n, beat, MAR.k)); MAR.fig.flush(); stepDancers(dt, t, MARSONGS[i][2], started && at.lv === 1 && d < 7 ? marFrom(at.x, at.z) : null);
   const say = (key, s, secs) => { if (MAR.said === key || !started || at.lv !== 1 || d > 13) return; MAR.said = key; bubble('mar', s, secs, () => MAR.g.visible && [BAND[3].x, H1 + MARH + 2.25, BAND[3].z]); }; if (t < -1 && t > -5 && hush > .5) say('s' + i, MARSONGS[i][3], 4.4); else if (DAY.h > MAR.hours[1] - .2 && DAY.h < MAR.hours[1]) say('bye', '¡Buenas noches, El Paso! Get home safe.', 5);
 }
-const mariachiWord = () => marOpen() ? 'playing until ' + hourText(MAR.hours[1]) : 'from ' + hourText(MAR.hours[0]) + ' to ' + hourText(MAR.hours[1]);
+const mariachiWord = (Q = MAR) => bandOpen(Q) ? 'playing until ' + hourText(Q.hours[1]) : 'from ' + hourText(Q.hours[0]) + ' to ' + hourText(Q.hours[1]);
 function goToMariachi() {                       // from the menu: in front of them, looking at them
   stopFun(); leaveCar(); PL.ride = PL.seat = PL.train = PL.toy = null; PL.lv = 1; let to = null; for (const d of [4.2, 3.6, 4.8]) for (const u of [0, .8, -.8, 1.6, -1.6]) { const p = marSpot(u, d); if (!to && roomFor(...p)) to = p; } if (to) [PL.x, PL.z] = to; PL.y = floorY(1, PL.x, PL.z); PL.yaw = Math.atan2(PL.x - MAR.at[0], PL.z - MAR.at[1]); PL.pitch = -.03; PL.vx = PL.vz = 0; PL.cool = 1; sheet(false);
 }
