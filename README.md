@@ -133,7 +133,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 
 ## Controls
 
-- Phone: left thumb walks, right thumb looks around, tap the button to use what's in front of you, the arrow jumps.
+- Phone: left thumb walks (push past the edge of the circle to run), right thumb looks around, tap the button to use what's in front of you, the arrow jumps.
 - Computer: W A S D to walk, drag or click to look, Space to jump, E for the button, F to take a bite, R to correct a store, Escape to stop, Shift to hurry, M for the map, Q to wave, G to dance, V to switch the view in a quince dress.
 
 Jump with a railing right in front of you and you go over it, down to the lower level. Where you come down is picked before you leave the ground, so there is always room to stand. It is all in `js/jump.js`.
