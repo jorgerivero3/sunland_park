@@ -5,7 +5,7 @@ const canDance = () => started && freeHands() && !DOING.busy && !PL.seat && !BAL
 const danceSeen = () => DANCE.on && canDance();
 function danceNow(on = !DANCE.on) {
   if (on === DANCE.on || on && !canDance()) return; DANCE.on = on; $('bdance').setAttribute('aria-pressed', on); if (!on) return;
-  if (!WITH.k) { const o = LIVE.url && [...LIVE.others.values()].find(o => o.lv === PL.lv && near2(o) < 3.5 && (o.x - PL.x) * -Math.sin(PL.yaw) + (o.z - PL.z) * -Math.cos(PL.yaw) > 0); WITH.a = o ? Math.atan2(o.x - PL.x, o.z - PL.z) : PL.yaw - .65; }      // toward a friend, or else half toward your own view, so that you see your face and your glass DANCE.me.seed = Math.floor(Math.random() * 4); $('hint').classList.remove('on');
+  if (!WITH.k) { const o = LIVE.url && [...LIVE.others.values()].find(o => o.lv === PL.lv && near2(o) < 3.5 && (o.x - PL.x) * -Math.sin(PL.yaw) + (o.z - PL.z) * -Math.cos(PL.yaw) > 0); WITH.a = o ? Math.atan2(o.x - PL.x, o.z - PL.z) : PL.yaw - .65; } DANCE.me.seed = Math.floor(Math.random() * 4); $('hint').classList.remove('on');      // toward a friend, or else half toward your own view, so that you see your face and your glass
 }
 const onFloor = () => PL.lv === 1 && MAR.g && MAR.g.visible && onDanceFloor(PL.x, PL.z), danceAct = () => DANCE.on ? ['Stop dancing', () => danceNow(false)] : canDance() && onFloor() ? ['Dance', () => danceNow(true)] : null;
 const danceToo = () => act && /^(Dance|Stop dancing)$/.test(act[0]) ? null : danceAct();
