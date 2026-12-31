@@ -29,6 +29,12 @@ English or Español is a switch on the opening screen and in the menu, and the b
 
 It is all in `js/spanish.js`. The rest of the game keeps writing English, and the text is swapped as it reaches the page, so a new button or message needs one line in `WORDS`, or in `SHAPES` if it has a name or a number in it. Until it has one it shows in English. In a browser's console, `LANG.missed` lists what came up without a translation.
 
+## What's new
+
+"What's new" on the opening screen and in the menu lists the recent changes, newest first, with a button to go and see most of them. A dot stays on it, and on the map button, until somebody has opened the list since the last entry was added; the entries they haven't seen are marked New.
+
+The list is `NEWS` in `js/news.js`, and it doesn't fill itself: a change people would notice needs an entry at the top of its day, in English and Spanish.
+
 ## Corrections
 
 Stop in front of a store, or in one, and a small button asks "Remember something else?". A store whose spot is a guess asks "Was this here?" and a closed shutter asks "What was here?". The map offers the same for any store you pick, and the menu has a button for anything else, wherever you are standing. Nothing in the mall changes by itself.
@@ -195,6 +201,7 @@ Jump with a railing right in front of you and you go over it, down to the lower 
 - `js/rooftop.js`: the roof as seen from the air, with clear skylights to look down through
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
+- `js/news.js`: the What's new list and what is in it
 - `js/fresh.js`: refreshes open pages when a new version is live
 - `js/avatar.js`: the players' figures, and the mirror where you choose yours and try things on
 - `js/gear.js`: everything that can be worn: 32 tops, hats, glasses, jewelry, bags and shoes
