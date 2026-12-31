@@ -1,13 +1,13 @@
 // The mariachi in the food court: seven musicians on a low platform beside the train, from eight in the evening until four at night, with a small dance floor in front of them.
 // You hear them all through the halls, softer and duller the farther you walk. Everybody hears the same bar of the same song at the same moment.
 // The songs are made by sounds/mariachi.py. That a mariachi plays here is Jorge's wish; how they look and where they stand is made up.
-const MAR = { hours: [20, 4], at: [27.5, 20.3], a: 1.08, gap: 9, vol: .8, buf: new Map(), fig: null, k: 0, song: -1, said: '', S: null,
+const MAR = { hours: [20, 4], at: [27.5, 20.3], a: 1.08, gap: 9, vol: .8, buf: new Map(), fig: null, k: 0, song: -1, said: '', S: null, file: 'sounds/mariachi-',
   floor: [2.3, .22, 3.72],                      // the dance floor: half its width, and from where to where in front of the platform
   moved: [[30.21, 17.96, 30.5, 17.5], [27.58, 23.21, 25.7, 17.1], [25.12, 20.58, 24.35, 19.9]] };      // food court tables that made room: where one stood, where it stands now
 // hours: from, to. gap: seconds of rest between songs
 const MARSONGS = [      // file, how long it lasts, beats a minute as the body feels them, what they say before it
   ['cielito', 73.4, 58.67, '¡Y ahora, “Cielito Lindo”! If you know it, sing it.'], ['colores', 44.95, 100, 'This one is “De Colores,” for everybody’s abuelita.'], ['cucaracha', 62.52, 165, '¡Échale! “La Cucaracha”!'], ['tren', 71.15, 133.33, 'This one is ours. “El Paso del Tren.” Watch the tracks!']];
-const MARCYCLE = MARSONGS.reduce((s, q) => s + q[1] + MAR.gap, 0);
+MAR.songs = MARSONGS; const MARCYCLE = MARSONGS.reduce((s, q) => s + q[1] + MAR.gap, 0);
 const BAND = [      // who plays what, and where: metres to their right of the middle, and back from the front edge
   { p: 'violin', u: -2.2, d: .62, k: { style: 2, cut: 5, dye: 0, tone: 3, tall: 2, build: 0 } }, { p: 'violin', u: -1.42, d: .46, k: { style: 1, cut: 0, dye: 0, tone: 4, tall: 4, build: 2 } }, { p: 'violin', u: -.68, d: .4, k: { style: 1, cut: 1, dye: 5, tone: 2, tall: 3, build: 1 } },
   { p: 'guitarron', u: .1, d: .52, k: { style: 1, cut: 0, dye: 1, tone: 4, tall: 6, build: 2 } }, { p: 'vihuela', u: .92, d: .4, k: { style: 2, cut: 6, dye: 1, tone: 4, tall: 1, build: 3 } }, { p: 'trumpet', u: 1.62, d: .46, k: { style: 1, cut: 0, dye: 0, tone: 5, tall: 5, build: 5 } }, { p: 'trumpet', u: 2.3, d: .62, k: { style: 1, cut: 1, dye: 0, tone: 3, tall: 2, build: 0 } }];
@@ -98,26 +98,29 @@ function stepDancers(dt, t, tempo, me) {         // me: you, if you are on this 
 }
 // ---- the sound ------------------------------------------------------------------------------------------------------------------------------------------
 function mariachiFar() {                        // how it reaches your ears: [how loud, how far, what is in the way]
-  const [x, z] = MAR.at; if (PL.lv === 3 || CINEMA.at || BAL.me) return [0, 999]; let d = Math.hypot(PL.x - x, PL.z - z), k = 1; if (PL.lv === 0) d = Math.hypot(d, 9) + 3; if (PL.lv === 2) { d += 8; k = .1; } else { const n = zoneAt(PL.lv, PL.x, PL.z); if (!PUBZ.has(n)) k = ANCHORS.some(a => n.startsWith(a.n)) ? .3 : .5; }      // a store's walls take half of it, a department store more
+  return hallFar(...MAR.at, 1);
+}
+function hallFar(x, z, lv) {                    // music at a spot on a floor of the mall
+  if (PL.lv === 3 || CINEMA.at || BAL.me) return [0, 999]; let d = Math.hypot(PL.x - x, PL.z - z), k = 1; if (PL.lv === 1 - lv) d = Math.hypot(d, 9) + 3; if (PL.lv === 2) { d += 8; k = .1; } else { const n = zoneAt(PL.lv, PL.x, PL.z); if (!PUBZ.has(n)) k = ANCHORS.some(a => n.startsWith(a.n)) ? .3 : .5; }      // a store's walls take half of it, a department store more
   return [k / (1 + (d / 13) ** 1.05), d * (k < 1 ? 1.6 : 1) + (PL.lv === 2 ? 90 : 0)];
 }
 function mariachiHush() {                       // 0 to 1: how much of the band there is just now
   const h = DAY.h; let k = h < MAR.hours[1] ? 1 - ease(MAR.hours[1] - .45, MAR.hours[1] - .03, h) : h >= MAR.hours[0] ? ease(MAR.hours[0], MAR.hours[0] + .06, h) : 0; if (NYE.on) { const s = toNew(h); if (s < 16 && s > -62) k *= s > 0 ? ease(12, 16, s) : ease(56, 62, -s); } return k;      // they stop for the countdown and Auld Lang Syne
 }
-const marHalt = () => { const S = MAR.S; if (!S) return; MAR.S = null; try { S.src.stop(Sound.ctx.currentTime + .4); } catch (e) { } S.g.gain.setTargetAtTime(0, Sound.ctx.currentTime, .1); setTimeout(() => { for (const n of [S.src, S.low, S.g, S.wet, S.pan]) n && n.disconnect(); }, 900); };
-function marLoad(i) {                           // one song at a time comes over the network, the next one while this one plays
-  if (MAR.buf.has(i)) return MAR.buf.get(i); MAR.buf.set(i, null); fetch('sounds/mariachi-' + MARSONGS[i][0] + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => Sound.ctx.decodeAudioData(b)).then(b => { MAR.buf.set(i, b); }).catch(() => setTimeout(() => MAR.buf.delete(i), 15000)); return null;
+const marHalt = (Q = MAR) => { const S = Q.S; if (!S) return; Q.S = null; try { S.src.stop(Sound.ctx.currentTime + .4); } catch (e) { } S.g.gain.setTargetAtTime(0, Sound.ctx.currentTime, .1); setTimeout(() => { for (const n of [S.src, S.low, S.g, S.wet, S.pan]) n && n.disconnect(); }, 900); };
+function marLoad(Q, i) {                          // one song at a time comes over the network, the next one while this one plays
+  if (Q.buf.has(i)) return Q.buf.get(i); Q.buf.set(i, null); fetch(Q.file + Q.songs[i][0] + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => Sound.ctx.decodeAudioData(b)).then(b => { Q.buf.set(i, b); }).catch(() => setTimeout(() => Q.buf.delete(i), 15000)); return null;
 }
-function soundMariachi(i, t, hush) {
-  const c = Sound.ctx; if (!c || !Sound.on || !started || c.state !== 'running') { if (!Sound.on) marHalt(); return; } const [v, d] = mariachiFar(), g = TUNE.ev ? 0 : v * hush * MAR.vol; if (hush <= 0 || v <= 0) { marHalt(); return; }
-  for (const k of [...MAR.buf.keys()]) if (k !== i && k !== (i + 1) % MARSONGS.length && MAR.buf.get(k)) MAR.buf.delete(k); const b = marLoad(i); if (t > MARSONGS[i][1] - 25) marLoad((i + 1) % MARSONGS.length); if (t < 0 || !b) { if (t < 0 && MAR.S && MAR.S.i !== i) marHalt(); return; }
-  let S = MAR.S; if (S && (S.i !== i || Math.abs(c.currentTime - S.t0 - t) > .35)) { marHalt(); S = null; }      // a tab that slept, a clock that moved: find the place again
-  if (!S) { if (t > b.duration - .5) return; S = MAR.S = { i, t0: c.currentTime + .05 - t, src: c.createBufferSource(), low: c.createBiquadFilter(), g: c.createGain(), wet: c.createGain(), pan: c.createStereoPanner ? c.createStereoPanner() : null }; S.src.buffer = b; S.low.type = 'lowpass'; S.low.Q.value = .3; S.low.frequency.value = 14000 * Math.exp(-d / 70) + 900; S.g.gain.value = S.wet.gain.value = 0; S.src.connect(S.low); S.low.connect(S.g); S.low.connect(S.wet); if (S.pan) { S.g.connect(S.pan); S.pan.connect(Sound.out); } else S.g.connect(Sound.out); S.wet.connect(Sound.rev); S.src.start(c.currentTime + .05, t); }
-  const T = c.currentTime, set = (p, q) => p.setTargetAtTime(q, T, .18), e = Math.min(1, d / 45); set(S.g.gain, g * (1 - .35 * e)); set(S.wet.gain, g * (.12 + .9 * e)); set(S.low.frequency, 14000 * Math.exp(-d / 70) + 900); if (S.pan) { const dx = MAR.at[0] - PL.x, dz = MAR.at[1] - PL.z, r = Math.hypot(dx, dz) || 1; set(S.pan.pan, (dx * Math.cos(PL.yaw) - dz * Math.sin(PL.yaw)) / r * .7 * Math.min(1, r / 4)); }
+function bandSound(Q, i, t, hush, far, other) {      // Q: the mariachi, or the DJ by Sears (party.js). other: how loud the other of the two is here. Whoever is nearer covers the one farther away
+  const c = Sound.ctx; if (!c || !Sound.on || !started || c.state !== 'running') { if (!Sound.on) marHalt(Q); return; } const [v, d] = far(), g = TUNE.ev ? 0 : v * hush * Q.vol * v * v / (v * v + other * other * 2 || 1); if (hush <= 0 || v <= 0) { marHalt(Q); return; }
+  for (const k of [...Q.buf.keys()]) if (k !== i && k !== (i + 1) % Q.songs.length && Q.buf.get(k)) Q.buf.delete(k); const b = marLoad(Q, i); if (t > Q.songs[i][1] - 25) marLoad(Q, (i + 1) % Q.songs.length); if (t < 0 || !b) { if (t < 0 && Q.S && Q.S.i !== i) marHalt(Q); return; }
+  let S = Q.S; if (S && (S.i !== i || Math.abs(c.currentTime - S.t0 - t) > .35)) { marHalt(Q); S = null; }      // a tab that slept, a clock that moved: find the place again
+  if (!S) { if (t > b.duration - .5) return; S = Q.S = { i, t0: c.currentTime + .05 - t, src: c.createBufferSource(), low: c.createBiquadFilter(), g: c.createGain(), wet: c.createGain(), pan: c.createStereoPanner ? c.createStereoPanner() : null }; S.src.buffer = b; S.low.type = 'lowpass'; S.low.Q.value = .3; S.low.frequency.value = 14000 * Math.exp(-d / 70) + 900; S.g.gain.value = S.wet.gain.value = 0; S.src.connect(S.low); S.low.connect(S.g); S.low.connect(S.wet); if (S.pan) { S.g.connect(S.pan); S.pan.connect(Sound.out); } else S.g.connect(Sound.out); S.wet.connect(Sound.rev); S.src.start(c.currentTime + .05, t); }
+  const T = c.currentTime, set = (p, q) => p.setTargetAtTime(q, T, .18), e = Math.min(1, d / 45); set(S.g.gain, g * (1 - .35 * e)); set(S.wet.gain, g * (.12 + .9 * e)); set(S.low.frequency, 14000 * Math.exp(-d / 70) + 900); if (S.pan) { const dx = Q.at[0] - PL.x, dz = Q.at[1] - PL.z, r = Math.hypot(dx, dz) || 1; set(S.pan.pan, (dx * Math.cos(PL.yaw) - dz * Math.sin(PL.yaw)) / r * .7 * Math.min(1, r / 4)); }
 }
 // ---- once a frame ----------------------------------------------------------------------------------------------------------------------------------------
 function stepMariachi(dt) {
-  const open = marOpen(), hush = open ? mariachiHush() : 0, [i, t] = mariachiNow(), play = t >= 0 && hush > .02; soundMariachi(i, t, hush);
+  const open = marOpen(), hush = open ? mariachiHush() : 0, [i, t] = mariachiNow(), play = t >= 0 && hush > .02; bandSound(MAR, i, t, hush, mariachiFar, djOpen() ? djFar()[0] * DJ.vol : 0);
   const at = started ? PL : { x: 23, z: 19, lv: 1 }, d = Math.hypot(at.x - MAR.at[0], at.z - MAR.at[1]), see = open && !CINEMA.at && (at.lv === 1 && d < 75 || at.lv === 0 && d < 30 || at.lv === 2 && d < 45); if (!see) { if (MAR.g && MAR.g.visible) { MAR.g.visible = false; BAND.forEach((b, n) => MAR.fig.hide(n)); MAR.fig.flush(); if (MAR.duo) { DANCERS.forEach((q, n) => MAR.duo.hide(n)); MAR.duo.flush(); } hushUp('mar'); } return; }
   if (!MAR.fig) buildMariachi(); MAR.g.visible = true; MAR.k += ((play ? 1 : 0) - MAR.k) * Math.min(1, dt * 4); MAR.arms.instanceMatrix.needsUpdate = true; const beat = play ? (t - .15) * MARSONGS[i][2] / 60 : MAR.beat || 0; MAR.beat = beat; BAND.forEach((b, n) => playOne(b, n, beat, MAR.k)); MAR.fig.flush(); stepDancers(dt, t, MARSONGS[i][2], started && at.lv === 1 && d < 7 ? marFrom(at.x, at.z) : null);
   const say = (key, s, secs) => { if (MAR.said === key || !started || at.lv !== 1 || d > 13) return; MAR.said = key; bubble('mar', s, secs, () => MAR.g.visible && [BAND[3].x, H1 + MARH + 2.25, BAND[3].z]); }; if (t < -1 && t > -5 && hush > .5) say('s' + i, MARSONGS[i][3], 4.4); else if (DAY.h > MAR.hours[1] - .2 && DAY.h < MAR.hours[1]) say('bye', '¡Buenas noches, El Paso! Get home safe.', 5);

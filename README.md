@@ -130,6 +130,7 @@ From December 28 through January 1, El Paso time, the mall is dressed for New Ye
 - Midnight: the mall's own midnight, so there is one every 24 minutes. During these days the mall's clock runs half a day ahead (`partyDays` in `js/day.js`, `partyShift` in `api/_mall.js`: keep the two the same), which puts one of its midnights exactly on the real one in El Paso. The ball comes down during the last minute, the last ten seconds are counted on the screen, then the sign lights, the balloons fall, confetti flies, there are fireworks over the lots and "Auld Lang Syne" plays. Shoppers stay until then even though the stores close at 11.
 - Waiters stand all over the mall with a tray from around 8 PM until around 4 AM on the mall's clock (`waitersOut` in `js/nye.js`), and only then do shoppers carry glasses. The two buttons take champagne or sparkling juice. Drink it in five sips.
 - Clink: with a glass in your hand, the second button (T) clinks with a waiter, with a shopper who has a glass, or with another player who has one. Between players it works like a high five: both hold their glass out.
+- The party by Sears: on the lower level a DJ plays under a balloon arch in front of the empty store next to Sylvia's, with a floor that lights up, a mirror ball and a dozen people dancing (`js/party.js`). It keeps the same hours as the waiters and the mariachi. Everybody hears the same beat, and it stops for the countdown. Of the two bands, the nearer one covers the other. Both songs, a cumbia and a club song, are written for this mall and made by `sounds/party.py`; copy their lengths into `DJ.songs` after changing them.
 - To see it at any time: `NYE.set = true` in the browser's console, and `DAY.set = 23.8` for the last seconds before midnight.
 
 ## Day and night
@@ -176,6 +177,7 @@ Jump with a railing right in front of you and you go over it, down to the lower 
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
 - `js/mariachi.js`: the mariachi: the platform, the dance floor and its couples, the musicians and their instruments, and how far the music carries
+- `js/party.js`: the New Year's party by Sears: the DJ, the lit floor, the crowd and their songs
 - `js/dance.js`: dancing, your own and other players'
 - `js/nye.js`: New Year's Eve: the decorations, the ball, midnight, the waiters and their glasses
 - `js/carnival.js`: the carnival in the food court lot: rides, stalls, darts, lights and the people there
