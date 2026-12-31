@@ -1,4 +1,5 @@
-// The garden court under the food court, from photographs: a sunken stone floor between two single escalators, glass-roofed stands, big white pots.
+// The garden court under the food court, from photographs: a sunken stone floor between two single escalators, planting in the middle, big white pots.
+// The 2018 photographs also show glass-roofed stands down here. They are left out: this is remembered as an open plaza.
 { const skin = (n, k) => { STORES.find(s => s.n === n).skin = k; }; skin("Victoria's Secret", ['#efe5d2', '#17130f', 'frame']); }
 function brickTexture() {
   const [c, g] = canvas(256, 256); g.fillStyle = '#8f8178'; g.fillRect(0, 0, 256, 256); const H = 256 / 16, W = 256 / 6; for (let r = 0; r < 16; r++) for (let i = -1; i < 7; i++) { g.fillStyle = pick(['#6b3a2c', '#5a3027', '#75432f', '#4c2a25', '#803f2d', '#63392e']); g.fillRect(i * W + (r % 2) * W / 2 + 1, r * H + 1, W - 2.4, H - 2.4); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(i * W + (r % 2) * W / 2 + 1, r * H + H - 4, W - 2.4, 2.4); } return tex(c);
@@ -14,25 +15,14 @@ function bigPot(x, z, lv, y) {            // ribbed white planter with upright s
 function pier(x, z, lv = 0) {             // square column clad in brown marble
   const y = lv * H1, c = '#d39a7c'; lvl = lv; COLS[lv].push([x, z]); wbox(x - .44, x + .44, y, y + LC, z - .44, z + .44, c, { mat: 'marbleflat', uv: 4.6, top: false }); wbox(x - .47, x + .47, y, y + .16, z - .47, z + .47, '#8f5f4a'); wbox(x - .47, x + .47, y + LC - .1, y + LC, z - .47, z + .47, '#e7c9b2', { top: false, bot: true }); block(lv, rect(x - .5, x + .5, z - .5, z + .5));
 }
-function glassKiosk(x, z, y, name) {      // a small shop of its own: mint panels, display glass, latticed band, sloped glass roof
-  lvl = 0; const s = 1.35, mint = '#8ccbb4', white = '#f4f1ea', top = 2.42; wbox(x - s, x + s, y, y + .92, z - s, z + s, mint, { top: false }); wbox(x - s - .04, x + s + .04, y, y + .1, z - s - .04, z + s + .04, '#5d8f7f'); wbox(x - s - .06, x + s + .06, y + .92, y + .98, z - s - .06, z + s + .06, white, { bot: true });
-  for (const F of [Frame(x - s, z - s, 0, 1), Frame(x + s, z + s, 0, -1), Frame(x + s, z - s, -1, 0), Frame(x - s, z + s, 1, 0)]) {
-    const f = F.nz > 0 || F.nz < 0 ? F.P(0, 0) : 0; const G = F.nz ? Frame(F.nz > 0 ? x + s : x - s, F.oz, 0, F.nz) : Frame(F.ox, F.nx > 0 ? z - s : z + s, F.nx, 0), w = s * 2; panel(G, .08, w - .08, y + .98, y + top, .02, '#dfe9e8', 'glass'); glow = .95; for (const h of [1.0, 1.44, 1.88]) { box(G, .15, w - .15, y + h, y + h + .025, .1, .5, '#eaf2ee'); for (let i = 0; i < 8; i++) { const q = .32 + i * .29, k = .1 + ((i * 7 + h * 10 | 0) % 4) * .06; box(G, q - .08, q + .08, y + h + .025, y + h + .025 + k, .18, .34, pick(SOFT)); } } glow = 0;
-    for (const u of [0, w]) box(G, u - .05, u + .05, y + .92, y + top, -.05, .05, white, { top: false }); box(G, w / 2 - .025, w / 2 + .025, y + .98, y + top, 0, .05, white, { top: false }); box(G, -.12, w + .12, y + top, y + top + .4, -.12, .02, white, { bot: true }); for (let i = 0; i < 24; i++) for (const h of [.06, .27]) box(G, i * .117 - .02, i * .117 + .045, y + top + h, y + top + h + .07, -.125, -.12, '#a9c9bd', { top: false });
-    const S = glassKiosk[name] || (glassKiosk[name] = textSign(name, '#f4f1ea', '#1f6f73', { w: 384, h: 48, size: .74 })); glow = 1; panel(G, w / 2 - .78, w / 2 + .78, y + top + .1, y + top + .1 + 1.56 / S.a, -.135, '#ffffff', 'sign', S.uv, 1); glow = 0;
-    const A = V(G, -.12, y + top + .4, -.12), B = V(G, w + .12, y + top + .4, -.12), T = y + top + 1.12, c = .42, M = (u) => V(G, w / 2 + u, T, s - c); glow = 1.12; quad('flat', A, B, M(c), M(-c), '#dbe9e6', undefined, .92 + .1 * Math.abs(G.nx)); glow = 0; for (const t of [0, .25, .5, .75, 1]) beam(A.map((v, i) => v + (B[i] - v) * t), M(-c + 2 * c * t), t % 1 ? .045 : .08, white, 1);
-  }
-  wbox(x - .44, x + .44, y + top + 1.1, y + top + 1.28, z - .44, z + .44, white); wbox(x - .4, x + .4, y + .98, y + top, z - .4, z + .4, '#e9efe9', { top: false }); block(0, rect(x - s - .15, x + s + .15, z - s - .15, z + s + .15));
-}
 function gardenCourt() {
   const y = -DROP, Q = Math.PI / 2; lvl = 0;
   // planted island: low curb of dark stone, lawn, shrubs, two small palms
   { const cx = 9.7, cz = 4.1, rx = 1.8, rz = 1.35, N = 28, P = (i, k, h) => { const a = i / N * 6.2832; return [cx + Math.cos(a) * rx * k, y + h, cz + Math.sin(a) * rz * k]; }; for (let i = 0; i < N; i++) for (const [k0, h0, k1, h1, c] of [[1, 0, 1.02, .3, '#4b4643'], [1.02, .3, .97, .4, '#5a5450'], [.97, .4, .86, .4, '#686159'], [.86, .4, .84, .3, '#4b4643']]) quad('flat', P(i, k0, h0), P(i + 1, k0, h0), P(i + 1, k1, h1), P(i, k1, h1), c, undefined, .9 + .2 * Math.cos(i / N * 6.28 - .8)); surface(Array.from({ length: N }, (_, i) => { const p = P(i, .85, 0); return [p[0], p[2]]; }), [], y + .31, '#64834a', 'floor2', 1.05); for (const [a, b, r] of [[-.8, .35, .48], [.75, .5, .42], [.2, -.65, .45], [-.85, -.45, .36]]) shrub(cx + a, cz + b, y + .3, r); palm(cx - .15, cz + .05, y - .28, .95); palm(cx + .75, cz - .35, y - .3, .62); block(0, Array.from({ length: N }, (_, i) => { const p = P(i, 1.12, 0); return [p[0], p[2]]; })); }
-  glassKiosk(9.7, 7.75, y, 'Gifts & Collectibles'); glassKiosk(9.7, .4, y, 'Watches & Jewelry');
+  for (let i = 0; i < 192; i++) rnd();      // two stands stood here and used this many random numbers: without them, everything laid out later would change
   for (const [x, z] of [[7.05, 12.55], [12.35, 12.55], [7.05, -4.15], [12.35, -4.15]]) bigPot(x, z, 0, 0); for (const [x, z] of [[6.75, 9.9], [12.65, -1.5]]) bigPot(x, z, 0, y);
-  const w = '#efe8d6', l = '#d9d0ba'; bench(6.35, 7.1, 0, Q, w, l); bench(13.05, 1.2, 0, -Q, w, l); bench(13.05, 4.6, 0, -Q, w, l); bench(9.7, -5.7, 0, 2 * Q, w, l); bench(21.4, 9.4, 0, -Q, w, l); bench(-.4, 9.6, 0, Q, w, l);
+  const w = '#efe8d6', l = '#d9d0ba'; for (const z of [-.2, 5.9, 8.2]) bench(6.3, z, 0, -Q, w, l); for (const z of [.4, 3, 5.6]) bench(13.1, z, 0, Q, w, l); bench(9.7, 6.15, 0, 2 * Q, w, l); bench(9.7, 2.05, 0, 0, w, l); bench(9.7, -5.7, 0, 2 * Q, w, l); bench(21.4, 9.4, 0, -Q, w, l); bench(-.4, 9.6, 0, Q, w, l);
   for (const [x, z] of [[5.95, -6.9], [18.05, -6.9], [.9, 6.9], [21, 6.4], [-2.6, 1.95], [-2.6, 14.05], [5.95, 18.6], [18.05, 18.6]]) pier(x, z);
-  POSTS.push([11.75, 7.4, 0, -Math.PI / 2, 'plain'], [7.7, 1.1, 0, Math.PI / 2, 'plain']); for (const [x, z] of [[11.75, 7.4], [7.7, 1.1]]) block(0, rect(x - .25, x + .25, z - .25, z + .25));
   // small lights low in the walls beside the steps
   glow = 1.3; const q = PITS[1]; q.F.forEach((F, i) => { for (const [u, d] of [[-.52, 1], [q.steps[i][4] + .52, -1]]) side(F, u - .008 * d, y + .16, y + .27, .5, .74, '#e6f29a'); }); glow = 0;
   // banner hung in the opening
