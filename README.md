@@ -43,6 +43,7 @@ Vercel Web Analytics counts how many people open the mall, and from what country
 
 What people do is under Events on the same page:
 
+- **Front door**: before anybody walks in. The mall got ready (and how fast), did not load (and why), or somebody left: while it was loading, after it failed, or with the mall ready. Switching to another tab counts as leaving, even if they come back and walk in.
 - **Walked in**: with everyone, alone or in a private mall.
 - **Stayed**: sent as a visit reaches 1, 2, 5, 10, 15, 20, 30, 45, 60, 90 and 120 minutes, so each number is how many visits lasted at least that long. Only time with the mall on screen counts, and it stops after 5 minutes without a touch, unless you are sitting down.
 - **Went to**: a store, court, movie screen or lot where somebody spent 5 seconds or more in a row.
