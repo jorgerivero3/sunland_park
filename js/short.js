@@ -13,10 +13,11 @@ function loadShort() {
 function dropShort() { if (SHORT.box) SHORT.box.remove(); SHORT.box = null; SHORT.on = false; }
 function seekShort(f) { f.sought = Date.now(); askShort(f, 'setCurrentTime', Math.min(shortNow() + f.lead, SHORT.from + SHORT.len)); }
 function rollShort(f) { const off = f.fresh === undefined ? Math.abs(shortNow() - f.from) : 99; f.fresh = 0; f.rolling = 1; f.runs = 0; f.first = 0; f.gap = 20000; if (off > 6) seekShort(f); if (!f.heard) { askShort(f, 'setVolume', 1); askShort(f, 'setMuted', false); } askShort(f, 'play'); }
-function sitShort() {                           // sound is only allowed in answer to a tap, so if it runs silent, the tap that sits you down asks again
+function sitShort() {                           // sound is only allowed in answer to a tap, so if it runs silent, the tap that sits you down asks again. If that is refused too, it plays silent, with its own buttons within reach and no message about it
   const f = SHORT.box; if (document.pointerLockElement) document.exitPointerLock(); if (!f || !f.ready) return; if (f.runs && f.heard) return;
   askShort(f, 'setVolume', 1); askShort(f, 'setMuted', false); askShort(f, 'play'); f.asks = 1;
-  setTimeout(() => { if (SHORT.box !== f || !shortSat()) return; if (!f.runs) { f.tap = 1; toast('Tap play on the picture'); return; } for (const q of ['getPaused', 'getMuted']) askShort(f, q); }, 1200);
+  setTimeout(() => { if (SHORT.box !== f || !shortSat()) return; if (!f.runs) f.asks = 1; askShort(f, 'getPaused'); if (f.runs) askShort(f, 'getMuted'); }, 1200);
+  setTimeout(() => { if (SHORT.box === f && shortSat() && !f.runs) f.tap = 1; }, 5000);      // some phones let nothing start by itself, not even silent: then its own play button comes within reach
 }
 addEventListener('message', e => {              // the player says when it is ready, how long the film is and how far along
   const f = SHORT.box; if (!f || e.origin !== SHORT.home || e.source !== f.contentWindow) return; let d = e.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch (_) { return; } if (!d) return;
@@ -30,7 +31,7 @@ addEventListener('message', e => {              // the player says when it is re
     const since = now - Math.max(f.sought, f.first); if (Math.abs(far) > 30 ? since > 5000 || !f.sought : Math.abs(far) > 7 && since > f.gap) { if (Math.abs(far) <= 30) { f.gap = Math.min(240000, f.gap * 2); f.lead = Math.min(4, f.lead + 1); } seekShort(f); }
   } else if (d.event === 'ended' && f.rolling) { seekShort(f); askShort(f, 'play'); }
   else if (d.event === 'volumechange') askShort(f, 'getMuted');
-  else if (d.method === 'getMuted') { f.heard = d.value === false; if (f.heard && f.runs && f.tap) { f.tap = 0; if (document.activeElement === f) { f.blur(); focus(); } } if (f.asks && !f.heard && shortSat()) { f.tap = 1; toast('Tap the speaker on the picture for sound'); } f.asks = 0; }
+  else if (d.method === 'getMuted') { f.heard = d.value === false; if (f.heard && f.runs && f.tap) { f.tap = 0; if (document.activeElement === f) { f.blur(); focus(); } } if (f.asks && !f.heard && shortSat()) f.tap = 1; f.asks = 0; }
   else if (d.event === 'pause' && f.rolling && !f.asks && !document.hidden) setTimeout(() => { if (SHORT.box === f && f.rolling && !f.asks) askShort(f, 'play'); }, 400);      // nobody stops the show, or skips in it
   else if (d.event === 'seeked' && f.tap && f.rolling && d.data && Math.abs(shortNow() - d.data.seconds) > 3 && Date.now() - f.sought > 1500) seekShort(f);
   else if (d.method === 'getPaused' && d.value === true && f.asks && f.rolling) { askShort(f, 'setMuted', true); askShort(f, 'play'); }      // refused the sound and stopped: better silent than still
