@@ -1,4 +1,4 @@
-// Dancing, for whoever is visiting: the button with the dancer, G on a keyboard, or the one that comes up on the mariachi's dance floor. You see yourself from a few steps
+// Dancing, for whoever is visiting: the button with the dancer, G on a keyboard, or the one that comes up on the mariachi's dance floor and the DJ's. You see yourself from a few steps
 // away, and can walk, look around, sip, toast and wave as you go on. What you hold stays in your hand. Everybody nearby is on the same beat: the mariachi's where you hear them.
 const DANCE = { on: false, me: { k: 0, b: 0, p: null } }, BPM = 112;
 const canDance = () => started && freeHands() && !DOING.busy && !PL.seat && !BAL.me && !inStep();
@@ -7,11 +7,11 @@ function danceNow(on = !DANCE.on) {
   if (on === DANCE.on || on && !canDance()) return; DANCE.on = on; $('bdance').setAttribute('aria-pressed', on); if (!on) return;
   if (!WITH.k) { const o = LIVE.url && [...LIVE.others.values()].find(o => o.lv === PL.lv && near2(o) < 3.5 && (o.x - PL.x) * -Math.sin(PL.yaw) + (o.z - PL.z) * -Math.cos(PL.yaw) > 0); WITH.a = o ? Math.atan2(o.x - PL.x, o.z - PL.z) : PL.yaw - .65; } DANCE.me.seed = Math.floor(Math.random() * 4); $('hint').classList.remove('on');      // toward a friend, or else half toward your own view, so that you see your face and your glass
 }
-const onFloor = () => PL.lv === 1 && MAR.g && MAR.g.visible && onDanceFloor(PL.x, PL.z), danceAct = () => DANCE.on ? ['Stop dancing', () => danceNow(false)] : canDance() && onFloor() ? ['Dance', () => danceNow(true)] : null;
+const onFloor = () => PL.lv === 1 && MAR.g && MAR.g.visible && onDanceFloor(PL.x, PL.z) || PL.lv === 0 && DJ.out && onDjFloor(PL.x, PL.z), danceAct = () => DANCE.on ? ['Stop dancing', () => danceNow(false)] : canDance() && onFloor() ? ['Dance', () => danceNow(true)] : null;
 const danceToo = () => act && /^(Dance|Stop dancing)$/.test(act[0]) ? null : danceAct();
 const hearsBand = o => { const [, t] = mariachiNow(); return t >= 0 && o.lv === 1 && marOpen() && mariachiHush() > .1 && Math.hypot(o.x - MAR.at[0], o.z - MAR.at[1]) < 26; };
 function beatAt(o) {                            // [beats so far, beats a second]
-  if (hearsBand(o)) { const [i, t] = mariachiNow(), r = MARSONGS[i][2] / (MARSONGS[i][2] > 130 ? 120 : 60); return [(t - .15) * r, r]; } return [mallNow() / 1000 % 3600 * BPM / 60, BPM / 60];
+  if (hearsDj(o)) { const [i, t] = djNow(), r = DJ.songs[i][2] / 60; return [(t - .15) * r, r]; } if (hearsBand(o)) { const [i, t] = mariachiNow(), r = MARSONGS[i][2] / (MARSONGS[i][2] > 130 ? 120 : 60); return [(t - .15) * r, r]; } return [mallNow() / 1000 % 3600 * BPM / 60, BPM / 60];
 }
 // ---- the moves, eight beats each. b: the beat. What comes back: how high, how far to the side, turned, leaning, a leg forward, then which way each arm points (right, left: out, up, forward) and how far the glass is held out
 const MOVES = [
@@ -37,5 +37,5 @@ function danceOther(F, o, sw, hi, dt) {         // somebody else's. False: they 
 }
 function stepDance(dt) {
   if (!started) return; const can = canDance(), b = $('bdance'); if (DANCE.on && !can) danceNow(false); if (b.hidden === can) b.hidden = !can; danceStep(DANCE.me, PL, DANCE.on, dt); if (!DANCE.on) return;
-  const v = Math.hypot(PL.vx, PL.vz); if (v > .3 && !courtSeen()) { turnTo(Math.atan2(PL.vx, PL.vz), dt); WITH.ph = (WITH.ph || 0) + dt * Math.min(v, 5) * 3.1; } if (hearsBand(PL) && Math.hypot(PL.x - MAR.at[0], PL.z - MAR.at[1]) < 9) done('dance');
+  const v = Math.hypot(PL.vx, PL.vz); if (v > .3 && !courtSeen()) { turnTo(Math.atan2(PL.vx, PL.vz), dt); WITH.ph = (WITH.ph || 0) + dt * Math.min(v, 5) * 3.1; } if (hearsBand(PL) && Math.hypot(PL.x - MAR.at[0], PL.z - MAR.at[1]) < 9) done('dance'); if (hearsDj(PL) && onDjFloor(PL.x, PL.z, 2)) done('party');
 }
