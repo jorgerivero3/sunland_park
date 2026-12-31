@@ -20,12 +20,12 @@ function sitShort() {                           // sound is only allowed in answ
   setTimeout(() => { if (SHORT.box === f && shortSat() && !f.runs) f.tap = 1; }, 5000);      // some phones let nothing start by itself, not even silent: then its own play button comes within reach
 }
 addEventListener('message', e => {              // the player says when it is ready, how long the film is and how far along
-  const f = SHORT.box; if (!f || e.origin !== SHORT.home || e.source !== f.contentWindow) return; let d = e.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch (_) { return; } if (!d) return;
+  const f = SHORT.box; if (!f || e.origin !== SHORT.home || e.source !== f.contentWindow) return; let d = e.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch (_) { return; } if (!d) return; f.said = Date.now();
   if (d.event === 'ready' && !f.ready) { f.ready = 1; for (const q of ['timeupdate', 'ended', 'pause', 'seeked', 'volumechange']) askShort(f, 'addEventListener', q); askShort(f, 'getDuration'); askShort(f, 'getQualities'); }
   else if (d.method === 'getQualities' && Array.isArray(d.value)) { const q = d.value.filter(v => v && parseInt(v.id) > 0).sort((a, b) => parseInt(a.id) - parseInt(b.id))[0]; if (q) { keep.set('spm-short-q', parseInt(q.id)); if (!q.active) askShort(f, 'setQuality', q.id); } }      // the smallest it has, in case the address was not enough; kept for the next visit, since an address that names a size the film lacks is ignored
   else if (d.method === 'getDuration' && d.value > SHORT.from + 30) keep.set('spm-short', SHORT.len = Math.floor(d.value - .5) - SHORT.from);      // whole seconds, so that everybody counts the same, and never quite to the end, where the player would put up its own closing screen
   else if (d.event === 'timeupdate' && d.data && d.data.seconds >= 0 && f.rolling && SHORT.len) {
-    const now = Date.now(), far = shortNow() - d.data.seconds; if (!f.first) { f.first = now; askShort(f, 'getMuted'); askShort(f, 'getQualities'); }
+    const now = Date.now(), far = shortNow() - d.data.seconds; f.far = far; f.told = now; if (!f.first) { f.first = now; askShort(f, 'getMuted'); askShort(f, 'getQualities'); }
     if (!f.runs && (Math.abs(far) < 8 || now - f.first > 5000)) { f.runs = 1; if (f.tap) askShort(f, 'getMuted'); }      // up on the wall once it is at the right moment
     // Every jump empties what the player has loaded, so on a slow connection chasing the clock would only make it stop more. A few seconds behind is let be; further behind, it jumps once and then waits longer each time. Only the loop, or coming back to the page, moves it at once
     const since = now - Math.max(f.sought, f.first); if (Math.abs(far) > 30 ? since > 5000 || !f.sought : Math.abs(far) > 7 && since > f.gap) { if (Math.abs(far) <= 30) { f.gap = Math.min(240000, f.gap * 2); f.lead = Math.min(4, f.lead + 1); } seekShort(f); }
@@ -36,6 +36,13 @@ addEventListener('message', e => {              // the player says when it is re
   else if (d.event === 'seeked' && f.tap && f.rolling && d.data && Math.abs(shortNow() - d.data.seconds) > 3 && Date.now() - f.sought > 1500) seekShort(f);
   else if (d.method === 'getPaused' && d.value === true && f.asks && f.rolling) { askShort(f, 'setMuted', true); askShort(f, 'play'); }      // refused the sound and stopped: better silent than still
 });
+function backShort() {                          // back at the page after leaving it. Phones stop the film meanwhile and computers may let it lag, so it goes to the moment that is on now; if it kept up by itself, it is left alone
+  const f = SHORT.box, t = Date.now(); if (document.hidden || !f || !f.ready || !f.rolling || !SHORT.len) return; if (t - f.told < 1500 && Math.abs(f.far) < 2.5) return;
+  rollShort(f); f.back = t; const mine = () => SHORT.box === f && f.back === t && f.rolling && !document.hidden;
+  setTimeout(() => { if (mine()) { f.asks = 1; askShort(f, 'getPaused'); } }, 1200); setTimeout(() => { if (mine()) askShort(f, 'getMuted'); }, 2000);      // it may start again only without sound, as when sitting down
+  setTimeout(() => { if (!mine()) return; if (f.said < t) dropShort(); else if (!f.runs && shortSat()) f.tap = 1; }, 5000);      // not a word from it: the browser has thrown it out, so load it anew
+}
+document.addEventListener('visibilitychange', backShort);
 function overScreen(w, h, a, b, d) {            // the CSS matrix that lays a w by h box over a flat picture, from where its top left, top right and bottom left corners are before they are divided by depth
   const s = v => [(v.x + v.w) / 2 * innerWidth, (v.w - v.y) / 2 * innerHeight, 0, v.w], A = s(a), B = s(b), D = s(d), k = Math.max(...A.map(Math.abs), 1e-6), n = v => +(v / k).toPrecision(9);
   return `matrix3d(${[...A.map((v, i) => n((B[i] - v) / w)), ...A.map((v, i) => n((D[i] - v) / h)), 0, 0, 1, 0, ...A.map(n)].join()})`;
