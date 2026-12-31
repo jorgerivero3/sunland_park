@@ -110,7 +110,7 @@ Where each balloon is comes straight from the clock, like the hour, so everybody
 
 ## The mariachi
 
-Seven musicians play on a low platform in the food court from 11 in the morning until 4 at night, mall time, and fade out over the last half hour. You hear them all through the halls, softer and duller with distance, less inside the stores, and not at all in the movies or in Toys R Us. Everybody hears the same song at the same moment. They stop for the New Year's countdown. The band, its looks and its spot are made up.
+Seven musicians play on a low platform in the food court from 11 in the morning until 4 at night, mall time, and fade out over the last half hour. You hear them all through the halls, softer and duller with distance, less inside the stores, and not at all in the movies or in Toys R Us. Everybody hears the same song at the same moment. They stop for the New Year's countdown. In front of them is a small wooden dance floor, where three couples dance while the band plays and clap between songs; they make room when you walk in among them. Three food court tables were moved for it (`MAR.moved`). The band, the dancers, their looks and the spot are made up.
 
 They play "Cielito Lindo" (Quirino Mendoza y Cortés, 1882), "De Colores", "La Cucaracha" and "El Paso del Tren", a son written for the mall. The middle part of "La Cucaracha" is new too. No recordings were used: `sounds/mariachi.py` works out every instrument and writes the four `sounds/mariachi-*.mp3`. After changing the music, copy each song's length into `MARSONGS` in `js/mariachi.js`. The hours, the volume and the spot are in `MAR` in the same file.
 
@@ -163,7 +163,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 - `js/toystore.js`: the inside of Toys R Us. Every toy, box and game is made up
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
-- `js/mariachi.js`: the mariachi: the platform, the musicians and their instruments, and how far the music carries
+- `js/mariachi.js`: the mariachi: the platform, the dance floor and its couples, the musicians and their instruments, and how far the music carries
 - `js/nye.js`: New Year's Eve: the decorations, the ball, midnight, the waiters and their glasses
 - `js/carnival.js`: the carnival in the food court lot: rides, stalls, darts, lights and the people there
 - `js/balloon.js`: the hot air balloons over the food court lot, and riding along
