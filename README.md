@@ -91,6 +91,7 @@ The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
 - **The couple in matching shirts.** His says "If lost, return to her", hers says "I'm her". They come in at 6 AM and walk laps together until noon, when they lose each other: she waits by a bench on the upper level and he drifts from store to store on both floors. Ask her where he went, find him and walk him back, or take her along to look for him. Everyone in the same mall sees the same two people, whoever finds him. If nobody helps them, they find each other at closing time, 11 PM.
 - **Walk with.** Pick somebody who is here, or one of the eight regulars, and the two of you walk by yourselves: to the far end of the mall, up or down an escalator, and back on the other floor, for as long as you like. The menu has everybody's picture, live players first; next to somebody there is a button for it too (T on a keyboard). A live player is asked and has 25 seconds to say yes. Whoever says yes leads the way. You see yourselves from a few steps behind, and you can look around. Steer and you take over, and whoever is with you comes along, into stores too. Others can join a walk that is already going. It works at any hour.
 - **Waving.** Shoppers near you turn round, wave back and say something. It works at any hour.
+- **Dancing.** The button with the dancer (G on a keyboard) starts and stops it, anywhere you can walk; on the mariachi's dance floor a Dance button comes up too. You see yourself from a few steps away and can walk, look around, wave, sip and toast while you dance, with whatever you hold still in your hand. Everybody else sees it. You keep the mariachi's beat where you hear them. The moves are `MOVES` in `js/dance.js`.
 
 The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`). The couple is in `js/pair.js` (their hours in `PAIR`, their shirts in `DUO`, where he wanders off to in `HAUNTS`). Walking with somebody is in `js/stroll.js` (what they say in `CHATTER`, and about each store in `PASSING`; `findWay` finds the way).
 
@@ -133,7 +134,7 @@ Every push to `main` goes live on Vercel by itself. Open pages ask `/api/version
 ## Controls
 
 - Phone: left thumb walks, right thumb looks around, tap the button to use what's in front of you, the arrow jumps.
-- Computer: W A S D to walk, drag or click to look, Space to jump, E for the button, F to take a bite, R to correct a store, Escape to stop, Shift to hurry, M for the map, Q to wave, V to switch the view in a quince dress.
+- Computer: W A S D to walk, drag or click to look, Space to jump, E for the button, F to take a bite, R to correct a store, Escape to stop, Shift to hurry, M for the map, Q to wave, G to dance, V to switch the view in a quince dress.
 
 Jump with a railing right in front of you and you go over it, down to the lower level. Where you come down is picked before you leave the ground, so there is always room to stand. It is all in `js/jump.js`.
 
@@ -166,6 +167,7 @@ Jump with a railing right in front of you and you go over it, down to the lower 
 - `js/day.js`: the clock, the sun and moon, and how everything is lit through the day
 - `js/night.js`: lit signs, lot lamps, headlights and the city lights
 - `js/mariachi.js`: the mariachi: the platform, the dance floor and its couples, the musicians and their instruments, and how far the music carries
+- `js/dance.js`: dancing, your own and other players'
 - `js/nye.js`: New Year's Eve: the decorations, the ball, midnight, the waiters and their glasses
 - `js/carnival.js`: the carnival in the food court lot: rides, stalls, darts, lights and the people there
 - `js/balloon.js`: the hot air balloons over the food court lot, and riding along
