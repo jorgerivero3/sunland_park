@@ -678,6 +678,7 @@ Happy New Year! = ¡Feliz año nuevo!
 New Year’s Eve in Center court = Año Nuevo en Center court
 New Year’s party by Sears = Fiesta de Año Nuevo junto a Sears
 Dance at the New Year’s party by Sears = Baila en la fiesta de Año Nuevo junto a Sears
+Go to the ball drop = Ir a ver bajar la esfera
 the ball drops at midnight = la esfera baja a medianoche
 the ball is coming down now = la esfera ya viene bajando
 it’s 2004! = ¡ya es 2004!
