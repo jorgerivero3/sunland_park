@@ -42,7 +42,7 @@ function overScreen(w, h, a, b, d) {            // the CSS matrix that lays a w 
 function stepShort() {                          // before each frame: the player lies behind the game's picture, seen through a hole the size of the screen, so people and seats are in front of it and its buttons are out of reach. It comes to the front only while a seated visitor has to tap it for sound
   if (!SHORT.read) { SHORT.read = 1; SHORT.len = +keep.get('spm-short') || 0; } stepSign();
   const near = started && PL.lv === 1 && !PL.car && PL.x > 43 && PL.x < 84 && PL.z > 12 && PL.z < 46, r = CINE[SHORT.i], here = shortIn(), sat = here && shortSat(); let f = SHORT.box;
-  if (!near) { if (f) dropShort(); } else if (!f && (here || Math.hypot(PL.x - r.F.P(r.w / 2, 0)[0], PL.z - r.F.P(r.w / 2, 0)[1]) < (SHORT.len ? 9 : 14))) f = loadShort();
+  if (!near) { if (f) dropShort(); } else if (!f && (here || Math.hypot(PL.x - r.F.P(r.door, 0)[0], PL.z - r.F.P(r.door, 0)[1]) < (SHORT.len ? 9 : 14))) f = loadShort();
   if (f && f.ready && SHORT.len) { if (here && !f.rolling) { rollShort(f); SHORT.at = Date.now(); } else if (!here && f.rolling) { f.rolling = f.runs = f.tap = 0; askShort(f, 'pause'); } if (f.sat && !sat) { f.tap = 0; if (document.activeElement === f) { f.blur(); focus(); } Object.keys(keys).forEach(k => { keys[k] = false; }); askShort(f, 'play'); } f.sat = sat; }
   let up = !!f && here && !!f.ready && !!(f.runs || f.tap); if (up) {
     const S = r.screen, m = r.w / 2, P = [[-1, S.y + S.h], [1, S.y + S.h], [-1, S.y]].map(([g, y]) => { const [x, z] = r.F.P(m + g * S.w / 2, S.d - .04); return new THREE.Vector4(x, y, z, 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix); }), w = P.map(p => p.w); w.push(w[1] + w[2] - w[0]);
@@ -54,11 +54,11 @@ function stepShort() {                          // before each frame: the player
   if (r.shot) { SHORT.hole = SHORT.hole || new THREE.MeshBasicMaterial({ color: 0, opacity: 0, transparent: true, blending: THREE.NoBlending, side: THREE.DoubleSide, toneMapped: false }); r.shot.material = up ? SHORT.hole : r.shot.pic; }
 }
 // The countdown by the door: how long until the film starts over, and how far along it is, by the same clock as the showing. Until the player has said how long the film is, it shows no time
-function shortSpot() { const r = CINE[SHORT.i], u = r.w / 2 + r.half + .3, y = H1 + 1.2; return [u, u + 1.1, y, y + .8]; }
+function shortSpot() { const y = H1 + 1.3; return [amcEnd(), 2.05, 3.15, y, y + .8]; }      // on the lobby's back wall, beside the door of Screen 1 and in sight from the way in
 function stepSign() {
   let s = SHORT.sign; const on = started ? PL.lv === 1 && PL.x > 42 && PL.x < 84 && PL.z > 30 && PL.z < 60 : false; if (!on) { if (s) s.visible = false; return; }
   if (!s) {
-    const [c, g] = canvas(550, 400), T = new THREE.CanvasTexture(c), F = CINE[SHORT.i].F, [u, v, a, b] = shortSpot(), p = F.P(u, -.475), q = F.P(v, -.475), e = new THREE.BufferGeometry(); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4;
+    const [c, g] = canvas(550, 400), T = new THREE.CanvasTexture(c), [F, u, v, a, b] = shortSpot(), p = F.P(u, -.105), q = F.P(v, -.105), e = new THREE.BufferGeometry(); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4;
     e.setAttribute('position', new THREE.Float32BufferAttribute([p[0], a, p[1], q[0], a, q[1], q[0], b, q[1], p[0], a, p[1], q[0], b, q[1], p[0], b, p[1]], 3)); e.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
     s = SHORT.sign = new THREE.Mesh(e, new THREE.MeshBasicMaterial({ map: T, side: THREE.DoubleSide, toneMapped: false })); s.matrixAutoUpdate = false; s.g = g; scene.add(s);
   }
