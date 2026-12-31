@@ -64,7 +64,7 @@ function searsParapet(pts, skip, gap) {   // skip: the side along the glass. gap
     for (const [s, e] of u === null ? [[0, L]] : [[0, u - 2.05], [u + 2.05, L]]) {
       long(s, e, (p, q) => { box(F, p, q, H1, top, -.1, .16, wall, { ao: 1 }); box(F, p, q, H1 - .55, H1 - .3, .16, .68, wall, { bot: true, ao: 1, top: false }); box(F, p, q, H1 - .3, H1 - .2, .6, .68, wall, { ao: 1 }); flat(F, p, q, .16, .6, H1 - .22, '#aca290'); beam(V(F, p, top + .14, .03), V(F, q, top + .14, .03), .05, STEEL); });
       for (let v = s + .15, k = 0; v < e - .1; v += .3, k++) { const d = .24 + .28 * ((k * .618) % 1), r = .05 + .035 * ((k * .381) % 1); box(F, v - r, v + r, H1 - .22, H1 - .22 + r, d - r, d + r, ['#c9c0b0', '#978c7b', '#ddd5c6'][k % 3], { ao: 1 }); }
-      for (let v = s + .1; v < e; v += 2.4) box(F, v - .02, v + .02, top, top + .14, .01, .05, STEEL, { top: false }); block(1, F.poly(s, e, -.25, .3));
+      for (let v = s + .1; v < e; v += 2.4) box(F, v - .02, v + .02, top, top + .14, .01, .05, STEEL, { top: false }); block(1, F.poly(s, e, -.25, .3)); RAILS.push({ lv: 1, F, p: s, q: e, y: H1, o: .03, h: 1.12, v: pts });
     }
   });
 }

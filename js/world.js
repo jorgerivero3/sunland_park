@@ -110,7 +110,9 @@ function cinema(s, y, k) {
 }
 
 // ---- shell -----------------------------------------------------------------------------------------
-function rail(F, p, q, y, o = 0) {        // stone curb, glass, steel top rail
+const RAILS = [];                       // what you can jump over: js/jump.js. v: the opening behind it, h: its height
+function rail(F, p, q, y, o = 0, v) {     // stone curb, glass, steel top rail
+  RAILS.push({ lv: lvl, F, p, q, y, o, v });
   box(F, p, q, y, y + .16, o - .12, o + .12, '#d8a68d'); panel(F, p, q, y + .16, y + 1, o, '#cfe3dd', 'glass'); box(F, p, q, y + 1, y + 1.07, o - .04, o + .04, STEEL); const m = Math.max(1, Math.round((q - p) / 2.2)); for (let k = 0; k <= m; k++) { const u = p + (q - p) * k / m; box(F, u - .02, u + .02, y + .1, y + 1, o - .02, o + .02, STEEL, { top: false }); }
 }
 const OPEN_EDGES = [];
@@ -136,7 +138,7 @@ function railing(pts, gap, gw = 2.05, low = {}) {            // tile fascia, sto
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), F = Frame(a[0], a[1], (b[1] - a[1]) / L, -(b[0] - a[0]) / L); lvl = 0; const y = H1 - (low[i] || 0); quad('tile', V(F, 0, LC, 0), V(F, L, LC, 0), V(F, L, y + .02, 0), V(F, 0, y + .02, 0), STONE, [0, 0, L / 2, 0, L / 2, .56, 0, .56], 1.1); lvl = 1;
     const cuts = (gap ? Array.isArray(gap[0]) ? gap : [[...gap, gw]] : []).map(([x, z, w]) => { const dx = x - F.ox, dz = z - F.oz, u = dx * F.ux + dz * F.uz; return Math.abs(dx * F.nx + dz * F.nz) < .4 && u > .3 && u < L - .3 ? [u - w, u + w] : null; }).filter(Boolean).sort((p, q) => p[0] - q[0]);
-    const run = (p, q) => { if (q - p < .05) return; rail(F, p, q, y); block(1, F.poly(p, q, -.25, .25)); };
+    const run = (p, q) => { if (q - p < .05) return; rail(F, p, q, y, 0, pts); block(1, F.poly(p, q, -.25, .25)); };
     let u = 0; for (const [p, q] of cuts) { run(u, p); u = q; } run(u, L);
   }
 }
