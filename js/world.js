@@ -159,10 +159,12 @@ function tent(c, a, y0, y1, hy = 1.4, white) {           // stretched-fabric roo
   glow = 0; cloth = 0; const hub = [c[0], y0 + hy, c[1]]; for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, r = a / Math.cos(.3927); beam([c[0] + Math.cos(an) * r, y0 + .05, c[1] + Math.sin(an) * r], hub, .13, '#cfc8bd', 1); const pt = t => [c[0] + Math.cos(an) * oc(an, a * (1 - t) + .1), prof(t) - .12, c[1] + Math.sin(an) * oc(an, a * (1 - t) + .1)]; for (let k = 0; k < 5; k++) beam(pt(k / 5), pt((k + 1) / 5), .15, '#ddd5c8', 1.1); }
   beam(hub, [c[0], y1, c[1]], .22, '#cfc8bd', 1);
 }
-function dome(c) {                      // ribs, glazing, timber panels, glazed lantern
-  lvl = 1; const seg = [[11.4, UC + 1.9, 7.6, UC + 5, 'glaze', 1.3], [7.6, UC + 5, 3.9, UC + 7.1, 'flat', 0], [3.9, UC + 7.1, .3, UC + 8.3, 'glaze', 1.35]];
-  for (const [a0, y0, a1, y1, m, g] of seg) { glow = g; ringBand(c, a0, y0, a1, y1, m === 'glaze' ? '#ffffff' : '#c79b72', m, m === 'glaze' ? 2.4 : undefined, 1); glow = 0; ringBand(c, a0 + .1, y0 - .1, a0 - .3, y0 + .14, CREAM, 'flat', undefined, 1.05); }
-  for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, q = 1 / Math.cos(.3927), P = (a, y) => [c[0] + Math.cos(an) * a * q, y - .12, c[1] + Math.sin(an) * a * q]; beam(P(11.4, UC + 1.9), P(7.6, UC + 5), .42, CREAM, 1.02); beam(P(7.6, UC + 5), P(3.9, UC + 7.1), .42, CREAM, 1.02); beam(P(3.9, UC + 7.1), P(.3, UC + 8.3), .34, CREAM, 1.05); const am = i / 8 * 6.2832, M = (a, y) => [c[0] + Math.cos(am) * a, y - .08, c[1] + Math.sin(am) * a]; beam(M(11.4, UC + 1.9), M(3.9, UC + 7.1), .16, CREAM, 1); }
+const DOMEK = 1.28, DOMEPINK = '#cf8f7b';      // the bigger dome over Dillard's court, with its pink panels
+const domeAt = k => (r, h) => [r * k, UC + 1.9 + (h - 1.9) * k];      // k: how much bigger than the one over center court
+function dome(c, k = 1, wood = '#c79b72') {      // ribs, glazing, panels, glazed lantern
+  lvl = 1; const D = domeAt(k), A = D(11.4, 1.9), B = D(7.6, 5), E = D(3.9, 7.1), T = D(.3, 8.3), seg = [[...A, ...B, 'glaze', 1.3], [...B, ...E, 'flat', 0], [...E, ...T, 'glaze', 1.35]];
+  for (const [a0, y0, a1, y1, m, g] of seg) { glow = g; ringBand(c, a0, y0, a1, y1, m === 'glaze' ? '#ffffff' : wood, m, m === 'glaze' ? 2.4 : undefined, 1); glow = 0; ringBand(c, a0 + .1, y0 - .1, a0 - .3, y0 + .14, CREAM, 'flat', undefined, 1.05); }
+  for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, q = 1 / Math.cos(.3927), P = (a, y) => [c[0] + Math.cos(an) * a * q, y - .12, c[1] + Math.sin(an) * a * q]; beam(P(...A), P(...B), .42 * k, CREAM, 1.02); beam(P(...B), P(...E), .42 * k, CREAM, 1.02); beam(P(...E), P(...T), .34 * k, CREAM, 1.05); const am = i / 8 * 6.2832, M = (a, y) => [c[0] + Math.cos(am) * a, y - .08, c[1] + Math.sin(am) * a]; beam(M(...A), M(...E), .16 * k, CREAM, 1); }
 }
 function courtCeiling(c, a, i) { lvl = 1; ringBand(c, a, UC, a, UC + .7, CREAM2, 'flat', undefined, 1); ringBand(c, a, UC + .7, i, UC + .7, CREAM, 'flat', undefined, .92); ringBand(c, i, UC + .7, i, UC + 1.9, CREAM, 'flat', undefined, 1.06); ringBand(c, i + .1, UC + 1.88, i - .7, UC + 1.88, CREAM, 'flat', undefined, .95); }
 function downlights(pts, y, lv, step = 4) { lvl = lv; glow = 1.4; for (const [x0, x1, z0, z1] of pts) for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) cylDisc(x, z, y - .01, .13); glow = 0; }
@@ -265,7 +267,7 @@ function buildWorld() {
   lvl = 0; const drop = n => n.includes('wing') ? 0 : .004;      // the pieces of ceiling overlap where a wing meets a court, so the courts hang a hair lower
   for (const [p, n, h] of PUB[0]) surface(p, h.map(i => VOIDS[i].p), LC - drop(n), '#efe2d1', 'flat', .98); for (const h of HALLS) surface(h.p, [], LC - .008, '#efe2d1', 'flat', .98);
   lvl = 1; const [r1, r2, r3, r4, hC, hD, hF, hS] = CEIL_HOLES; PUB[1].forEach(([p, n], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [hS], []][i], UC - drop(n), CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC - .008, CREAM, 'flat', .9);
-  roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); courtCeiling(SC, 9, 8.4); dome(CC); tent(DC, 15, UC + 1.9, UC + 11.5); tent(SC, 8.3, UC + 1.9, UC + 7.6, 1); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
+  roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); courtCeiling(SC, 9, 8.4); dome(CC); dome(DC, DOMEK, DOMEPINK); tent(SC, 8.3, UC + 1.9, UC + 7.6, 1); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
   VOIDS.forEach(v => railing(v.p, v.gaps || v.esc, undefined, v.low)); sunkenFloors();
   STORES.forEach(store); ANCHORS.forEach(anchorStore); walls(); DOORS.forEach(doors);
   
@@ -273,7 +275,7 @@ function buildWorld() {
     for (const g of [-1, 1]) { const zz = z + g * 7.5; showWindow(g < 0 ? Frame(30, zz, 0, -1) : Frame(39, zz, 0, 1), 1, 8, 0); showWindow(g < 0 ? Frame(-14, zz, 0, -1) : Frame(-5, zz, 0, 1), 1, 8, 0); } }
   trainSet(); backHall();
   bench(31.5, 37.85, 1, -Math.PI / 2);
-  fountain([-73.5, 16], 'z'); fountain(DC, 'x');
+  fountain([-73.5, 16], 'z'); fountain(DC, 'z');      // both run toward the halls, as in photographs from 2018: across the way to JCPenney here
   // columns
   const post = (x, z, lv, t) => { const g = gi(x, z), ok = [[.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => { const i = gi(x + a, z + b); return pub[lv][i] && (!lv || walk[1][i]); }); if (!ok) return; lvl = lv; column(x, z, lv * H1, lv ? UC + .7 : LC, t ? .42 : .34, t); block(lv, rect(x - .35, x + .35, z - .35, z + .35)); };
   for (const [c, a] of [[CC, 12.2], [DC, 13.2]]) for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, q = a / Math.cos(.3927); for (const lv of [0, 1]) post(c[0] + Math.cos(an) * q, c[1] + Math.sin(an) * q, lv); }

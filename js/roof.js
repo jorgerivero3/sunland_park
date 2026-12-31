@@ -1,5 +1,5 @@
 // What hangs in and under the skylights, from photographs taken inside in 2018: the bars that hold the glass, white lattice across
-// the ends of the hall skylights, spotlights in the center court roof, the hubs of the tents, and the rails and tubes under Sears's skylight.
+// the ends of the hall skylights, spotlights in the domes, the hubs of the tents, and the rails and tubes under Sears's skylight.
 const FRAME = '#ddd9d0', CAN = '#d9d6ce', PIT = '#2b2826', BULB = '#fff0cf', SEARSBAR = '#3d454b';
 function spot(a, b, r, col = CAN, lit = 1.35) {      // a can from a to b that shines out of the far end
   const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), s = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), t = new THREE.Vector3().crossVectors(d, s), n = 6;
@@ -32,9 +32,9 @@ function ridgeFixtures([a, b, c, ax]) {  // same measures as ridge() in world.js
     for (const o of [-.16, .02]) for (const y of [3.42, 3.6]) quad('flat', Q(o, y, .09), Q(o + .14, y, .09), Q(o + .14, y + .14, .09), Q(o, y + .14, .09), PIT);      // the small vent near the top
   }
 }
-function domeFixtures(c) {               // same measures as dome()
+function domeFixtures(c, m = 1, wood = '#c79b72') {      // same measures as dome()
   const at = (i, r, y, o = 0) => { const an = i / 8 * 6.2832, x = Math.cos(an), z = Math.sin(an); return [c[0] + x * r - z * o, y, c[1] + z * r + x * o]; };      // o: along the face
-  const lo = (r => [r, UC + 1.9 + (11.4 - r) / 3.8 * 3.1])(9.25), wd = (r => [r, UC + 5 + (7.6 - r) / 3.7 * 2.1])(6.5);
+  const D = domeAt(m), lo = D(9.25, 1.9 + (11.4 - 9.25) / 3.8 * 3.1), wd = D(6.5, 5 + (7.6 - 6.5) / 3.7 * 2.1);
   for (let i = 0; i < 8; i++) {
     const w = lo[0] * T8; beam(at(i, lo[0], lo[1] - .12, -w), at(i, lo[0], lo[1] - .12, w), .2, CREAM, 1.02);
     for (const g of [-1, 1]) {
@@ -42,7 +42,7 @@ function domeFixtures(c) {               // same measures as dome()
       for (const q of [-1, 1]) { const o = g * wd[0] * T8 * .5 + q * .2; spot(at(i, wd[0], wd[1] - .03, o), at(i, wd[0] - .05, wd[1] - .4, o), .1); }                       // two on every timber panel
     }
   }
-  const y = UC + 8.02; ringBand(c, .62, y, .62, y + .3, CREAM, 'flat', undefined, 1); ringBand(c, .62, y, .4, y, CREAM, 'flat', undefined, .95); ringBand(c, .4, y + .02, 0, y + .02, '#c79b72', 'flat', undefined, .9);      // where the ribs meet
+  const y = D(0, 8.02)[1]; ringBand(c, .62, y, .62, y + .3, CREAM, 'flat', undefined, 1); ringBand(c, .62, y, .4, y, CREAM, 'flat', undefined, .95); ringBand(c, .4, y + .02, 0, y + .02, wood, 'flat', undefined, .9);      // where the ribs meet
 }
 function tentFixtures(c, a, y0, hy, lamps) {      // same measures as tent()
   const Y = y0 + hy, R = a / Math.cos(.3927); cyl(c[0], c[1], Y - .16, Y + .16, .3, .3, 12, '#e4dfd4'); for (const [p, q, u, v] of [[.42, .42, -.07, .07], [.16, .3, -.34, -.16], [.04, .16, -.44, -.34]]) cyl(c[0], c[1], Y + u, Y + v, p, q, 12, '#e4dfd4', { f: .97 });
@@ -88,8 +88,8 @@ function searsFixtures(a) {              // the bars. Under the long one, by tur
 function cylRing(x, y, z, r, g) { for (const [k, c, o] of [[1, '#a9a59b', .004], [.62, PIT, .012]]) for (const h of [-1, 1]) quad('flat', [x - r * k, y, z - g * o], [x - r * k * .5, y + h * r * k * .87, z - g * o], [x + r * k * .5, y + h * r * k * .87, z - g * o], [x + r * k, y, z - g * o], c); }      // a small round grille on the white sides
 function bandLamps(c, a, n) { for (let i = 0; i < 8 * n; i++) { const an = Math.floor(i / n) / 8 * 6.2832, o = ((i % n + .5) / n - .5) * 2 * a * T8, x = Math.cos(an), z = Math.sin(an), P = (r, y) => [c[0] + x * r - z * o, y, c[1] + z * r + x * o]; spot(P(a, UC + 1.36), P(a - .24, UC + 1.28), .07); } }      // small ones on the band under a tent
 function roofFixtures() {
-  lvl = 1; roofing = 1; SKYLIGHTS.forEach(ridgeFixtures); domeFixtures(CC); tentFixtures(DC, 15, UC + 1.9, 1.4, true);
-  tentFixtures(SC, 8.3, UC + 1.9, 1, true); bandLamps(DC, 15.1, 2); bandLamps(SC, 8.4, 1);
+  lvl = 1; roofing = 1; SKYLIGHTS.forEach(ridgeFixtures); domeFixtures(CC); domeFixtures(DC, DOMEK, DOMEPINK);
+  tentFixtures(SC, 8.3, UC + 1.9, 1, true); bandLamps(SC, 8.4, 1);
   for (const c of FOOD.oc) tentFixtures(c, FOOD.a - .3, UC + FOOD.up + 1.45, -.45); roofing = 0;
   searsFixtures(ANCHORS.find(a => a.n === 'Sears'));
 }
