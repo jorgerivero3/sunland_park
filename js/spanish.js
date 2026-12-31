@@ -504,6 +504,7 @@ Gray suit = Traje gris
 Gold tuxedo = Esmoquin dorado
 Orange band tee = Playera de banda naranja
 Lime tank and skirt = Blusa verde limón sin mangas y falda
+Spurs jersey = Jersey de los Spurs
 Red jersey = Jersey rojo
 Navy jersey = Jersey azul marino
 Gold jersey = Jersey dorado
