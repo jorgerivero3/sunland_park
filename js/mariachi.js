@@ -1,7 +1,7 @@
-// The mariachi in the food court: seven musicians on a low platform beside the train, from late morning until four at night, with a small dance floor in front of them.
+// The mariachi in the food court: seven musicians on a low platform beside the train, from eight in the evening until four at night, with a small dance floor in front of them.
 // You hear them all through the halls, softer and duller the farther you walk. Everybody hears the same bar of the same song at the same moment.
 // The songs are made by sounds/mariachi.py. That a mariachi plays here is Jorge's wish; how they look and where they stand is made up.
-const MAR = { hours: [11, 4], at: [27.5, 20.3], a: 1.08, gap: 9, vol: .8, buf: new Map(), fig: null, k: 0, song: -1, said: '', S: null,
+const MAR = { hours: [20, 4], at: [27.5, 20.3], a: 1.08, gap: 9, vol: .8, buf: new Map(), fig: null, k: 0, song: -1, said: '', S: null,
   floor: [2.3, .22, 3.72],                      // the dance floor: half its width, and from where to where in front of the platform
   moved: [[30.21, 17.96, 30.5, 17.5], [27.58, 23.21, 25.7, 17.1], [25.12, 20.58, 24.35, 19.9]] };      // food court tables that made room: where one stood, where it stands now
 // hours: from, to. gap: seconds of rest between songs
