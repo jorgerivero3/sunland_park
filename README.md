@@ -172,7 +172,8 @@ Jump with a railing right in front of you and you go over it, down to the lower 
 - `js/wells.js`: the coin funnels where a coin spirals down to the middle. Everyone in the mall sees the same coins
 - `sounds/coin-bag.mp3`: what a coin lands on in those funnels. Cut from [bag of coins](https://freesound.org/people/abramovichalex/sounds/439221/) by abramovichalex on Freesound, public domain (CC0)
 - `js/cash.js`: the cash machines, which blow up like in a cartoon and pour money all over the floor. Everyone in the mall sees it happen
-- `js/massage.js`: the massage chairs in front of The Greenery: sit down, put in a dollar
+- `js/massage.js`: the massage chairs in front of The Greenery and along the mirror wall: sit down, put in a dollar
+- `js/mirror.js`: the mirror wall under the escalator in the corner court
 - `js/doors.js`: the two rows of doors at every entrance, and how they open
 - `js/sears.js`: the outside of Sears (the glass corners, the long walls, the sign) and the tall rooms its glass makes inside
 - `js/front.js`, `js/site.js`, `js/around.js`: entrances, parking lots and the view beyond
