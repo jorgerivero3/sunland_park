@@ -185,7 +185,11 @@ const inBalloonMe = () => !!BAL.me;
 function goToParty() {                           // from the menu: upstairs, by the railing, facing the ball
   stopFun(); leaveCar(); PL.ride = PL.seat = PL.train = PL.toy = null; PL.lv = 1; let to = null; for (const r of [12.6, 13.2, 14]) for (const a of [0, .15, -.15, .3, -.3, 1.57, 3.14, 1.8, 2.8]) { const x = CC[0] + Math.cos(a) * r, z = CC[1] + Math.sin(a) * r; if (!to && roomFor(x, z)) to = [x, z]; } if (to) [PL.x, PL.z] = to; PL.y = floorY(1, PL.x, PL.z); PL.yaw = Math.atan2(PL.x - CC[0], PL.z - CC[1]); PL.pitch = .2; PL.vx = PL.vz = 0; PL.cool = 1; sheet(false);
 }
-const BALLCALL = { from: 180, far: 26 };       // the last three minutes before midnight, for anyone this many metres from both balls, or outside. Not in the movies or on a ride
+function goToDrop() {                            // from the button: under the food court's tent, facing the ball there. Not everybody on the same spot
+  stopFun(); leaveCar(); PL.ride = PL.seat = PL.train = PL.toy = null; PL.lv = 1; const [X, Z] = PARTYAT[1].at, L = []; for (let r = 6.5; r < 10; r += .7) for (let a = 0; a < 6.28; a += .26) { const x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r; if (zoneAt(1, x, z) === 'Food court' && !onDanceFloor(x, z) && [[0, 0], [.45, 0], [-.45, 0], [0, .45], [0, -.45]].every(([p, q]) => roomFor(x + p, z + q))) L.push([x, z]); }
+  if (!L.length) { goToParty(); return; } [PL.x, PL.z] = L[Math.floor(Math.random() * L.length)]; PL.y = floorY(1, PL.x, PL.z); PL.yaw = Math.atan2(PL.x - X, PL.z - Z); PL.pitch = .42; PL.vx = PL.vz = 0; PL.cool = 1; sheet(false);
+}
+const BALLCALL = { from: 90, far: 26 };        // seconds before midnight, which are mall minutes: the ball starts down at 60, so half a mall hour before that. For anyone this many metres from both balls, or outside. Not in the movies or on a ride
 const ballFar = () => PL.lv > 1 || PARTYAT.every(({ at: [x, z] }) => Math.hypot(PL.x - x, PL.z - z) > BALLCALL.far);
-const ballAct = () => { const s = toNew(); return NYE.on && s > 0 && s <= BALLCALL.from && ballFar() && !CINEMA.at && !DOING.busy && !PL.ride && !PL.train && !PL.toy && !BAL.me && !FAIR.me ? ['Go to the ball drop', goToParty] : null; };
+const ballAct = () => { const s = toNew(); return NYE.on && s > 0 && s <= BALLCALL.from && ballFar() && !CINEMA.at && !DOING.busy && !PL.ride && !PL.train && !PL.toy && !BAL.me && !FAIR.me ? ['Go to the ball drop', goToDrop] : null; };
 const partyWord = () => { const s = toNew(); return s > 0 ? s < 60 ? 'the ball is coming down now' : 'midnight in ' + Math.round(s / 60) + ' min' : s > -90 ? 'it’s 2004!' : 'the ball drops at midnight'; };
