@@ -67,7 +67,7 @@ const TIERS = [[2, 1], [1.5, 1], [1.25, 0], [1, 0]];
 function resize() { const w = innerWidth, h = innerHeight; R3.setPixelRatio(Math.min(devicePixelRatio || 1, TIERS[tier][0])); R3.setSize(w, h, false); cam.aspect = w / h; const hf = 62 * Math.PI / 180; cam.fov = Math.max(58, Math.min(82, 2 * Math.atan(Math.tan(hf / 2) / cam.aspect) * 180 / Math.PI)); cam.base = cam.fov; cam.updateProjectionMatrix(); const b = R3.getDrawingBufferSize(new THREE.Vector2()), k = .5; refl.rt.setSize(Math.max(64, b.x * k | 0), Math.max(64, b.y * k | 0)); for (const m of waterMats) if (m.uniforms.uS) m.uniforms.uS.value = b.y / Math.tan(cam.fov * Math.PI / 360) / 2 * 1.4; }
 
 // ---- moving about ------------------------------------------------------------------------------------
-const keys = {}, stick = { id: null, x: 0, y: 0, ox: 0, oy: 0 }, look = { id: null, at: new Map() };
+const keys = {}, stick = { id: null, x: 0, y: 0, ox: 0, oy: 0, run: false }, look = { id: null, at: new Map() };
 const roomFor = (x, z) => { const r = .27; for (let i = 0; i < 8; i++) if (!canStand(PL.lv, x + Math.cos(i * .785) * r, z + Math.sin(i * .785) * r)) return false; return canStand(PL.lv, x, z); };
 function slide(dx, dz) { if (roomFor(PL.x + dx, PL.z + dz)) { PL.x += dx; PL.z += dz; return; } for (const a of [.4, -.4, .8, -.8, 1.2, -1.2]) { const c = Math.cos(a), s = Math.sin(a), k = c, x = (dx * c - dz * s) * k, z = (dx * s + dz * c) * k; if (roomFor(PL.x + x, PL.z + z)) { PL.x += x; PL.z += z; return; } } }
 function throughDoors() {                  // the doors join the mall's floors to the hill outside
@@ -76,7 +76,7 @@ function throughDoors() {                  // the doors join the mall's floors t
 function move(dt) {
   if (DOING.busy && DOING.busy.move) { PL.vx = PL.vz = 0; DOING.busy.move(dt); return; } if (DOING.on) { PL.vx = PL.vz = 0; return; } if (PL.car) { drive(dt); return; } if (strollMove(dt)) return; besideCars(); besideMachines();
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + -stick.y, s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + stick.x; PL.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * dt * 1.9; if (keys.ArrowLeft || keys.ArrowRight) PL.turned = 1;
-  const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; } const sp = keys.ShiftLeft || keys.ShiftRight ? 6.4 : (TOUCH ? 4.4 : 3.7);
+  const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; } const sp = keys.ShiftLeft || keys.ShiftRight || stick.run ? 6.4 : (TOUCH ? 4.4 : 3.7);
   if (PL.train === 'ride' || PL.toy) { PL.vx = PL.vz = 0; return; }
   if (PL.ride) { const r = PL.ride, w = Math.sin(PL.yaw), c = Math.cos(PL.yaw), along = (-w * r.e.fx - c * r.e.fz) * f + (c * r.e.fx - w * r.e.fz) * s; r.h += (r.up ? 1 : -1) * dt * 1.15 + Math.max(r.up ? 0 : -9, Math.min(r.up ? 9 : 0, along * 2.2)) * dt; const p = escAt(r.e, r.up, r.h); PL.x += (p[0] - PL.x) * Math.min(1, dt * 9); PL.z += (p[2] - PL.z) * Math.min(1, dt * 9); PL.y = escY(r.h); if (r.up ? r.h > 13 : r.h < -1) { PL.lv = r.up ? 1 : 0; PL.y = PL.lv * H1; PL.x = p[0]; PL.z = p[2]; PL.ride = null; PL.cool = 1.2; done('esc'); if (r.e.store) done('sesc'); } return; }
   if (PL.seat) { if (m > .3) { PL.seat = null; [PL.x, PL.z] = PL.back; } PL.y += (floorY(PL.lv, PL.x, PL.z) - PL.y) * Math.min(1, dt * 8); return; }
@@ -154,10 +154,10 @@ function sheet(on) { if (on && (DOING.on || DOING.busy && !DOING.busy.keep)) sto
 // Fingers on the glass. On a phone the left side walks and the rest turns the camera, with as many fingers as you like: one that rests on the edge can't block the thumb next to it
 function fingerOn(id, x, y, touch) { if (touch && x < innerWidth * .45 && stick.id === null) { const J = $('stick'); stick.id = id; stick.ox = x; stick.oy = y; J.style.left = x + 'px'; J.style.top = y + 'px'; J.classList.add('on'); J.firstElementChild.style.transform = ''; } else { look.at.set(id, { x, y, m: 0 }); look.id = id; } }
 function fingerTo(id, x1, y1, touch) {
-  if (id === stick.id) { let x = x1 - stick.ox, y = y1 - stick.oy; const d = Math.hypot(x, y), m = 52; if (d > m) { x *= m / d; y *= m / d; } $('stick').firstElementChild.style.transform = `translate(${x}px,${y}px)`; const q = Math.min(1, d / m), k = q < .12 ? 0 : 1; stick.x = x / m * k; stick.y = y / m * k; return; }
+  if (id === stick.id) { let x = x1 - stick.ox, y = y1 - stick.oy; const d = Math.hypot(x, y), m = 52, far = d > m * (stick.run ? 1.3 : 1.6); if (far !== stick.run) { stick.run = far; $('stick').classList.toggle('run', far && afoot()); } if (d > m) { const r = $('stick').classList.contains('run') ? 66 : m; x *= m / d; y *= m / d; $('stick').firstElementChild.style.transform = `translate(${x * r / m}px,${y * r / m}px)`; } else $('stick').firstElementChild.style.transform = `translate(${x}px,${y}px)`; const q = Math.min(1, d / m), k = q < .12 ? 0 : 1; stick.x = x / m * k; stick.y = y / m * k; return; }
   const q = look.at.get(id); if (!q) return; const dx = x1 - q.x, dy = y1 - q.y, s = touch ? .0062 : .0042; q.m += Math.abs(dx) + Math.abs(dy); q.x = x1; q.y = y1; turn(dx * s, dy * s);
 }
-function fingerOff(id) { if (id === undefined || id === stick.id) { stick.id = null; stick.x = stick.y = 0; $('stick').classList.remove('on'); } if (id === undefined) look.at.clear(); else look.at.delete(id); look.id = look.at.size ? [...look.at.keys()].pop() : null; }
+function fingerOff(id) { if (id === undefined || id === stick.id) { stick.id = null; stick.x = stick.y = 0; stick.run = false; $('stick').classList.remove('on', 'run'); } if (id === undefined) look.at.clear(); else look.at.delete(id); look.id = look.at.size ? [...look.at.keys()].pop() : null; }
 // A button that also works while the other thumb steers (phones send no click then). Slide off the big one and you walk or look around, as if it weren't in the way
 function onTap(b, f, slide) {
   let t = null; const mine = e => t && [...e.changedTouches].find(q => q.identifier === t.id);
@@ -180,7 +180,7 @@ function controls() {
   addEventListener('resize', () => { if ($('sheet').classList.contains('on')) drawMap(); }); document.addEventListener('visibilitychange', () => { if (Sound.ctx) document.hidden ? Sound.ctx.suspend() : Sound.ctx.resume(); if (document.hidden) fingerOff(); });
 }
 const turn = (x, y) => { if (DOING.busy && DOING.busy.still || DOING.on) return; PL.turned = 2; PL.yaw -= x; PL.pitch = Math.max(-1.35, Math.min(1.35, PL.pitch - y)); };
-function enter(alone) { if (started || !R3 || $('go').disabled) return; started = true; liveEnter(alone === true); document.body.classList.add('in'); Sound.start(); $('hint').textContent = TOUCH ? 'Left thumb walks. Right thumb looks around. The arrow jumps.' : 'W A S D to walk, drag or click to look, Space to jump, E for the button, R to correct a store, Shift to hurry, Q to wave, G to dance, M for the map.'; $('bwave').hidden = false; $('hint').classList.add('on'); setTimeout(() => $('hint').classList.remove('on'), 6500); }
+function enter(alone) { if (started || !R3 || $('go').disabled) return; started = true; liveEnter(alone === true); document.body.classList.add('in'); Sound.start(); $('hint').textContent = TOUCH ? 'Left thumb walks, push past the circle to run. Right thumb looks around. The arrow jumps.' : 'W A S D to walk, drag or click to look, Space to jump, E for the button, R to correct a store, Shift to hurry, Q to wave, G to dance, M for the map.'; $('bwave').hidden = false; $('hint').classList.add('on'); setTimeout(() => $('hint').classList.remove('on'), 6500); }
 
 function animate(dt) {
   clock += dt; stepDay(dt); stepNye(dt); for (const m of waterMats) m.uniforms.uT.value = clock; let n = 0; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), S1 = new THREE.Vector3(1, 1, 1);
