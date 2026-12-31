@@ -95,7 +95,7 @@ class People {
     this.slots.forEach((p, i) => { const b = !p; if (b && !this.bare[i]) { const k = this.first + i; this.hide(k, [k * 2, k * 2 + 1]); dirty = 1; } this.bare[i] = b; });
     if (dirty) for (const m of Object.values(M)) { m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; }
   }
-  spot(lv, s) { const e = partySpot(lv); if (e) return e; const a = lv === 2 && s && s.there ? TOYPTS : lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; return a[Math.floor(rnd() * a.length)]; }
+  spot(lv, s) { const e = partySpot(lv); if (e) return e; const a = lv === 2 && s && s.there ? TOYPTS : lv < 2 && bigOpen() && rnd() < .3 ? DEPTPTS[lv] : PUBPTS[lv]; const q = a[Math.floor(rnd() * a.length)]; return lv === 1 && onDanceFloor(...q) ? a[Math.floor(rnd() * a.length)] : q; }
   shape(i, b, legs, sat) { this.fit[i] = reach(b); setBuild(this.m.torso, i, trunkOf(b)); legs.forEach((l, q) => setBuild(this.m.leg, l, legOf(b, sat, q > 1))); }
   put(i, x, y, z, a, h, sw, long, bag, arms, lean = 0) {
     const M = this.m, R = this.fit[i], k = R.arm, B = leanOver(mat4(x, y, z, 0, a, 0, h, h, h), lean), T = new THREE.Matrix4(); M.torso.setMatrixAt(i, B); M.head.setMatrixAt(i, B); M.hair.setMatrixAt(i, long ? T.multiplyMatrices(B, mat4(0, -.42, 0, 0, 0, 0, 1.08, 1.26, 1.08)) : B);
