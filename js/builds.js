@@ -1,10 +1,10 @@
 // Body builds, for you and for everybody else in the mall. One table of proportions, and one small piece of shader that shapes the same few models to it.
 // How much wider than the medium one, part by part: hip, waist, chest, shoulder, then arm, thigh and ankle, then how far the arms hang out to the side.
 const BUILDS = [      // in the order they travel. 0 is the figure everybody had before there was a choice, so nobody's look changed
-  ['Medium', 0, 0, 0, 0, 0, 0, 0, 0], ['Slim', -.1, -.12, -.1, -.08, -.14, -.15, -.12, -.01], ['Athletic', .02, .03, .13, .15, .24, .12, .06, .05],
+  ['Medium', 0, 0, 0, 0, 0, 0, 0, 0], ['Slim', -.1, -.12, -.1, -.08, -.14, -.15, -.12, -.01], ['Athletic', .08, .03, .13, .15, .24, .12, .06, .05],
   ['Curvy', .26, .08, .17, .04, .13, .27, .06, .06], ['Stocky', .19, .27, .2, .15, .28, .24, .15, .08], ['Full', .4, .44, .37, .17, .38, .4, .18, .13]], BUILDROW = [1, 0, 2, 3, 4, 5];      // BUILDROW: the order in the picker
 const MIX = [.27, .15, .14, .15, .14, .15], buildOf = r => { let i = 0; while (i < 5 && (r -= MIX[i]) >= 0) i++; return i; };      // who you meet in the halls: r from 0 to 1
-const reach = (b, w = .215) => { const [, , , , s, a, t, , o] = BUILDS[b]; return { w: w * (1 + s), arm: 1 + a, out: o, leg: .088 * (1 + t * .55) }; };      // where the arms and legs go on a build: how far out the shoulder is, how thick the arm, how far out the hip
+const reach = (b, w = .215) => { const [, , , , s, a, t, , o] = BUILDS[b]; return { w: w * (1 + s), arm: 1 + a, out: o, leg: .172 * (1 + BUILDS[b][1]) - .088 * (1 + t) }; };      // where the arms and legs go on a build: how far out the shoulder is, how thick the arm, how far out the hip, so that the thigh ends where the shirt does
 const trunkOf = b => BUILDS[b].slice(1, 5), legOf = (b, sat, shin) => { const [, , , , , , t, a] = BUILDS[b], k = (t + a) / 2; return [sat && shin ? k : t, sat && !shin ? k : a, 0, 0]; };
 const BUILDGL = `attribute vec4 aBuild;
 float wideAt(float y){float w=mix(aBuild.x,aBuild.y,smoothstep(.95,1.1,y));w=mix(w,aBuild.z,smoothstep(1.12,1.29,y));w=mix(w,aBuild.w,smoothstep(1.3,1.4,y));return w*mix(.45,1.,smoothstep(0.,.75,y))*(1.-smoothstep(1.43,1.5,y));}
