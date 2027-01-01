@@ -3,6 +3,9 @@
 // [title, título, text, texto, how to get there (optional), when that works (optional)]
 const NYENOW = () => NYE.on, NEWS = {
   on: false, from: null, key: 'spm-news', days: [
+    ['January 1', '1 de enero', [
+      ['Fountains in Center court', 'Fuentes en Center court', 'The two pools and the walkway between them are turned, like the ones in Dillard’s court.', 'Las dos fuentes y el camino entre ellas están giradas, como las de la plaza de Dillard’s.', () => goSpot(1, -59.5, 16, -73.5, 16)],
+    ]],
     ['December 31', '31 de diciembre', [
       ['Fountains in Dillard’s court', 'Fuentes en la plaza de Dillard’s', 'The fountains run the way photos from 2018 show them, under a dome with pink panels.', 'Las fuentes corren como se ven en fotos de 2018, bajo una cúpula con paneles rosas.', () => goSpot(1, 13, -50, 13, -64)],
       ['A rock band by FYE', 'Una banda de rock junto a FYE', 'Dust Advisory plays on the lower level from 4 PM to 2 AM, mall time. There’s a dance floor in front of the stage.', 'Dust Advisory toca en la planta baja de 4 PM a 2 AM, hora del mall. Hay una pista de baile frente al escenario.', () => goToRock()],
