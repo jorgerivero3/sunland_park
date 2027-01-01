@@ -275,7 +275,7 @@ function buildWorld() {
     for (const g of [-1, 1]) { const zz = z + g * 7.5; showWindow(g < 0 ? Frame(30, zz, 0, -1) : Frame(39, zz, 0, 1), 1, 8, 0); showWindow(g < 0 ? Frame(-14, zz, 0, -1) : Frame(-5, zz, 0, 1), 1, 8, 0); } }
   trainSet(); backHall();
   bench(31.5, 37.85, 1, -Math.PI / 2);
-  fountain([-73.5, 16], 'z'); fountain(DC, 'z');      // both run toward the halls, as in photographs from 2018: across the way to JCPenney here
+  fountain([-73.5, 16], 'x'); fountain(DC, 'z');      // each walkway runs across the way to JCPenney: in Dillard's court as in photographs from 2018, in center court as remembered
   // columns
   const post = (x, z, lv, t) => { const g = gi(x, z), ok = [[.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => { const i = gi(x + a, z + b); return pub[lv][i] && (!lv || walk[1][i]); }); if (!ok) return; lvl = lv; column(x, z, lv * H1, lv ? UC + .7 : LC, t ? .42 : .34, t); block(lv, rect(x - .35, x + .35, z - .35, z + .35)); };
   for (const [c, a] of [[CC, 12.2], [DC, 13.2]]) for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + .3927, q = a / Math.cos(.3927); for (const lv of [0, 1]) post(c[0] + Math.cos(an) * q, c[1] + Math.sin(an) * q, lv); }
