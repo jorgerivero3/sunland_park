@@ -122,6 +122,10 @@ The stores shut at 11 PM and open at 7 AM, which is eight real minutes.
 
 The machines are in `js/polish.js` (parking places in `POLHOMES`), the walkers in `js/walkers.js` (who they are in `WALKERS`, what they say in `TALK`, the way they go in `LAP`). The couple is in `js/pair.js` (their hours in `PAIR`, their shirts in `DUO`, where he wanders off to in `HAUNTS`). Walking with somebody is in `js/stroll.js` (what they say in `CHATTER`, and about each store in `PASSING`; `findWay` finds the way).
 
+## Car horns
+
+Any parked car can be driven, and every one has a horn: hold the button with the horn, or H on a keyboard. A car, an SUV and a truck sound different. Everyone else in the lots hears it, quieter the farther away they are, and next to nothing of it gets inside. People nearby wave, a passing car may answer, and the traffic honks at whoever stands or parks in its way for more than a few seconds. It is all in `js/honk.js` (the notes in `HONK.tones`).
+
 ## The carnival
 
 A traveling carnival stands in the far half of the food court lot, from 3 PM to 11 PM mall time. You can ride the carousel, the Sizzler, the Dragon coaster, the Pharaoh ship, the Zipper and the Ferris wheel, go down the fun slide, throw darts at balloons for a cowboy hat, and buy a corn dog, cotton candy or a lemonade. Stand by a ride and press the button to get in line; you get on when it stops, and can get off whenever you like, which puts you back at the ride's entrance.
@@ -212,6 +216,7 @@ Jump with a railing right in front of you and you go over it, down to the lower 
 - `js/rooftop.js`: the roof as seen from the air, with clear skylights to look down through
 - `js/close.js`: closing time. Gates, shoppers and staff going home, the lots emptying out
 - `js/life.js`, `js/train.js`, `js/drive.js`, `js/extras.js`: shoppers, sound, train, cars, rides and fountains
+- `js/honk.js`: car horns, yours, other players' and the traffic's
 - `js/news.js`: the What's new list and what is in it
 - `js/fresh.js`: refreshes open pages when a new version is live
 - `js/avatar.js`: the players' figures, and the mirror where you choose yours and try things on
