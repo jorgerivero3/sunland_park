@@ -7,11 +7,13 @@ const tint = (h, k) => C(h).map(v => v * k);
 const LAMP = [0, 1].map(() => new Float32Array(GW * GH).fill(.5));
 const SKY = [0, 1].map(() => new Float32Array(GW * GH));
 const SHOP = [0, 1].map(() => new Uint8Array(GW * GH));      // which store a spot is in, as its turn when the lights go out (1 to 255). 0: the halls, and the movies, which stay open
-const _tmp = new Float32Array(GW * GH);
+const _tmp = new Float32Array(GW * GH), _col = new Float64Array(GW);
 function blur(a, r) {                  // one box pass each way; call three times for a smooth falloff
   const k = 1 / (2 * r + 1);
-  for (let y = 0; y < GH; y++) { let s = 0, o = y * GW; for (let x = -r; x < GW; x++) { if (x + r < GW) s += a[o + x + r]; if (x - r - 1 >= 0) s -= a[o + x - r - 1]; if (x >= 0) _tmp[o + x] = s * k; } }
-  for (let x = 0; x < GW; x++) { let s = 0; for (let y = -r; y < GH; y++) { if (y + r < GH) s += _tmp[(y + r) * GW + x]; if (y - r - 1 >= 0) s -= _tmp[(y - r - 1) * GW + x]; if (y >= 0) a[y * GW + x] = s * k; } }
+  for (let y = 0; y < GH; y++) { let s = 0, i = y * GW; const e = i + GW; for (const q = i + r; i < q; i++) s += a[i]; i -= r; for (const q = i + r + 1; i < q; i++) { s += a[i + r]; _tmp[i] = s * k; } for (const q = e - r; i < q; i++) { s += a[i + r]; s -= a[i - r - 1]; _tmp[i] = s * k; } for (; i < e; i++) { s -= a[i - r - 1]; _tmp[i] = s * k; } }
+  _col.fill(0); for (let y = -r; y < GH; y++) {      // all columns at once, a row at a time: going down one by one jumps about in memory, which is slow on a phone
+    const o = y * GW, p = (y + r) * GW, q = (y - r - 1) * GW; if (y + r < GH) for (let x = 0; x < GW; x++) _col[x] += _tmp[p + x]; if (y - r - 1 >= 0) for (let x = 0; x < GW; x++) _col[x] -= _tmp[q + x]; if (y >= 0) for (let x = 0; x < GW; x++) a[o + x] = _col[x] * k;
+  }
 }
 const paint = (a, pts, v) => fillPoly(pts, i => { a[i] = v; });
 const SKYLIGHTS = [[-46, -13, 7.5, 'x'], [-147.5, -94, 13, 'z'], [-34.5, -14.5, 13, 'z'], [-109.5, -87, 7.5, 'x']];   // ridge skylights: from, to, centre, axis
@@ -182,22 +184,30 @@ function textSign(t, bg, fg, { w = 512, h = 80, font = SANS, weight = 600, size 
 }
 
 // ---- geometry builder ---------------------------------------------------------------------------
-class Buf { constructor(k, T = Float32Array) { this.k = k; this.n = 0; this.T = T; this.a = new T(1024 * k); } push(...v) { if (this.n + v.length > this.a.length) { const b = new this.T(this.a.length * 2); b.set(this.a); this.a = b; } this.a.set(v, this.n); this.n += v.length; } done() { return this.a.slice(0, this.n); } }
+class Buf {                             // numbers that pile up. Millions go in while the mall is built, so they are written one by one: a spread argument here took a fifth of the whole opening on a phone
+  constructor(k, T = Float32Array) { this.k = k; this.n = 0; this.T = T; this.a = new T(1024 * k); }
+  grow() { const b = new this.T(this.a.length * 2); b.set(this.a); this.a = b; }
+  two(x, y) { let n = this.n; if (n + 2 > this.a.length) this.grow(); const a = this.a; a[n++] = x; a[n++] = y; this.n = n; }
+  three(x, y, z) { let n = this.n; if (n + 3 > this.a.length) this.grow(); const a = this.a; a[n++] = x; a[n++] = y; a[n++] = z; this.n = n; }
+  four(x, y, z, w) { let n = this.n; if (n + 4 > this.a.length) this.grow(); const a = this.a; a[n++] = x; a[n++] = y; a[n++] = z; a[n++] = w; this.n = n; }
+  done() { return this.a.slice(0, this.n); }
+}
 const chunks = new Map(); let lvl = 0, glow = 0;      // glow: 0 = lit by the bake, >0 = fixed brightness
 let shop = -1, lamp = 0, pane = 0, neon = 0, cloth = 0;      // shop: which store's lights these are (-1: go by where it stands). Outdoors, lamp: lights itself, pane: a window with its turn to be lit, neon: letters that light up (1: dark ones on a light board, 2: light ones on a dark board). cloth: roof fabric
 const KX = 55;
 let roofing = 0, dry = 0, into = null;                                  // roof pieces stay visible from the parking lot
+const lastChunk = { c: null, mat: '', i: 0, j: 0, lvl: 0, roof: 0 };      // most faces go where the one before went
 function chunk(mat, x, z) {
   if (into) { let c = into.get(mat); if (!c) into.set(mat, c = { mat, p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c; }      // the contents of one store, built while you play (dry: only marking what blocks the way)
-  const q = lvl === 2 ? 130 : KX, k = mat + '|' + Math.floor((x - OX) / q) + '|' + Math.floor((z - OZ) / q) + (lvl === 2 ? '|out' : lvl === 3 ? '|toys' : roofing ? '|roof' : mat === 'flat' || mat === 'merch' ? '|' + lvl : '');
-  let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : lvl === 3 ? 'toys' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); return c;
+  const q = lvl === 2 ? 130 : KX, i = Math.floor((x - OX) / q), j = Math.floor((z - OZ) / q), L = lastChunk; if (L.c && L.mat === mat && L.i === i && L.j === j && L.lvl === lvl && L.roof === roofing) return L.c; const k = mat + '|' + i + '|' + j + (lvl === 2 ? '|out' : lvl === 3 ? '|toys' : roofing ? '|roof' : mat === 'flat' || mat === 'merch' ? '|' + lvl : '');
+  let c = chunks.get(k); if (!c) chunks.set(k, c = { mat, lvl: lvl < 2 && !roofing && (mat === 'flat' || mat === 'merch') ? lvl : -1, where: lvl === 2 ? 'out' : lvl === 3 ? 'toys' : roofing ? 'roof' : 'in', p: new Buf(3), u: new Buf(2), c: new Buf(3), l: new Buf(4, Uint8Array) }); L.c = c; L.mat = mat; L.i = i; L.j = j; L.lvl = lvl; L.roof = roofing; return c;
 }
 function vert(c, p, u, v, col, f) {
-  if (lvl === 2) { const g = glow || f; c.c.push(col[0] * g, col[1] * g, col[2] * g); c.l.push(lamp || (glow && glow !== 1) ? 255 : 0, pane, neon === 2 ? 255 : 0, neon === 1 ? 255 : 0); }      // outdoors only the thing's own color is kept: sun, sky and lamps are added as you look
+  if (lvl === 2) { const g = glow || f; c.c.three(col[0] * g, col[1] * g, col[2] * g); c.l.four(lamp || (glow && glow !== 1) ? 255 : 0, pane, neon === 2 ? 255 : 0, neon === 1 ? 255 : 0); }      // outdoors only the thing's own color is kept: sun, sky and lamps are added as you look
   else { const i = gi(p[0], p[2]), id = c.mat === 'sign' || c.mat === 'sign2' || c.mat === 'cine' || roofing || cloth ? 0 : shop >= 0 ? shop : i < 0 ? 0 : SHOP[lvl][i];
-    if (glow) { c.c.push(col[0] * glow, col[1] * glow, col[2] * glow); c.l.push(cloth || c.mat === 'glaze' ? 255 : 0, cloth * 255, id, 0); }
-    else { const l = lightAt(lvl, p[0], p[2]); c.c.push(col[0] * l[0] * f, col[1] * l[1] * f, col[2] * l[2] * f); c.l.push(l[3] * 255, 0, id, 0); } }
-  c.p.push(p[0], p[1], p[2]); c.u.push(u, v);
+    if (glow) { c.c.three(col[0] * glow, col[1] * glow, col[2] * glow); c.l.four(cloth || c.mat === 'glaze' ? 255 : 0, cloth * 255, id, 0); }
+    else { const l = lightAt(lvl, p[0], p[2]); c.c.three(col[0] * l[0] * f, col[1] * l[1] * f, col[2] * l[2] * f); c.l.four(l[3] * 255, 0, id, 0); } }
+  c.p.three(p[0], p[1], p[2]); c.u.two(u, v);
 }
 function quad(mat, a, b, c, d, col = '#ffffff', uv = [0, 0, 1, 0, 1, 1, 0, 1], f = 1, ao = 1) {
   if (dry) return;
@@ -270,5 +280,5 @@ function buildChunks(scene, MATS) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p.done(), 3)); g.setAttribute('uv', new THREE.BufferAttribute(c.u.done(), 2)); g.setAttribute('color', new THREE.BufferAttribute(c.c.done(), 3)); g.setAttribute('li', new THREE.BufferAttribute(c.l.done(), 4, true));
     const m = new THREE.Mesh(g, c.where !== 'out' ? MATS[c.mat] : outs[c.mat] || (outs[c.mat] = outMat(MATS[c.mat]))); m.matrixAutoUpdate = false; m.name = c.mat; m.userData.where = c.where; m.userData.lvl = c.lvl; if (c.mat === 'glass') m.renderOrder = 5; if (c.mat === 'shaft') m.renderOrder = 6; scene.add(m);
   }
-  const n = chunks.size; chunks.clear(); return n;
+  const n = chunks.size; chunks.clear(); lastChunk.c = null; return n;
 }

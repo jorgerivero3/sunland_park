@@ -261,7 +261,7 @@ function walls() {                       // any edge of the public floor with no
 function showWindow(F, u0, u1, lv) {     // lit display window set into a blank wall, as on the corners of the lower courts
   const y = lv * H1; lvl = lv; glow = .8; panel(F, u0, u1, y + .45, y + 2.9, -.02, '#efe6d8'); glow = 0; box(F, u0 - .12, u1 + .12, y + .3, y + .48, -.62, .02, '#e2d3bf'); box(F, u0 - .12, u1 + .12, y + 2.85, y + 3, -.62, .02, '#e2d3bf', { bot: true }); for (const u of [u0 - .06, u1 + .06]) box(F, u - .06, u + .06, y + .48, y + 2.85, -.62, .02, '#e2d3bf', { top: false }); for (let u = u0 + .6; u < u1 - .3; u += 1.1) mannequin(F, u, -.32, y + .48); panel(F, u0, u1, y + .48, y + 2.85, -.6, '#dfe9e8', 'glass'); block(lv, F.poly(u0 - .15, u1 + .15, -.66, .1));
 }
-function buildWorld() {
+async function buildWorld() {
   const upper = p => VOIDS.filter(v => v.p.every(q => inPoly(q[0], q[1], p))).map(v => v.p);
   for (const lv of [0, 1]) { lvl = lv; const m = 'marble' + lv; for (const [p, , h] of PUB[lv]) { const s = PITS.filter(q => q.lv === lv && inPoly(q.p[4][0], q.p[4][1], p)); surface(p, s.length ? s.map(q => q.hole) : lv ? h.map(i => VOIDS[i].p) : [], lv * H1, STONE, m); } for (const h of HALLS) surface(h.p, [], lv * H1, STONE, m); }
   lvl = 0; const drop = n => n.includes('wing') ? 0 : .004;      // the pieces of ceiling overlap where a wing meets a court, so the courts hang a hair lower
@@ -269,7 +269,7 @@ function buildWorld() {
   lvl = 1; const [r1, r2, r3, r4, hC, hD, hF, hS] = CEIL_HOLES; PUB[1].forEach(([p, n], i) => surface(p, [[r2], [hD], [r3], [hF], [], [r1], [hC, r4], [hS], []][i], UC - drop(n), CREAM, 'flat', .95)); for (const h of HALLS) surface(h.p, [], UC - .008, CREAM, 'flat', .9);
   roofing = 1; SKYLIGHTS.forEach(ridge); courtCeiling(CC, 12.8, 11.9); courtCeiling(DC, 16.4, 15.1); courtCeiling(SC, 9, 8.4); dome(CC); dome(DC, DOMEK, DOMEPINK); tent(SC, 8.3, UC + 1.9, UC + 7.6, 1); roofing = 0; foodRoof(); roofFixtures(); lamps(); coffers();
   VOIDS.forEach(v => railing(v.p, v.gaps || v.esc, undefined, v.low)); sunkenFloors();
-  STORES.forEach(store); ANCHORS.forEach(anchorStore); walls(); DOORS.forEach(doors);
+  await breathe(); STORES.forEach(store); for (const a of ANCHORS) { await breathe(); anchorStore(a); } await breathe(); walls(); DOORS.forEach(doors);
   
   { const a = 15, t = a * T8, L = t * 2 * Math.SQRT1_2 * Math.SQRT2, [x, z] = DC; for (const [p, nx, nz, near] of [[[x - a, z - t], -R, -R, 1], [[x + t, z - a], R, -R, 0], [[x + a, z + t], R, R, 1], [[x - t, z + a], -R, R, 0]]) showWindow(Frame(p[0], p[1], nx, nz), near ? .8 : L - 5.8, near ? 5.8 : L - .8, 0);
     for (const g of [-1, 1]) { const zz = z + g * 7.5; showWindow(g < 0 ? Frame(30, zz, 0, -1) : Frame(39, zz, 0, 1), 1, 8, 0); showWindow(g < 0 ? Frame(-14, zz, 0, -1) : Frame(-5, zz, 0, 1), 1, 8, 0); } }

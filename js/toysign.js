@@ -10,7 +10,8 @@ const TLETTER = {
   R: 'M76 88V13H46C16 13 16 56 46 56H76M46 56L22 88' };      // the R faces the wrong way, as it should
 function toyLetter(g, c, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.lineJoin = 'round'; g.strokeStyle = col; g.lineWidth = 27; g.stroke(new Path2D(TLETTER[c])); g.restore(); }
 function edged(g, w, h, px, f) {                // the same picture with a white edge round it, like a sticker
-  const [a, p] = canvas(w, h); f(p); const [b, q] = canvas(w, h); q.drawImage(a, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffffff'; q.fillRect(0, 0, w, h); for (let i = 0; i < 32; i++) g.drawImage(b, Math.cos(i * Math.PI / 16) * px, Math.sin(i * Math.PI / 16) * px); g.drawImage(a, 0, 0);
+  const [a, p] = canvas(w, h); f(p); const W = Math.ceil(w / 2), H = Math.ceil(h / 2), [b, q] = canvas(W, H); for (let i = 0; i < 16; i++) q.drawImage(a, Math.cos(i * Math.PI / 8) * px / 2, Math.sin(i * Math.PI / 8) * px / 2, w / 2, h / 2);      // the edge at half size: it is only white, and this was a fifth of the whole opening
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffffff'; q.fillRect(0, 0, W, H); g.drawImage(b, 0, 0, W * 2, H * 2); g.drawImage(a, 0, 0);
 }
 function toyWords(g, x, y, s) {           // TOYS R US, x to the left edge, s the height of a letter
   const L = [['T', 0, '#e0302a'], ['O', .93, '#f58a1f'], ['Y', 1.88, '#2fa84c'], ['S', 2.76, '#d63a8e'], ['U', 5.26, '#2fa84c'], ['S', 6.2, '#e0302a']], m = x + 4.5 * s, r = s * .98;
@@ -37,11 +38,13 @@ function toyWhole(g, w, h) {                    // the giraffe standing, for the
   for (const k of [-1, 1]) { g.lineCap = 'round'; g.strokeStyle = TFUR; g.lineWidth = 62; g.beginPath(); g.moveTo(m + k * 150, 760); if (k < 0) g.quadraticCurveTo(m - 260, 730, m - 262, 600); else g.quadraticCurveTo(m + 236, 850, m + 176, 930); g.stroke(); el(k < 0 ? m - 262 : m + 176, k < 0 ? 590 : 934, 36, 36, TSPOT); }
   starPath(g, m, 822, 92); g.fillStyle = '#ffffff'; g.fill(); starPath(g, m, 822, 78); g.fillStyle = TNAVY; g.fill(); toyLetter(g, 'R', m - 33, 794, 64, '#ffd024');
 }
-(() => {
-  const [c, g] = canvas(2048, 2048); TSHEET.c = c; const at = (n, f) => { const [x, y, w, h] = TCUT[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); };
+// The sheet is painted a picture at a time once the mall is open: the store is across the street, and nobody sees it from where they come in
+{
+  const [c, g] = canvas(2048, 2048); TSHEET.c = c; TSHEET.todo = []; const at = (n, f) => TSHEET.todo.push(() => { const [x, y, w, h] = TCUT[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); });
   at('logo', (w, h) => { edged(g, w, h, 12, p => { p.save(); p.beginPath(); p.rect(0, 0, w, 700); p.clip(); toyGiraffe(p, 1217, 22, 388); p.restore(); }); edged(g, w, h, 12, p => toyWords(p, 115, 505, 245)); }); at('plain', (w, h) => edged(g, w, h, 9, p => toyWords(p, 42, 96, 176)));
   at('head', (w, h) => { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(w / 2, h / 2, 396, 0, 7); g.fill(); g.fillStyle = '#ffd024'; g.beginPath(); g.arc(w / 2, h / 2, 366, 0, 7); g.fill(); g.beginPath(); g.arc(w / 2, h / 2, 366, 0, 7); g.clip(); toyGiraffe(g, w / 2, 84, 640); });
   at('whole', (w, h) => edged(g, w, h, 10, p => toyWhole(p, w, h))); at('star', (w, h) => { starPath(g, w / 2, h / 2 + 14, 276); g.fillStyle = '#ffffff'; g.fill(); starPath(g, w / 2, h / 2 + 14, 240); g.fillStyle = TNAVY; g.fill(); toyLetter(g, 'R', w / 2 - 104, h / 2 - 84, 200, '#ffd024'); });
-  g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgba(255,255,255,.012)'; g.fillRect(0, 0, 2048, 2048);      // white, not black, behind the clear parts, or the edges come out dark
-})();
+  TSHEET.todo.push(() => { g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgba(255,255,255,.012)'; g.fillRect(0, 0, 2048, 2048); TSHEET.tex.needsUpdate = true; });      // white, not black, behind the clear parts, or the edges come out dark
+}
+function paintToys() { const f = TSHEET.todo.shift(); if (!f) return; f(); setTimeout(paintToys, 120); }
 function toyPic(F, m, y, w, d, n) { const S = toyCut(n), h = w / S.a; panel(F, m - w / 2, m + w / 2, y, y + h, d, '#ffffff', 'toysign', S.uv, 1); return h; }      // one of the pictures, its foot at y
