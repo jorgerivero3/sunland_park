@@ -3,7 +3,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { cleanName } from './_names.js';
 
-export const CAP = 30;                         // players in one mall
+export const CAP = 30;                         // players in one private mall. The public one takes everybody
+const PUBLIC = 'open-1';                       // there is only one, however many come
 const TICK = 150, BEAT = 8000, QUIET = 20000, AWAY = 10 * 60000, PEER = 32000, PER_IP = 40, SHIRTS = 8, WELLS = 3, ATMS = 3, LOOKS = 1 << 27, GEARS = 2 ** 51;
 const LOW = [-34000, -1000, -49000, 0, -629, 0, 0], HIGH = [33500, 9000, 20000, 3, 629, 6, 399999], DAY = 1440000, SPOTS = 12000;   // cm: x y z, floor, turn x100, pose, and which car, machine or person
 export const CLOSE = { bad: 4000, moved: 4001, away: 4002, full: 4003, busy: 4004 };
@@ -48,8 +49,8 @@ export class Mall {
   }
   join(c, m) {
     const s = state(m.s); if (typeof m.k !== 'string' || !/^[\w-]{16,64}$/.test(m.k) || !s || (m.r && !/^[a-z0-9]{8,16}$/.test(m.r))) { c.ws.close(CLOSE.bad); return; }
-    const id = createHash('sha256').update(m.k).digest('hex').slice(0, 10), open = r => !r || r.players.has(id) || r.players.size < CAP;
-    let name = m.r ? 'p-' + m.r : ''; if (m.r) { if (!open(this.rooms.get(name))) { c.ws.close(CLOSE.full); return; } } else for (let i = 1; !name; i++) if (open(this.rooms.get('open-' + i))) name = 'open-' + i;
+    const id = createHash('sha256').update(m.k).digest('hex').slice(0, 10), name = m.r ? 'p-' + m.r : PUBLIC, full = this.rooms.get(name);
+    if (m.r && full && !full.players.has(id) && full.players.size >= CAP) { c.ws.close(CLOSE.full); return; }
     const r = this.room(name), was = r.players.get(id), p = { id, f: this.me, at: this.now(), n: cleanName(m.n), c: int(m.c, SHIRTS), k: int(m.l, LOOKS), g: int(m.g, GEARS), s, ws: c.ws, stir: this.now() }; for (const q of r.players.values()) this.lay(r, q); c.p = p; c.r = r; p.conn = c; r.players.set(id, p);
     if (was?.ws && was.ws !== c.ws) { const w = was.ws; was.ws = null; w.close(CLOSE.moved); }
     this.say(c.ws, { t: 'w', id, n: p.n, max: this.maxAge, on: this.me, linked: this.linked(), p: [...r.players.values()].filter(q => q !== p).map(card), f: this.floor(r).length ? pack(r.floor) : undefined });
@@ -60,7 +61,10 @@ export class Mall {
   room(name) {
     let r = this.rooms.get(name); if (r) return r;
     r = { name, players: new Map(), peers: new Map(), roster: true, beat: this.now(), sent: 0, floor: [], night: nightAt(this.now()) }; this.rooms.set(name, r); r.timer = setInterval(() => this.turn(r), this.tick);
-    if (this.link) this.link.on(name, m => { if (this.rooms.get(name) === r) this.peer(r, m); }).then(async () => { if (this.rooms.get(name) !== r) return; this.link.send(name, { f: this.me, t: 'a' }); const n = r.night, L = (await this.link.laid(name, n)).flatMap(open).slice(0, SPOTS); if (L.length && this.rooms.get(name) === r && r.night === n) { r.floor = L.concat(r.floor); this.tell(r, { t: 'p', l: pack(L) }); } });
+    if (this.link) this.link.on(name, m => { if (this.rooms.get(name) === r) this.peer(r, m); }, async () => {      // now, and whenever the line comes back: ask who else is here and say who is here
+      if (this.rooms.get(name) !== r) return; this.link.send(name, { f: this.me, t: 'a' }); r.roster = true; if (r.asked) return; r.asked = true;
+      const n = r.night, got = await this.link.laid(name, n); if (!got) { r.asked = false; return; } const L = got.flatMap(open).slice(0, SPOTS); if (L.length && this.rooms.get(name) === r && r.night === n) { r.floor = L.concat(r.floor); this.tell(r, { t: 'p', l: pack(L) }); }
+    });
     return r;
   }
   shut(r) { clearInterval(r.timer); this.rooms.delete(r.name); if (this.link) { this.link.send(r.name, { f: this.me, t: 'r', p: [] }); this.link.off(r.name); } }
