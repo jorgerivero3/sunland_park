@@ -23,7 +23,7 @@ float s=abs(fract((vP.z+.1)/1.4)-.5)*1.4;c*=mix(.45,1.,smoothstep(.004,.012,s));
 function meInGlass() {                          // your own figure, which only the mirror sees. When you already see yourself from outside, that one is in it as well
   if (!LIVE.fig) return; const F = MIRR.me ??= new Avatars(scene, 1, LIVE.fig.parts), sig = LIVE.look + '/' + LIVE.shirt + '/' + LIVE.gear; if (!started || PL.lv > 1 || WITH.seenMe || ME.on || ME.k || POL.me || POL.back || PL.toy || PL.train === 'ride') { F.hide(0); F.flush(); return; }
   if (MIRR.sig !== sig) { MIRR.sig = sig; F.hide(0); F.wear(0, LIVE.look, LIVE.shirt, LIVE.gear); } const v = Math.hypot(PL.vx, PL.vz), wave = LIVE.hand > 0 ? LIVE.hand : 0, sw = PL.ride ? 0 : Math.sin(PL.bob) * .55 * Math.min(1, v / 2.6);
-  if (PL.seat) F.sit(0, PL.x, floorY(PL.lv, PL.x, PL.z), PL.z, PL.seat[3] + Math.PI, wave); else F.stand(0, PL.x, PL.y, PL.z, PL.yaw + Math.PI, sw, wave); F.flush(); for (const m of [...F.all, ...Object.values(F.more)]) m.layers.set(5);
+  if (PL.seat) F.sit(0, PL.x, floorY(PL.lv, PL.x, PL.z), PL.z, PL.seat[3] + Math.PI, wave); else F.who[0].five = fiveOf(PL), F.stand(0, PL.x, PL.y, PL.z, PL.yaw + Math.PI, sw, wave); F.flush(); for (const m of [...F.all, ...Object.values(F.more)]) m.layers.set(5);
 }
 const _gf = new THREE.Frustum(), _gm = new THREE.Matrix4();
 function drawMirror(out) {                      // once a frame, before the hall itself

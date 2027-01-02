@@ -77,7 +77,7 @@ function stepLive(dt) {
     else if (o.pose === 6) { const h = on || o, [x, z] = on ? onBack(h) : [o.x, o.z]; F.stand(i, x, h.lv * H1 + .25, z, h.a, 0, hi, true); if (on) { o.x = x; o.z = z; o.a = h.a; } top = 2.27; }
     else if (o.bal) F.stand(i, o.x, o.y, o.z, o.a, 0, hi);
     else if (o.pose) { F.sit(i, o.x, o.y + (o.pose === 3 ? .1 : 0), o.z, o.a, hi); top = 1.6; }
-    else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = offFloor(o.lv, o.x, o.y, o.z) ? .5 : Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); if (!danceOther(F, o, sw, hi, dt)) F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, hi); }
+    else { o.ph += dt * Math.min(o.sp, 5) * 3.1; const sw = offFloor(o.lv, o.x, o.y, o.z) ? .5 : Math.sin(o.ph) * .55 * Math.min(1, o.sp / 1.3); F.who[i].five = fiveOf(o); if (!danceOther(F, o, sw, hi, dt)) F.stand(i, o.x, o.y - Math.abs(sw) * .03, o.z, o.a, sw, hi); }
     if (o.wave && o.pose !== 2 && Math.min(o.wave * 4, (2.4 - o.wave) * 5) > .5) top = 2.2;
     const d = Math.hypot(o.x - eye.x, o.y + 1.6 - eye.y, o.z - eye.z), k = Math.max(.17, Math.min(1.5, 24 * tall * d)), g = o.tag; g.visible = d < 60 && started && POL.back !== o.id; g.position.set(o.x, o.y + top * (o.pose === 2 ? 1 : o.h), o.z); g.scale.set(k * g.userData.a, k, 1); g.material.opacity = Math.max(0, Math.min(1, (60 - d) / 15));
   }

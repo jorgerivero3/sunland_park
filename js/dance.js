@@ -31,10 +31,10 @@ function drawDance(F, i, x, y, z, a, d, { sw = 0, hi = 0, give = 0, sip = 0 }) {
   for (const o of [0, 1]) { if (o ? has : hi) continue; const g = o ? 1 : -1, v = new THREE.Vector3(...A.slice(o * 3, o * 3 + 3)); if (v.y < 0) v.x = Math.max(v.x, wide, w.out || 0); v.normalize().multiplyScalar(.53); handTo(F, i, o, B, [g * (w.w + v.x), 1.385 + v.y, v.z]); } w.turn = w.lean = w.give = w.sip = 0;
 }
 function danceMe(F, sw, hi) {                   // your own figure, as you see it from behind
-  const d = DANCE.me; if (!d.p) return false; const s = HANDS.bite > 0 ? Math.sin(Math.min(1, 1 - HANDS.bite) * Math.PI) : 0; drawDance(F, ME.slot, PL.x, PL.y, PL.z, WITH.a, d, { sw, hi, give: NYE.clink ? NYE.clink.k : 0, sip: Math.min(1, s * 1.5) }); return true;
+  const d = DANCE.me; if (!d.p || F.who[ME.slot].five) return false; const s = HANDS.bite > 0 ? Math.sin(Math.min(1, 1 - HANDS.bite) * Math.PI) : 0; drawDance(F, ME.slot, PL.x, PL.y, PL.z, WITH.a, d, { sw, hi, give: NYE.clink ? NYE.clink.k : 0, sip: Math.min(1, s * 1.5) }); return true;
 }
 function danceOther(F, o, sw, hi, dt) {         // somebody else's. False: they are only standing or walking
-  const d = o.dn ??= { k: 0, b: 0, p: null, seed: parseInt(o.id.slice(0, 4), 16) % 4 || 0 }; if (!danceStep(d, o, o.dance, dt)) return false; drawDance(F, o.i, o.x, o.y, o.z, o.a, d, { sw, hi }); return true;
+  const d = o.dn ??= { k: 0, b: 0, p: null, seed: parseInt(o.id.slice(0, 4), 16) % 4 || 0 }; if (!danceStep(d, o, o.dance, dt) || F.who[o.i].five) return false; drawDance(F, o.i, o.x, o.y, o.z, o.a, d, { sw, hi }); return true;
 }
 function stepDance(dt) {
   if (!started) return; const can = canDance(), b = $('bdance'); if (DANCE.on && !can) danceNow(false); if (b.hidden === can) b.hidden = !can; danceStep(DANCE.me, PL, DANCE.on, dt); if (!DANCE.on) return;
