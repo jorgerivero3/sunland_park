@@ -109,7 +109,7 @@ function hallFar(x, z, lv) {                    // music at a spot on a floor of
   return [k / (1 + (d / 13) ** 1.05), d * (k < 1 ? 1.6 : 1) + (PL.lv === 2 ? 90 : 0)];
 }
 function mariachiHush(Q = MAR) {                       // 0 to 1: how much of the band there is just now
-  const h = DAY.h; let k = h < Q.hours[1] ? 1 - ease(Q.hours[1] - .45, Q.hours[1] - .03, h) : h >= Q.hours[0] ? ease(Q.hours[0], Q.hours[0] + .06, h) : 0; if (NYE.on) { const s = toNew(h); if (s < 16 && s > -62) k *= s > 0 ? ease(12, 16, s) : ease(56, 62, -s); } return k;      // they stop for the countdown and Auld Lang Syne
+  const h = DAY.h; let k = h < Q.hours[1] ? 1 - ease(Q.hours[1] - .45, Q.hours[1] - .03, h) : h >= Q.hours[0] ? ease(Q.hours[0], Q.hours[0] + .06, h) : 0; if (NYE.on) { const s = toNew(h); if (s < 16 && s > -AULDT[1] - 2) k *= s > 0 ? ease(12, 16, s) : ease(AULDT[1] - 2, AULDT[1] + 1, -s); } return k;      // they stop for the countdown and Auld Lang Syne
 }
 const BANDS = [[MAR, marOpen, mariachiFar]], besides = Q => Math.hypot(...BANDS.map(([B, open, far]) => B !== Q && open() ? far()[0] * B.vol : 0));      // everybody who plays: party.js and rock.js add theirs. besides: how loud the others are here
 const marHalt = (Q = MAR) => { const S = Q.S; if (!S) return; Q.S = null; try { S.src.stop(Sound.ctx.currentTime + .4); } catch (e) { } S.g.gain.setTargetAtTime(0, Sound.ctx.currentTime, .1); setTimeout(() => { for (const n of [S.src, S.low, S.g, S.wet, S.pan]) n && n.disconnect(); }, 900); };
