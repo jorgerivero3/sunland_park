@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import net from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 import { Mall, CAP, CLOSE } from './_mall.js';
 import { cleanName } from './_names.js';
@@ -43,9 +44,9 @@ test('food held out, taken and taken back reaches everyone, if the two are close
   b.send({ t: 'b', to: a.me.id, y: 1 }); await wait(40); assert.deepEqual(of(a), [{ t: 'b', id: b.me.id, to: a.me.id, y: 1 }]); for (const m of [{ to: c.me.id, y: 0 }, { to: c.me.id, y: 1 }, { to: b.me.id, y: 0 }, { to: 'nobody', y: 2 }, { to: a.me.id, y: 3 }, { to: a.me.id }, { y: 0 }, { to: ['x'], y: 1 }]) b.send({ t: 'b', ...m }); await wait(40); assert.equal(of(a).length, 1); a.go(at(9000, 200)); a.send({ t: 'b', to: b.me.id, y: 2 }); await wait(40); assert.equal(of(b).at(-1).y, 2, 'taking it back works from any distance'); S.stop();
 });
 test('private malls are separate', async () => { const S = await serve(), a = await player(S.url, { r: 'abcd2345' }), b = await player(S.url), c = await player(S.url, { r: 'abcd2345' }); await wait(50); assert.deepEqual([a, b, c].map(p => p.seen.size), [1, 0, 1]); S.stop(); });
-test('a full public mall opens another, a full private one says so', async () => {
+test('everyone gets into the one public mall, a full private one says so', async () => {
   const S = await serve(), pub = [], prv = []; for (let i = 0; i < CAP + 2; i++) { pub.push(await player(S.url)); prv.push(await player(S.url, { r: 'fullfull' })); }
-  await wait(50); assert.deepEqual([...S.mall.rooms].map(([n, r]) => [n, r.players.size]), [['open-1', CAP], ['p-fullfull', CAP], ['open-2', 2]]); assert.equal(prv.at(-1).code, CLOSE.full); S.stop();
+  await wait(50); assert.deepEqual([...S.mall.rooms].map(([n, r]) => [n, r.players.size]), [['open-1', CAP + 2], ['p-fullfull', CAP]]); assert.equal(prv.at(-1).code, CLOSE.full); S.stop();
 });
 test('coming back with the same key replaces the old connection without a blink', async () => {
   const S = await serve(), a = await player(S.url), w = await player(S.url), a2 = await player(S.url, { k: a.k, s: at(300, 300) }); await wait(60);
@@ -71,4 +72,18 @@ test('two servers share a mall through Redis', { skip: !process.env.TEST_REDIS &
   await ride(c, [[-1000, 300], [-1200, 300], [-1400, 300], [-1400, 500]]); c.go(at(900, 901)); await wait(250); { const late = await player(S[1].url, { n: 'Late' }), l = lines(late.me.f); assert.deepEqual(l[0]?.at(-1), [-14, 5, 0], 'the other server knows the floor too'); late.ws.close(); await wait(120); }
   { const l3 = await link(env), s3 = await serve({ link: l3, beat: 300 }), n = await player(s3.url, { n: 'New' }); await wait(400); const f = n.me.f || n.got.find(m => m.t === 'p')?.l; assert.deepEqual(lines(f)[0]?.at(-1), [-14, 5, 0], 'and so does a server that has only just started'); n.ws.close(); await wait(150); s3.stop(); l3.close(); }
   S[0].stop(); await wait(250); assert.equal(b.seen.size, 0); S[1].stop(); await wait(100); for (const l of L) l.close();
+});
+
+// a line to Redis that can go dead the way a sleeping server's does: nothing arrives any more and, at first, nobody says so
+async function wire(to) {
+  const { port, hostname } = new URL(to), L = new Set(), s = net.createServer(a => { const b = net.connect(+port || 6379, hostname), l = { a, b, dead: false }; L.add(l); a.on('data', d => l.dead || b.write(d)); b.on('data', d => l.dead || a.write(d)); for (const q of [a, b]) { q.on('error', () => { }); q.on('close', () => { a.destroy(); b.destroy(); L.delete(l); }); } });
+  await new Promise(r => s.listen(0, '127.0.0.1', r)); return { url: 'redis://127.0.0.1:' + s.address().port, die() { for (const l of L) l.dead = true; }, cut() { for (const l of L) l.a.destroy(); }, stop() { this.cut(); s.close(); } };
+}
+const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 50) await wait(50); return !!f(); };
+for (const [what, how] of [['went dead while nobody was there', 'asleep'], ['goes dead with people inside', 'inside'], ['is cut while a player walks in', 'cut']]) test('one mall again after a server\'s line to Redis ' + what, { skip: !process.env.TEST_REDIS && 'set TEST_REDIS to run' }, async () => {
+  const W = await wire(process.env.TEST_REDIS), VERCEL_ENV = 'test-' + key(), L = [await link({ REDIS_URL: process.env.TEST_REDIS, VERCEL_ENV }), await link({ REDIS_URL: W.url, VERCEL_ENV })], S = [await serve({ link: L[0] }), await serve({ link: L[1] })]; await until(() => L[1].ready(), 3000);
+  const a = await player(S[0].url, { n: 'Ana' }); let b; if (how === 'inside') { b = await player(S[1].url, { n: 'Beto' }); assert.ok(await until(() => a.seen.size && b.seen.size, 2000)); }
+  W.die(); b ??= await player(S[1].url, { n: 'Beto' }); if (how === 'cut') { await wait(100); W.cut(); } const c = await player(S[0].url, { n: 'Caro' });
+  assert.ok(await until(() => b.seen.has(c.me.id) && b.seen.has(a.me.id) && a.seen.has(b.me.id) && c.seen.has(b.me.id), 15000), 'everyone sees everyone'); a.go(at(700, 701)); b.go(at(800, 801)); assert.ok(await until(() => b.seen.get(a.me.id)?.[4][0] === 700 && a.seen.get(b.me.id)?.[4][0] === 800, 2000), 'and sees them move');
+  for (const s of S) s.stop(); await wait(100); for (const l of L) l.close(); W.stop();
 });
