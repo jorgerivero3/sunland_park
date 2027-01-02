@@ -4,6 +4,7 @@
 const NYENOW = () => NYE.on, NEWS = {
   on: false, from: null, key: 'spm-news', days: [
     ['January 1', '1 de enero', [
+      ['Softer hands', 'Manos más suaves', 'Everyone in the mall has rounder hands with real fingers, and so do you when you hold a snack or paint your nails.', 'Todos en el mall tienen manos más redondas, con dedos de verdad, y tú también cuando llevas algo de comer o te pintas las uñas.'],
       ['High fives that land', 'Choques de manos que sí chocan', 'The two of you turn to each other, open your hands and meet palm to palm.', 'Los dos se voltean a ver, abren la mano y chocan palma con palma.'],
       ['Honk the horn', 'Toca el claxon', 'Get in any parked car and hold the horn button, or H on a keyboard. Everyone in the lots can hear you, and the traffic honks if you block it.', 'Súbete a cualquier carro estacionado y mantén presionado el botón del claxon, o la H en el teclado. Todos en el estacionamiento te oyen, y los otros carros pitan si les estorbas.', () => newsDoor('Food court entrance')],
       ['Opens faster', 'Abre más rápido', 'The mall takes less time to open, most of all on slower phones.', 'El mall tarda menos en abrir, sobre todo en teléfonos más lentos.'],
