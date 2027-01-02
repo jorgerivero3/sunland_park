@@ -4,6 +4,7 @@
 const NYENOW = () => NYE.on, NEWS = {
   on: false, from: null, key: 'spm-news', days: [
     ['January 1', '1 de enero', [
+      ['Honk the horn', 'Toca el claxon', 'Get in any parked car and hold the horn button, or H on a keyboard. Everyone in the lots can hear you, and the traffic honks if you block it.', 'Súbete a cualquier carro estacionado y mantén presionado el botón del claxon, o la H en el teclado. Todos en el estacionamiento te oyen, y los otros carros pitan si les estorbas.', () => newsDoor('Food court entrance')],
       ['Opens faster', 'Abre más rápido', 'The mall takes less time to open, most of all on slower phones.', 'El mall tarda menos en abrir, sobre todo en teléfonos más lentos.'],
       ['One public mall', 'Un solo mall público', 'Everyone who walks into the public mall is in the same one now. Before, friends could end up in separate ones.', 'Todos los que entran al mall público están ahora en el mismo. Antes, los amigos podían terminar en malls separados.'],
       ['Fountains in Center court', 'Fuentes en Center court', 'The two pools and the walkway between them are turned, like the ones in Dillard’s court.', 'Las dos fuentes y el camino entre ellas están giradas, como las de la plaza de Dillard’s.', () => goSpot(1, -59.5, 16, -73.5, 16)],
