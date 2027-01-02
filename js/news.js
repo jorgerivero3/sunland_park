@@ -4,6 +4,7 @@
 const NYENOW = () => NYE.on, NEWS = {
   on: false, from: null, key: 'spm-news', days: [
     ['January 1', '1 de enero', [
+      ['Opens faster', 'Abre más rápido', 'The mall takes less time to open, most of all on slower phones.', 'El mall tarda menos en abrir, sobre todo en teléfonos más lentos.'],
       ['Fountains in Center court', 'Fuentes en Center court', 'The two pools and the walkway between them are turned, like the ones in Dillard’s court.', 'Las dos fuentes y el camino entre ellas están giradas, como las de la plaza de Dillard’s.', () => goSpot(1, -59.5, 16, -73.5, 16)],
     ]],
     ['December 31', '31 de diciembre', [

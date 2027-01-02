@@ -7,7 +7,18 @@ A walkable 3D version of Sunland Park Mall in El Paso, Texas, laid out the way i
     npm install
     npm run dev
 
-Then go to http://localhost:8000. There is no build step. The page loads three.js r160 from jsDelivr, so it needs an internet connection.
+Then go to http://localhost:8000. There is no build step. three.js r160 (MIT license) is in `vendor/`, with its version in the file's name because browsers keep that folder for a year: a new version needs a new name.
+
+## Opening quickly
+
+The whole mall is built in the browser each time, which is a few seconds of work on a computer and several times that on a cheaper phone. What keeps it short:
+
+- `init` in `js/main.js` works in steps with `await breathe()` between them, so the page keeps responding and the button fills up. Nothing else in the game may run until it is done.
+- `readyCard` sends the pictures and the graphics programs to the graphics card before the button turns into "Walk in". The programs go all at once, because most phones can prepare several side by side.
+- The Toys R Us sign is painted just after that, since nobody sees it from where they come in.
+- A phone that draws slowly gets a smaller picture after a few seconds (`TIERS`).
+
+Under Events in the Vercel project, "Front door" says how long it takes people, and can be split by operating system.
 
 ## Multiplayer
 
