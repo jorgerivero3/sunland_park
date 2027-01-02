@@ -22,17 +22,17 @@ Under Events in the Vercel project, "Front door" says how long it takes people, 
 
 ## Multiplayer
 
-Pick a name and a look and walk in: everyone in the same mall sees each other. A look is a body shape (masc, androgynous or femme), hair, skin and a shirt, and any hair goes with any shape. It can be changed any time from the menu. There is one public mall, up to 30 people at a time (another opens when it fills), and private malls that only people with the link can enter. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
+Pick a name and a look and walk in: everyone in the same mall sees each other. A look is a body shape (masc, androgynous or femme), hair, skin and a shirt, and any hair goes with any shape. It can be changed any time from the menu. There is one public mall for everybody, and private malls for up to 30 people that only those with the link can enter. A page draws up to 40 other people at once; anyone past that is counted and gets a figure when somebody leaves. Start one from the menu under "People here". If the server can't be reached, the game carries on alone.
 
 People can do a few things together: go for a walk across the mall, high five (both have to raise a hand), share a bite of food, hop on the back of a friend's floor polisher, polish the same floor, and walk laps in the same group. The menu says what each person is up to, and tapping a name takes you to them.
 
 The server is one Vercel Function, `api/live.js`, that holds a WebSocket per player. A player exists only while connected and nothing about them is stored, apart from corrections they choose to send and the counts of visits (both below). Names are checked on the server. The one thing it keeps about play is the polish on the floors, as lines without names, until noon in the mall. With Redis that survives a server being replaced; it expires within 25 minutes.
 
-**Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself.
+**Redis (recommended).** Vercel can put two players on different servers, and then they won't see each other. A Redis database links the servers. In the Vercel project, open Storage, add Upstash for Redis, connect it to this project, and redeploy. The function finds `REDIS_URL` or `KV_URL` by itself. A server whose line to Redis dies would be a mall of its own, so while anyone is connected each server listens for its own voice through Redis every few seconds and opens a new line when it hears nothing (`api/_link.js`). The log then says `redis: no answer, starting a new line`.
 
 **Check it.** Open `/live-check.html` on the site. Eight pretend players join a mall of their own and report whether they can see each other. `/api/check` runs the same test from Vercel and answers in JSON; with Redis attached, half its players come in through a second server.
 
-**Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the test with two servers.
+**Tests.** `npm test`. Set `TEST_REDIS=redis://localhost:6379` to include the tests with two servers.
 
 ## Spanish
 
